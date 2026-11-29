@@ -1,6 +1,4 @@
-import Link from "next/link";
-
-import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
+import { PlayerPanel } from "@/components/players/PlayerPanel";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Tag } from "@/components/ui/Tag";
@@ -16,31 +14,23 @@ function PlayerCard({ player }: { player: TrendingPlayer }) {
   ];
 
   return (
-    <article className="overflow-hidden rounded-lg border border-line bg-white">
-      <Link href={`/players/${player.slug}`} prefetch={false} className="relative block aspect-[314/372]">
-        <PlayerPhoto
-          src={player.image}
-          alt={player.name}
-          // The name covers the bottom of the card, so the face is kept at the top.
-          anchor="top"
-          sizes="(min-width: 1320px) 314px, (min-width: 1024px) 24vw, (min-width: 640px) 45vw, 100vw"
-        />
-        <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-
-        <Tag tone="gold" className="absolute top-3 right-3 px-2 py-1 text-[11px] tracking-[0.3px]">
-          {player.rankLabel}
-        </Tag>
-
-        <div className="absolute inset-x-4 bottom-4 flex flex-col">
-          <p className="text-[11px] leading-4 font-bold tracking-[0.8px] text-gold uppercase">{player.role}</p>
-          <h3 className="text-lg leading-6 font-bold text-white">{player.name}</h3>
-          <p className="text-[13px] leading-[19.5px] text-white/65">
-            {player.team}
-            {player.team && player.country && " · "}
-            {player.country && <CountryName name={player.country} className="align-middle" />}
-          </p>
-        </div>
-      </Link>
+    <article className="flex flex-col overflow-hidden rounded-lg border border-line bg-white">
+      <PlayerPanel
+        slug={player.slug}
+        name={player.name}
+        image={player.image}
+        role={player.role}
+        heading="h3"
+        tag={
+          <Tag tone="gold" className="px-2 py-1 text-[11px] tracking-[0.3px]">
+            {player.rankLabel}
+          </Tag>
+        }
+      >
+        {player.team}
+        {player.team && player.country && " · "}
+        {player.country && <CountryName name={player.country} className="align-middle" />}
+      </PlayerPanel>
 
       <dl className="grid grid-cols-3 divide-x divide-line">
         {stats.map((stat) => (

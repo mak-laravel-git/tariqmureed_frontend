@@ -1,39 +1,48 @@
+import Image from "next/image";
+
 import { cn } from "@/lib/cn";
 
-import { Photo } from "./Photo";
+const FEED_URL = "https://cdn.sportmonks.com/";
 
 /** The cricket data feed's own "no photo" picture, also used when a player has none at all. */
-const PLACEHOLDER_IMAGE = "https://cdn.sportmonks.com/images/cricket/placeholder.png";
+const PLACEHOLDER_IMAGE = `${FEED_URL}images/cricket/placeholder.png`;
 
 /** Whether the picture shows the player, rather than a stand-in. */
 export function hasPlayerPhoto(image: string): boolean {
   return image !== "" && !image.includes("placeholder");
 }
 
-interface PlayerPhotoProps {
+const sizes = {
+  compact: "size-24 sm:size-32",
+  card: "size-32",
+  profile: "size-36 md:size-44",
+};
+
+interface PlayerAvatarProps {
   src: string;
   alt: string;
-  sizes: string;
+  size?: keyof typeof sizes;
   priority?: boolean;
-  /** Edge a head shot sits against when its frame is taller than the picture. */
-  anchor?: "top" | "bottom";
 }
 
 /**
- * A player's picture in a portrait frame. The cricket data feed supplies small square head shots,
- * which are shown whole on white; any other picture fills the frame.
+ * A player's head shot in a round frame no larger than the picture itself. The data feed's head shots are only
+ * about 160 to 225 pixels wide and turn blurry when stretched, so they are also served untouched.
  */
-export function PlayerPhoto({ src, anchor = "bottom", ...photo }: PlayerPhotoProps) {
+export function PlayerAvatar({ src, alt, size = "card", priority }: PlayerAvatarProps) {
   const image = src || PLACEHOLDER_IMAGE;
-  const isFromFeed = image.startsWith("https://cdn.sportmonks.com/");
-  const position = !hasPlayerPhoto(image) ? "p-6 object-center" : anchor === "top" ? "object-top" : "object-bottom";
 
   return (
-    <Photo
-      {...photo}
-      src={image}
-      // "!" because Photo's own object-cover would otherwise win.
-      className={isFromFeed ? cn("bg-white object-contain!", position) : undefined}
-    />
+    <span className={cn("relative block shrink-0 overflow-hidden rounded-full bg-white ring-4 ring-gold", sizes[size])}>
+      <Image
+        src={image}
+        alt={alt}
+        fill
+        sizes="176px"
+        priority={priority}
+        unoptimized={image.startsWith(FEED_URL)}
+        className={hasPlayerPhoto(image) ? "object-cover object-top" : "object-contain p-4"}
+      />
+    </span>
   );
 }
