@@ -12,7 +12,7 @@ function WriterCard({ writer }: { writer: Writer }) {
       <Link
         href={`/writers/${writer.slug}`}
         aria-label={writer.name}
-        className="relative block size-[54px] shrink-0 overflow-hidden rounded-full ring-2 ring-gold/60 sm:size-[66px]"
+        className="relative block size-[54px] shrink-0 overflow-hidden rounded-full ring-2 ring-brand/60 sm:size-[66px]"
       >
         <Photo src={writer.avatar} alt="" sizes="66px" />
       </Link>
@@ -23,7 +23,7 @@ function WriterCard({ writer }: { writer: Writer }) {
             {writer.name}
           </Link>
         </h3>
-        <p className="text-xs leading-[18px] font-bold text-[#b38600]">{writer.title}</p>
+        <p className="text-xs leading-[18px] font-bold text-brand">{writer.title}</p>
         <p className="line-clamp-3 pt-0.5 text-[12.5px] leading-[19px] text-muted">{writer.bio}</p>
         <p className="pt-1 text-xs leading-[18px] font-semibold text-ink">
           {writer.articleCount} articles · since {writer.since}

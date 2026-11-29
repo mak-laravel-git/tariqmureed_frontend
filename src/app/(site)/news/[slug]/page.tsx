@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -163,11 +164,17 @@ async function ArticleContent({ params }: { params: Promise<{ slug: string }> })
 
         <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-y border-[#e4e4e7] py-4">
           <div className="flex items-center gap-4">
+            {/* Decoration only: the name stands beside it. Without a photo the initials stand in. */}
             <span
               aria-hidden="true"
-              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-xs leading-4 font-black text-[#09090b]"
+              className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand text-xs leading-4 font-black text-[#09090b]"
             >
-              {initials(article.author.name)}
+              {article.author.avatar ? (
+                // Unoptimized: an editor may give the address of a picture on any host.
+                <Image src={article.author.avatar} alt="" fill unoptimized sizes="36px" className="object-cover" />
+              ) : (
+                initials(article.author.name)
+              )}
             </span>
             <p className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-xs leading-4">
               <AuthorLink author={article.author} className="font-bold text-[#09090b]" />

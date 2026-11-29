@@ -18,7 +18,7 @@ export function MobileNav({ items }: { items: NavItem[] }) {
         aria-controls="mobile-navigation"
         aria-label={open ? "Close menu" : "Open menu"}
         onClick={() => setOpen((value) => !value)}
-        className="flex size-10 items-center justify-center rounded-[4px] border border-ink xl:hidden"
+        className="flex h-10 w-11 shrink-0 items-center justify-center rounded-[4px] border border-ink xl:hidden"
       >
         <span aria-hidden="true" className="flex w-5 flex-col gap-[5px]">
           <span

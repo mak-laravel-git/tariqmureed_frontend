@@ -17,7 +17,7 @@ export function PanelHeading({
   return (
     <div className={cn("border-b border-line pb-5", className)}>
       {eyebrow && (
-        <p className="text-[10px] leading-[15px] font-bold tracking-[0.2em] text-[#b38600] uppercase">{eyebrow}</p>
+        <p className="text-[10px] leading-[15px] font-bold tracking-[0.2em] text-brand uppercase">{eyebrow}</p>
       )}
       <Tag className="text-[28px] leading-9 font-bold tracking-[-0.02em] text-ink md:text-4xl md:leading-[44px]">
         {children}

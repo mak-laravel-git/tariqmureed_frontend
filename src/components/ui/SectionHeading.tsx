@@ -34,7 +34,7 @@ export function SectionHeading({
     <div className={cn("flex flex-wrap items-end justify-between gap-x-6 gap-y-3", className)}>
       <div className="flex min-w-0 flex-col gap-2">
         <div className="flex items-center gap-2.5">
-          <span aria-hidden="true" className="h-6 w-1.5 shrink-0 rounded-full bg-gold" />
+          <span aria-hidden="true" className="h-6 w-1.5 shrink-0 rounded-full bg-brand" />
           <h2
             id={id}
             className={cn(
