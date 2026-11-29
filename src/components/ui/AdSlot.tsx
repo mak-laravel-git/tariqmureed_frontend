@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { AdSenseUnit } from "@/components/ui/AdSenseUnit";
 import { SampleAd } from "@/components/ui/SampleAd";
 import { adPlacements, type AdPlacement } from "@/lib/ads";
+import { apiConfig } from "@/lib/api/config";
 import { getAds, getPublicSettings } from "@/lib/api/endpoints";
 import { cn } from "@/lib/cn";
 
@@ -15,12 +16,12 @@ interface AdSlotProps {
 
 /**
  * An advertisement box. What it shows is set in the admin dashboard (Advertisement Management): an image banner
- * or a Google AdSense unit. A placement with no ad running shows a dummy ad, which gives way to the real one.
+ * or a Google AdSense unit. A placement with no ad running shows nothing: placeholder ads count against the site
+ * when AdSense reviews it. The dummy ads only appear while the website runs on sample data, without an API.
  */
 export function AdSlot(props: AdSlotProps) {
   return (
-    // While the ads load, an unseen box of the same size keeps the page from jumping.
-    <Suspense fallback={<SampleAd box={adPlacements[props.placement].sample} className={cn(props.className, "invisible")} />}>
+    <Suspense fallback={null}>
       <RunningAd {...props} />
     </Suspense>
   );
@@ -57,5 +58,5 @@ async function RunningAd({ placement, className }: AdSlotProps) {
     );
   }
 
-  return <SampleAd box={adPlacements[placement].sample} className={className} />;
+  return apiConfig.useMocks ? <SampleAd box={adPlacements[placement].sample} className={className} /> : null;
 }

@@ -63,7 +63,8 @@ export default function HomePage(props: PageProps<"/">) {
         <LiveMatchCentre searchParams={props.searchParams} />
       </Suspense>
 
-      <div className="bg-white">
+      {/* Takes no room while no advertisement runs here. */}
+      <div className="bg-white [&:not(:has(aside))]:hidden">
         <Container className="py-4">
           <AdSlot placement="home-top" className="py-4" />
         </Container>

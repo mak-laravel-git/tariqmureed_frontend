@@ -27,6 +27,7 @@ export async function generateMetadata(props: PageProps<"/players/[slug]">): Pro
     title: `${player.name}: career stats and profile`,
     description: `${player.name}${player.teamAndRole ? `, ${player.teamAndRole}` : ""}. Career statistics by format, profile details and the latest news on TMN Sport.`,
     image: hasPlayerPhoto(player.image) ? player.image : undefined,
+    noindex: player.career.length === 0 && !player.bowling?.length && player.news.length === 0,
   });
 }
 

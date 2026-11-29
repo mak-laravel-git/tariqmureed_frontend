@@ -13,8 +13,14 @@ import type { Video } from "@/lib/api/types";
 import { firstParam, pageHref, type SearchParams } from "@/lib/url";
 import { pageMetadata } from "@/lib/seo";
 
-export function generateMetadata(): Promise<Metadata> {
-  return pageMetadata("/videos", { title: "Videos", description: "Highlights, interviews, analysis and original TMN Sport features." });
+/** While there is nothing to watch, the page asks search engines not to list it. */
+export async function generateMetadata(): Promise<Metadata> {
+  const [metadata, page] = await Promise.all([
+    pageMetadata("/videos", { title: "Videos", description: "Highlights, interviews, analysis and original TMN Sport features." }),
+    getVideosPage(undefined, PAGE_SIZE),
+  ]);
+
+  return page.total === 0 && !page.featured ? { ...metadata, robots: { index: false, follow: true } } : metadata;
 }
 
 const PAGE_SIZE = 6;

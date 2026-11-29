@@ -17,7 +17,8 @@ export const mainNav: NavItem[] = [
   { label: "Rankings", href: "/rankings" },
   { label: "Stats", href: "/stats" },
   { label: "Records", href: "/records" },
-  { label: "Videos", href: "/videos" },
+  // Back in the menu (and in sitemap.ts) once the API serves real videos.
+  // { label: "Videos", href: "/videos" },
 ];
 
 /** The social media icons, each with the Website Settings field that holds its link. */

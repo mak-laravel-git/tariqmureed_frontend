@@ -383,7 +383,8 @@ export async function getVideoHighlights(): Promise<Video[]> {
   cacheLife("minutes");
   cacheTag("videos");
 
-  return apiGet<Video[]>("videos/highlights", { fallback: () => buildMockVideos() });
+  // The API has no videos yet. Sample ones appear only while the website runs without an API, never on the live site.
+  return apiGet<Video[]>("videos/highlights", { fallback: () => (apiConfig.useMocks ? buildMockVideos() : []) });
 }
 
 export async function getWriters(): Promise<Writer[]> {
@@ -402,6 +403,10 @@ export async function getVideo(slug: string): Promise<Video | null> {
 
   return apiGet<Video | null>(`videos/${encodeURIComponent(slug)}`, {
     fallback: () => {
+      if (!apiConfig.useMocks) {
+        return null;
+      }
+
       const page = buildMockVideosPage(undefined, 100);
       const all = [...(page.featured ? [page.featured] : []), ...page.videos, ...buildMockVideos()];
 
@@ -601,7 +606,7 @@ export async function getVideosPage(category: string | undefined, limit: number)
 
   return apiGet<VideosPage>("videos", {
     query: { category, limit },
-    fallback: () => buildMockVideosPage(category, limit),
+    fallback: () => (apiConfig.useMocks ? buildMockVideosPage(category, limit) : { categories: [], featured: null, videos: [], total: 0 }),
   });
 }
 

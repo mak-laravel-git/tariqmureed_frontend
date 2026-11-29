@@ -69,6 +69,10 @@ function VideoCard({ video, wide }: { video: Video; wide: boolean }) {
 export async function VideoHighlights() {
   const videos = await getVideoHighlights();
 
+  if (videos.length === 0) {
+    return null;
+  }
+
   return (
     <Section aria-labelledby="video-highlights-title">
       <div className="flex flex-col gap-5">

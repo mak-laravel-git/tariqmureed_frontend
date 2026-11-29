@@ -94,6 +94,8 @@ export async function profileMetadata(page: {
   title: string;
   description: string;
   image?: string | null;
+  /** True for a page with too little on it to be listed by search engines; its links are still followed. */
+  noindex?: boolean;
 }): Promise<Metadata> {
   const seo = await getSeo();
   const description = summarize(page.description);
@@ -103,6 +105,8 @@ export async function profileMetadata(page: {
     description,
     alternates: { canonical: page.path },
     ...sharingMetadata(seo, { title: page.title, description, image: page.image || undefined, path: page.path }),
+    // Left out otherwise, so the root layout's "close the whole site" switch is not overwritten.
+    ...(page.noindex ? { robots: { index: false, follow: true } } : {}),
   };
 }
 

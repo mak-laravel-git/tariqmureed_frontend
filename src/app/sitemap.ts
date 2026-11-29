@@ -15,7 +15,6 @@ const pages: { path: string; changeFrequency: "always" | "hourly" | "daily" | "w
   { path: "/rankings", changeFrequency: "daily", priority: 0.6 },
   { path: "/stats", changeFrequency: "daily", priority: 0.6 },
   { path: "/records", changeFrequency: "weekly", priority: 0.5 },
-  { path: "/videos", changeFrequency: "daily", priority: 0.6 },
 ];
 
 /**
