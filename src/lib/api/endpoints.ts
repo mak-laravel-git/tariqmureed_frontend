@@ -413,11 +413,13 @@ export async function getVideo(slug: string): Promise<Video | null> {
 /** GET /writers/{slug} - writer profile. */
 export async function getWriter(slug: string): Promise<Writer | null> {
   "use cache";
-  cacheLife("days");
+  // Short-lived: a "not found" kept from one failed request would hide a real author's page from search engines.
+  cacheLife("minutes");
   cacheTag("writers");
 
   return apiGet<Writer | null>(`writers/${encodeURIComponent(slug)}`, {
     fallback: () => mockWriters.find((writer) => writer.slug === slug) ?? null,
+    notFound: () => null,
   });
 }
 
@@ -698,13 +700,12 @@ export async function getLegalPage(slug: string): Promise<LegalPage | null> {
   const edited = await apiGet<LegalPage | null>(`pages/${encodeURIComponent(slug)}`, { fallback: () => null }).catch(
     () => null,
   );
-  const page = edited ?? builtInLegalPage(slug);
+  const settings = await getPublicSettings();
+  const page = edited ?? builtInLegalPage(slug, settings.consentMode);
 
   if (!page) {
     return null;
   }
-
-  const settings = await getPublicSettings();
 
   return { ...page, contact: { email: settings.contactEmail, address: settings.contactAddress } };
 }

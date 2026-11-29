@@ -39,9 +39,31 @@ function buildRemotePatterns(): NonNullable<NextConfig["images"]>["remotePattern
   return patterns;
 }
 
+/**
+ * Addresses of the earlier WordPress site, which search engines still list. Each is sent permanently to its page on
+ * this site, so visitors and search rankings are not lost. The trailing slash is removed by Next.js before these run.
+ */
+const oldSiteRedirects: { source: string; destination: string }[] = [
+  { source: "/category/:path*", destination: "/news" },
+  { source: "/cricket-news", destination: "/news" },
+  { source: "/live-score", destination: "/live-scores" },
+  { source: "/cricketer", destination: "/players" },
+  { source: "/cricketer_directory", destination: "/players" },
+  { source: "/cricketer/:slug", destination: "/players/:slug" },
+  { source: "/author/tariqmureed/:path*", destination: "/writers/tariq-mureed" },
+  { source: "/author/tmnsportslive/:path*", destination: "/news" },
+  { source: "/author/:slug/:path*", destination: "/writers/:slug" },
+  { source: "/terms-conditions", destination: "/terms-of-use" },
+  { source: "/cookie-policy", destination: "/cookie-preferences" },
+  // Old stories lived at the root ("/jay-shah-icc-chair-ipl-expansion-2028"): any root address of four or more
+  // hyphenated words is one. A new top-level page must therefore have a shorter name.
+  { source: "/:slug([a-z0-9]+(?:-[a-z0-9]+){3,})", destination: "/news/:slug" },
+];
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  redirects: async () => oldSiteRedirects.map((redirect) => ({ ...redirect, permanent: true })),
   experimental: {
     // Image uploads from the admin dashboard are sent through a Server Action (default limit: 1 MB).
     // The Laravel API accepts 10 MB per image; the extra room covers the multipart overhead.
