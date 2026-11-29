@@ -18,6 +18,8 @@ const variants = {
     label: "w-16",
     buttonOn: "bg-[#0f172a] px-4 py-1.5 font-bold",
     buttonOff: "px-[17px] py-[7px] font-normal text-[#475569]",
+    // The height of a table's headline and the space under it, so the sidebar starts level with the table.
+    aside: "lg:pt-[60.5px]",
   },
   records: {
     eyebrow: "text-[#64748b]",
@@ -28,6 +30,7 @@ const variants = {
     label: "w-28",
     buttonOn: "bg-[#020617] px-3.5 py-1 font-medium",
     buttonOff: "px-[15px] py-[5px] font-medium text-[#475569]",
+    aside: "lg:pt-[68px]",
   },
 } satisfies Record<CentreVariant, Record<string, string>>;
 
@@ -42,9 +45,11 @@ interface CentreLayoutProps {
   filters: ReactNode;
   main: ReactNode;
   aside: ReactNode;
+  /** Off when the main column does not open with a headline over a table. */
+  alignAside?: boolean;
 }
 
-export function CentreLayout({ variant, crumb, eyebrow, title, description, badge, filters, main, aside }: CentreLayoutProps) {
+export function CentreLayout({ variant, crumb, eyebrow, title, description, badge, filters, main, aside, alignAside = true }: CentreLayoutProps) {
   const style = variants[variant];
 
   return (
@@ -84,7 +89,7 @@ export function CentreLayout({ variant, crumb, eyebrow, title, description, badg
 
       <div className="grid grid-cols-1 gap-8 pt-5 lg:grid-cols-12">
         <div className="flex flex-col gap-8 lg:col-span-8">{main}</div>
-        <aside aria-label="Sidebar" className="flex flex-col gap-6 lg:col-span-4 lg:self-start">
+        <aside aria-label="Sidebar" className={cn("flex flex-col gap-6 lg:col-span-4 lg:self-start", alignAside && style.aside)}>
           {aside}
         </aside>
       </div>

@@ -86,6 +86,7 @@ async function StatsBody({ searchParams }: { searchParams: Promise<SearchParams>
   return (
     <CentreLayout
       variant="stats"
+      alignAside={data.tables.length > 0}
       crumb="Stats"
       eyebrow="Statistics centre"
       title="Statistics"
