@@ -1,15 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { canDeleteStaff, deleteStaffQuestion } from "@/lib/admin/access";
 import { PER_PAGE } from "@/lib/admin/data";
 import { resources, statusTabs } from "@/lib/admin/resources";
-import type { AdminRecord, ResourceKey, StatusTab } from "@/lib/admin/types";
+import type { AdminRecord, AdminUser, ResourceKey, StatusTab } from "@/lib/admin/types";
 import { cn } from "@/lib/cn";
 import { pageHref, type SearchParams } from "@/lib/url";
 
 import { CountryName } from "@/components/ui/CountryName";
 
 import { PrimaryLink, SecondaryLink, StatusBadge } from "./AdminUi";
+import { DeleteRecordButton } from "./DeleteRecordButton";
 import { AdminIcon } from "./icons";
 
 interface ResourceTableProps {
@@ -20,6 +22,8 @@ interface ResourceTableProps {
   query?: string;
   page: number;
   params: SearchParams;
+  /** The signed-in account, for the staff list: it decides who gets a Delete action. */
+  user?: AdminUser | null;
 }
 
 /** Lists that show a small picture beside each name. */
@@ -48,7 +52,7 @@ function tabsFor(resource: ResourceKey): { key: StatusTab; label: string }[] {
 }
 
 /** Filterable, paginated table shared by every admin module. */
-export function ResourceTable({ resource, records, total, tab, query, page, params }: ResourceTableProps) {
+export function ResourceTable({ resource, records, total, tab, query, page, params, user }: ResourceTableProps) {
   const config = resources[resource];
   const base = `/admin/${resource}`;
   const lastPage = Math.max(1, Math.ceil(total / PER_PAGE));
@@ -125,6 +129,9 @@ export function ResourceTable({ resource, records, total, tab, query, page, para
                         <Link href={`${base}/${record.id}/edit`} className="hover:underline">
                           Edit
                         </Link>
+                      )}
+                      {resource === "staff" && canDeleteStaff(user ?? null, record) && (
+                        <DeleteRecordButton resource={resource} id={record.id} question={deleteStaffQuestion(record)} compact />
                       )}
                     </span>
                   </td>
