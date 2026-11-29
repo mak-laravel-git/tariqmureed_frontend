@@ -61,6 +61,10 @@ export interface AdminRecord {
   endsAt?: string | null;
   /** Staff accounts only: the role's identifier, e.g. "super-admin". */
   role?: string;
+  /** Staff accounts only. */
+  phone?: string | null;
+  bio?: string | null;
+  employeeId?: string | null;
   /** What was done to this record, newest first. Missing for records that keep no history. */
   history?: HistoryEntry[];
 }
@@ -76,6 +80,18 @@ export interface StaffInput {
   /** Empty on an edit keeps the current password. */
   password: string;
   password_confirmation: string;
+  /** Photo address. */
+  image: string;
+  phone: string;
+  bio: string;
+  /** Empty on an edit of an account that has none yet. */
+  employee_id: string;
+}
+
+/** The Employee ID prefix and the ID the next account gets. */
+export interface EmployeeIdSettings {
+  prefix: string;
+  next: string;
 }
 
 /** A place on the website where an advertisement can run. */
@@ -298,19 +314,22 @@ export interface HomeTeamChoice {
   automatic: string[];
 }
 
-/** One competition in the admin "Live Match Center" screen. */
+/** One match in play in the admin "Live Match Center" screen. */
 export interface LiveCentreRow {
   id: string;
+  /** "India v New Zealand" */
   name: string;
-  /** Category and format, e.g. "International · ODI". */
+  /** Competition and format, e.g. "ICC World Test Championship · TEST". */
   detail: string;
-  /** Matches live, or starting within `windowDays` days before or after today. */
-  matches: number;
+  /** The feed's status, e.g. "1st Innings" or "Stump Day 2". */
+  status: string;
+  /** On a break: the website shows it after the matches being played. */
+  paused: boolean;
+  international: boolean;
 }
 
-/** The competitions put first in the home page's Live Match Center, in order, and all the others. */
+/** The matches put first in the home page's Live Match Center, in order, and the other matches in play. */
 export interface LiveCentreChoice {
-  windowDays: number;
   selected: LiveCentreRow[];
   available: LiveCentreRow[];
 }

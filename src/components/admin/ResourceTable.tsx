@@ -1,16 +1,19 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { canDeleteStaff, deleteStaffQuestion } from "@/lib/admin/access";
 import { PER_PAGE } from "@/lib/admin/data";
 import { resources, statusTabs } from "@/lib/admin/resources";
-import type { AdminRecord, ResourceKey, StatusTab } from "@/lib/admin/types";
+import type { AdminRecord, AdminUser, ResourceKey, StatusTab } from "@/lib/admin/types";
 import { cn } from "@/lib/cn";
 import { pageHref, type SearchParams } from "@/lib/url";
 
 import { CountryName } from "@/components/ui/CountryName";
 
 import { PrimaryLink, SecondaryLink, StatusBadge } from "./AdminUi";
+import { DeleteRecordButton } from "./DeleteRecordButton";
 import { AdminIcon } from "./icons";
+import { StaffQrButton } from "./StaffQrButton";
 
 interface ResourceTableProps {
   resource: ResourceKey;
@@ -20,10 +23,12 @@ interface ResourceTableProps {
   query?: string;
   page: number;
   params: SearchParams;
+  /** The signed-in account, for the staff list: it decides who gets a Delete action. */
+  user?: AdminUser | null;
 }
 
 /** Lists that show a small picture beside each name. */
-const thumbnailResources: ResourceKey[] = ["content", "categories", "authors"];
+const thumbnailResources: ResourceKey[] = ["content", "categories", "authors", "staff"];
 
 /** The record's picture, or its first letter on a grey tile while it has none. */
 function Thumbnail({ src, name }: { src?: string | null; name: string }) {
@@ -48,11 +53,13 @@ function tabsFor(resource: ResourceKey): { key: StatusTab; label: string }[] {
 }
 
 /** Filterable, paginated table shared by every admin module. */
-export function ResourceTable({ resource, records, total, tab, query, page, params }: ResourceTableProps) {
+export function ResourceTable({ resource, records, total, tab, query, page, params, user }: ResourceTableProps) {
   const config = resources[resource];
   const base = `/admin/${resource}`;
   const lastPage = Math.max(1, Math.ceil(total / PER_PAGE));
   const hasThumbnails = thumbnailResources.includes(resource);
+  // The staff list has two columns of its own: Employee ID and phone.
+  const isStaff = resource === "staff";
 
   return (
     <>
@@ -90,7 +97,7 @@ export function ResourceTable({ resource, records, total, tab, query, page, para
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] border-collapse text-left">
+          <table className={cn("w-full border-collapse text-left", isStaff ? "min-w-[960px]" : "min-w-[720px]")}>
             <caption className="sr-only">{config.label}</caption>
             <thead>
               <tr className="bg-surface text-[10.5px] leading-4 font-bold tracking-[0.08em] text-charade uppercase">
@@ -110,7 +117,9 @@ export function ResourceTable({ resource, records, total, tab, query, page, para
                       {resource === "categories" ? <CountryName name={record.title} /> : record.title}
                     </span>
                   </th>
+                  {isStaff && <td className="px-4 py-3.5 whitespace-nowrap tabular-nums">{record.employeeId ?? "—"}</td>}
                   <td className="px-4 py-3.5">{record.subtitle}</td>
+                  {isStaff && <td className="px-4 py-3.5 whitespace-nowrap">{record.phone ?? "—"}</td>}
                   <td className="px-4 py-3.5">{record.owner}</td>
                   <td className="px-4 py-3.5">
                     <StatusBadge status={record.status} />
@@ -125,6 +134,10 @@ export function ResourceTable({ resource, records, total, tab, query, page, para
                         <Link href={`${base}/${record.id}/edit`} className="hover:underline">
                           Edit
                         </Link>
+                      )}
+                      {isStaff && <StaffQrButton id={record.id} name={record.title} />}
+                      {isStaff && canDeleteStaff(user ?? null, record) && (
+                        <DeleteRecordButton resource={resource} id={record.id} question={deleteStaffQuestion(record)} compact />
                       )}
                     </span>
                   </td>

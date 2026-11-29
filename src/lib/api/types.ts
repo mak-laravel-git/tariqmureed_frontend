@@ -228,6 +228,15 @@ export interface Writer {
   since: number;
 }
 
+/** What the public profile behind a staff member's QR code shows. */
+export interface StaffProfile {
+  name: string;
+  employeeId: string | null;
+  role: string;
+  image: string | null;
+  bio: string | null;
+}
+
 /** One author's published stories, newest first. */
 export interface WriterArticles {
   articles: Article[];

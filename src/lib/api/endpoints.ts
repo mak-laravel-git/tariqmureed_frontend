@@ -68,6 +68,7 @@ import type {
   MatchState,
   MatchSummaryStats,
   NewsPage,
+  StaffProfile,
   StatHighlight,
   TeamFixtures,
   TeamSchedule,
@@ -101,6 +102,7 @@ import type {
  *   GET /stats/batting-leaders     -> getBattingLeaders
  *   GET /players/trending          -> getTrendingPlayers
  *   GET /players?search=&role=&page= -> getPlayers
+ *   GET /staff-profiles/{token}    -> getStaffProfile
  *   GET /teams/home                -> getHomeTeams
  *   GET /teams/{slug}/fixtures     -> getTeamFixtures
  *   GET /teams/{slug}/schedule     -> getTeamSchedule
@@ -493,6 +495,23 @@ export async function getTeamPage(slug: string): Promise<TeamPage | null> {
 
   return apiGet<TeamPage | null>(`teams/${encodeURIComponent(slug)}`, {
     fallback: () => buildMockTeamPage(slug),
+  });
+}
+
+/**
+ * GET /staff-profiles/{token} - the public profile behind a staff member's QR code. Null when there is none, and
+ * "unavailable" when it could not be loaded.
+ */
+export async function getStaffProfile(token: string): Promise<StaffProfile | "unavailable" | null> {
+  "use cache";
+  // Seconds: a deleted account's profile must disappear at once.
+  cacheLife("seconds");
+  cacheTag("staff");
+
+  return apiGet<StaffProfile | "unavailable" | null>(`staff-profiles/${encodeURIComponent(token)}`, {
+    // Never sample data here: the page speaks about a real person.
+    fallback: () => "unavailable",
+    notFound: () => null,
   });
 }
 

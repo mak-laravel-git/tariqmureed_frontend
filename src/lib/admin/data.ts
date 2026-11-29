@@ -38,6 +38,7 @@ import type {
   Dashboard,
   StaffInput,
   StaffRole,
+  EmployeeIdSettings,
   IntegrationStatus,
   MediaAsset,
   PermissionMatrix,
@@ -232,7 +233,18 @@ export async function saveStaff(id: string | null, input: StaffInput): Promise<v
     body: input,
     fallback: () => {
       const store = mockStore();
-      const details = { title: input.title, subtitle: input.subtitle, owner: input.owner, role: input.owner, updatedAt: "Just now" };
+      const details = {
+        title: input.title,
+        subtitle: input.subtitle,
+        owner: input.owner,
+        role: input.owner,
+        image: input.image || null,
+        thumbnail: input.image || null,
+        phone: input.phone || null,
+        bio: input.bio || null,
+        updatedAt: "Just now",
+        ...(input.employee_id ? { employeeId: input.employee_id } : {}),
+      };
       const existing = id ? store.records.staff.find((entry) => entry.id === id) : undefined;
 
       if (existing) {
@@ -244,6 +256,28 @@ export async function saveStaff(id: string | null, input: StaffInput): Promise<v
 
       return null;
     },
+  });
+}
+
+/** The Employee ID prefix and the next ID (GET /admin/staff/employee-id). */
+export async function getEmployeeIdSettings(): Promise<EmployeeIdSettings> {
+  return adminRequest<EmployeeIdSettings>("staff/employee-id", { fallback: () => ({ prefix: "TMN", next: "TMN-0001" }) });
+}
+
+/** Changes the prefix of the Employee IDs given from now on. */
+export async function saveEmployeeIdPrefix(prefix: string): Promise<EmployeeIdSettings> {
+  return adminRequest<EmployeeIdSettings>("staff/employee-id-prefix", {
+    method: "PUT",
+    body: { prefix },
+    fallback: () => ({ prefix: prefix.toUpperCase(), next: `${prefix.toUpperCase()}-0001` }),
+  });
+}
+
+/** The secret part of the address of a staff member's public profile (POST /admin/staff/{id}/qr). */
+export async function getStaffQrToken(id: string): Promise<{ token: string; name: string }> {
+  return adminRequest<{ token: string; name: string }>(`staff/${encodeURIComponent(id)}/qr`, {
+    method: "POST",
+    fallback: () => ({ token: `sample-${id}`, name: mockStore().records.staff.find((entry) => entry.id === id)?.title ?? "Staff member" }),
   });
 }
 
@@ -416,23 +450,22 @@ export async function saveHomeTeams(teams: number[]): Promise<void> {
   });
 }
 
-/** Competitions put first in the home page's Live Match Center and the others (GET /admin/live-centre). */
+/** Matches in play: those put first in the home page's Live Match Center and the others (GET /admin/live-centre). */
 export async function getLiveCentreChoice(): Promise<LiveCentreChoice> {
   return adminRequest<LiveCentreChoice>("live-centre", {
     fallback: () => ({
-      windowDays: 7,
-      selected: [{ id: "1", name: "One Day International", detail: "International · ODI", matches: 4 }],
-      available: [{ id: "2", name: "Big Bash League", detail: "Domestic · T20", matches: 2 }],
+      selected: [{ id: "1", name: "India v New Zealand", detail: "ICC World Test Championship · TEST", status: "2nd Innings", paused: false, international: true }],
+      available: [{ id: "2", name: "Sydney Sixers v Sydney Thunder", detail: "Big Bash League · T20", status: "Innings Break", paused: true, international: false }],
     }),
   });
 }
 
-/** Saves which competitions go first and in what order; an empty list leaves only "internationals first". */
-export async function saveLiveCentreOrder(leagues: number[]): Promise<void> {
+/** Saves which live matches go first and in what order; an empty list leaves only "internationals first". */
+export async function saveLiveCentreOrder(matches: number[]): Promise<void> {
   await adminRequest<LiveCentreChoice>("live-centre", {
     method: "PUT",
-    body: { leagues },
-    fallback: () => ({ windowDays: 7, selected: [], available: [] }),
+    body: { matches },
+    fallback: () => ({ selected: [], available: [] }),
   });
 }
 

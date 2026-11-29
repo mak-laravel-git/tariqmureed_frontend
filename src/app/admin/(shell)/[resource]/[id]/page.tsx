@@ -4,6 +4,7 @@ import { connection } from "next/server";
 
 import { Card, CardHeader, PageHeader, PrimaryLink, StatusBadge } from "@/components/admin/AdminUi";
 import { DeleteRecordButton } from "@/components/admin/DeleteRecordButton";
+import { canDeleteStaff, deleteStaffQuestion } from "@/lib/admin/access";
 import { getCurrentAdmin, getRecord } from "@/lib/admin/data";
 import { isResourceKey, resources } from "@/lib/admin/resources";
 
@@ -26,8 +27,9 @@ export default async function RecordDetailPage(props: PageProps<"/admin/[resourc
   }
 
   const config = resources[resource];
-  const [titleLabel, subtitleLabel, ownerLabel] = config.columns ?? ["Name / Title", "Category / Email", "Owner / Scope"];
-  const ownAccount = resource === "staff" && String(user?.id) === record.id;
+  const [titleLabel, subtitleLabel, ownerLabel] =
+    resource === "staff" ? ["Name", "Email", "Role"] : (config.columns ?? ["Name / Title", "Category / Email", "Owner / Scope"]);
+  const deletable = resource !== "staff" || canDeleteStaff(user, record);
   const rows: [string, React.ReactNode][] = [
     [titleLabel, record.title],
     [subtitleLabel, record.subtitle],
@@ -55,6 +57,12 @@ export default async function RecordDetailPage(props: PageProps<"/admin/[resourc
     );
   }
 
+  if (resource === "staff") {
+    // Name, photo, Employee ID, email, phone, bio, role.
+    rows.splice(2, 0, ["Employee ID", record.employeeId ?? "None yet"]);
+    rows.splice(4, 0, ["Phone", record.phone ?? "Not set"], ["Bio", <span key="bio" className="whitespace-pre-line">{record.bio ?? "Not set"}</span>]);
+  }
+
   return (
     <>
       <PageHeader
@@ -64,7 +72,9 @@ export default async function RecordDetailPage(props: PageProps<"/admin/[resourc
         actions={
           !config.readOnly && (
             <>
-              {!ownAccount && <DeleteRecordButton resource={resource} id={record.id} />}
+              {deletable && (
+                <DeleteRecordButton resource={resource} id={record.id} question={resource === "staff" ? deleteStaffQuestion(record) : undefined} />
+              )}
               <PrimaryLink href={`/admin/${resource}/${record.id}/edit`}>Edit record</PrimaryLink>
             </>
           )

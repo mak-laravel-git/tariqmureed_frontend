@@ -2,8 +2,9 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
 import { Flash, PageHeader } from "@/components/admin/AdminUi";
+import { EmployeeIdPrefix } from "@/components/admin/EmployeeIdPrefix";
 import { ResourceActions, ResourceTable } from "@/components/admin/ResourceTable";
-import { listRecords } from "@/lib/admin/data";
+import { getCurrentAdmin, getEmployeeIdSettings, listRecords } from "@/lib/admin/data";
 import { isResourceKey, resolveTab, resources } from "@/lib/admin/resources";
 import { firstParam } from "@/lib/url";
 
@@ -25,7 +26,12 @@ export default async function ResourceListPage(props: PageProps<"/admin/[resourc
   const page = Math.max(1, Number(firstParam(params.page)) || 1);
   const config = resources[resource];
 
-  const { records, total } = await listRecords(resource, { tab, q: query, page });
+  const [{ records, total }, user, employeeIds] = await Promise.all([
+    listRecords(resource, { tab, q: query, page }),
+    resource === "staff" ? getCurrentAdmin() : null,
+    // The prefix card needs the permission to view staff; without it the list still shows.
+    resource === "staff" ? getEmployeeIdSettings().catch(() => null) : null,
+  ]);
 
   return (
     <>
@@ -34,7 +40,9 @@ export default async function ResourceListPage(props: PageProps<"/admin/[resourc
       {firstParam(params.saved) && <Flash>Record saved.</Flash>}
       {firstParam(params.deleted) && <Flash>Record deleted.</Flash>}
 
-      <ResourceTable resource={resource} records={records} total={total} tab={tab} query={query} page={page} params={params} />
+      {employeeIds && <EmployeeIdPrefix settings={employeeIds} editable={Boolean(user && (user.isSuperAdmin || !user.permissions || user.permissions.includes("users.edit")))} />}
+
+      <ResourceTable resource={resource} records={records} total={total} tab={tab} query={query} page={page} params={params} user={user} />
     </>
   );
 }

@@ -1,4 +1,4 @@
-import type { AdminUser } from "./types";
+import type { AdminRecord, AdminUser } from "./types";
 
 /**
  * The permission each admin screen needs (the same ones the API asks for). The first match wins, so a longer
@@ -35,4 +35,25 @@ export function canOpen(user: AdminUser, pathname: string): boolean {
     pathname === "/admin" ? "dashboard.view" : screens.find(([path]) => pathname === path || pathname.startsWith(`${path}/`))?.[1];
 
   return needed === undefined || user.permissions.includes(needed);
+}
+
+/**
+ * Whether to offer deleting a staff account: never one's own, a super admin's only to a super admin, and
+ * otherwise to a role that may delete staff. The API decides in the end.
+ */
+export function canDeleteStaff(user: AdminUser | null, account: AdminRecord): boolean {
+  if (!user || String(user.id) === account.id) {
+    return false;
+  }
+
+  if (user.isSuperAdmin) {
+    return true;
+  }
+
+  return account.role !== "super-admin" && (!user.permissions || user.permissions.includes("users.delete"));
+}
+
+/** What an administrator is asked before a staff account is deleted. */
+export function deleteStaffQuestion(account: AdminRecord): string {
+  return `Delete the staff account of ${account.title} (${account.subtitle})? They will be signed out, and this cannot be undone.`;
 }
