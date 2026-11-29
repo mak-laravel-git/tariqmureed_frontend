@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { PrivacySettingsButton } from "@/components/consent/PrivacySettingsButton";
 import { TikTokIcon } from "@/components/ui/icons";
@@ -15,9 +16,29 @@ const allLinks: Record<string, { href: string; label: string }> = {
   Teams: { href: "/teams", label: "All Teams →" },
 };
 
-export async function Footer() {
+async function SocialList() {
   const socialLinks = visibleSocialLinks(await getPublicSettings());
 
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {socialLinks.map((link) => (
+        <li key={link.label}>
+          <a
+            href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={link.label}
+            className="flex size-9 items-center justify-center rounded-lg border border-tuna text-base leading-6 text-white/60 transition-colors hover:border-gold hover:text-gold"
+          >
+            {link.label === "TikTok" ? <TikTokIcon /> : link.label.startsWith("X") ? "𝕏" : link.glyph}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Footer() {
   return (
     <footer className="mt-auto border-t border-tuna bg-ink text-white">
       <div className="border-t border-tuna pt-8">
@@ -39,21 +60,9 @@ export async function Footer() {
                 statistics and video from every major international and franchise competition.
               </p>
 
-              <ul className="flex flex-wrap gap-2">
-                {socialLinks.map((link) => (
-                  <li key={link.label}>
-                    <a
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={link.label}
-                      className="flex size-9 items-center justify-center rounded-lg border border-tuna text-base leading-6 text-white/60 transition-colors hover:border-gold hover:text-gold"
-                    >
-                      {link.label === "TikTok" ? <TikTokIcon /> : link.label.startsWith("X") ? "𝕏" : link.glyph}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              <Suspense fallback={<div className="h-9" />}>
+                <SocialList />
+              </Suspense>
             </div>
 
             {footerColumns.map((column) => {
