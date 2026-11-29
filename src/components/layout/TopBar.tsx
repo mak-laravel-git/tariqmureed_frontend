@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 
+import { siteWidth } from "@/components/ui/Container";
 import { getPublicSettings } from "@/lib/api/endpoints";
+import { cn } from "@/lib/cn";
 import { visibleSocialLinks, type SocialKey } from "@/lib/site";
 
 import { TodayDate } from "./TodayDate";
@@ -41,7 +43,7 @@ async function SocialNav() {
 export function TopBar() {
   return (
     <div className="border-b border-tuna bg-ink">
-      <div className="mx-auto flex h-9 w-full max-w-site items-center justify-between gap-6 px-4 sm:px-6 xl:px-8">
+      <div className={cn(siteWidth, "flex h-9 items-center justify-between gap-6")}>
         <TodayDate className="text-xs leading-[18px] text-white/50" />
 
         <Suspense fallback={null}>

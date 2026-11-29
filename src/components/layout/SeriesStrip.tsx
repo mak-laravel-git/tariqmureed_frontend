@@ -1,6 +1,8 @@
 import Link from "next/link";
 
+import { siteWidth } from "@/components/ui/Container";
 import { getFeaturedSeries } from "@/lib/api/endpoints";
+import { cn } from "@/lib/cn";
 
 /** Quick links to the featured competitions, shown beneath the main navigation. */
 export async function SeriesStrip() {
@@ -8,7 +10,7 @@ export async function SeriesStrip() {
 
   return (
     <div className="border-t border-line bg-surface/70">
-      <div className="mx-auto flex w-full max-w-site [scrollbar-width:none] items-center gap-2 overflow-x-auto px-4 py-2 sm:px-6 xl:px-8 [&::-webkit-scrollbar]:hidden">
+      <div className={cn(siteWidth, "flex [scrollbar-width:none] items-center gap-2 overflow-x-auto py-2 [&::-webkit-scrollbar]:hidden")}>
         <span className="pr-1 text-[10.5px] leading-[15.75px] font-bold tracking-[1.89px] whitespace-nowrap text-muted uppercase">
           Series
         </span>

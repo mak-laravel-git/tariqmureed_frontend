@@ -3,12 +3,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { PrivacySettingsButton } from "@/components/consent/PrivacySettingsButton";
+import { siteWidth } from "@/components/ui/Container";
 import { TikTokIcon } from "@/components/ui/icons";
 import { getPublicSettings } from "@/lib/api/endpoints";
 import { footerColumns, legalLinks, visibleSocialLinks } from "@/lib/site";
-
-/** Centered 1320px column with 32px side padding, matching the footer grid in the design. */
-const footerInner = "mx-auto w-full max-w-site px-4 sm:px-6 xl:px-8";
 
 /** "View all" links shown at the end of a footer column, keyed by column title. */
 const allLinks: Record<string, { href: string; label: string }> = {
@@ -42,7 +40,7 @@ export function Footer() {
   return (
     <footer className="mt-auto border-t border-tuna bg-ink text-white">
       <div className="border-t border-tuna pt-8">
-        <div className={`${footerInner} py-12`}>
+        <div className={`${siteWidth} py-12`}>
           <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4 lg:grid-cols-12 lg:gap-10">
             <div className="col-span-2 flex max-w-[392px] flex-col gap-5 sm:col-span-4 lg:col-span-4">
               <Link href="/" aria-label="TMN Sport home">
@@ -103,7 +101,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-tuna">
-        <div className={`${footerInner} flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between`}>
+        <div className={`${siteWidth} flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between`}>
           <p className="text-xs leading-[18px] text-white/40">© 2026 TMN Sport. All rights reserved.</p>
 
           <ul className="flex flex-wrap items-center gap-x-4 gap-y-2">

@@ -2,7 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { siteWidth } from "@/components/ui/Container";
 import { LiveDot } from "@/components/ui/LiveDot";
+import { cn } from "@/lib/cn";
 import { mainNav } from "@/lib/site";
 
 import { MobileNav } from "./MobileNav";
@@ -12,8 +14,9 @@ import { NavLinks } from "./NavLinks";
 export function Header() {
   return (
     <header className="sticky top-0 z-40 bg-brand backdrop-blur-[8px]">
-      <div className="relative mx-auto flex h-[68px] w-full max-w-[1280px] items-center gap-3 px-4 sm:h-[72px] sm:px-6 xl:px-0">
-        <Link href="/" aria-label="TMN Sport home" className="shrink-0">
+      <div className={cn(siteWidth, "relative flex h-[68px] items-center gap-3 sm:h-[72px]")}>
+        {/* The picture has a small empty margin of its own, taken back so the letters line up with the page. */}
+        <Link href="/" aria-label="TMN Sport home" className="-ml-[3px] shrink-0 sm:-ml-1 xl:-ml-[5px]">
           <Image
             src="/images/brand/logo.png"
             alt="TMN Sport"
