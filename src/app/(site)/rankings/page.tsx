@@ -11,7 +11,7 @@ import { getRankings } from "@/lib/api/endpoints";
 import { pageMetadata } from "@/lib/seo";
 import { firstParam, pageHref, type SearchParams } from "@/lib/url";
 
-const description = "Official team rankings in Tests, ODIs and T20Is. Open a team to see its leading batters and bowlers.";
+const description = "Official ICC team rankings in Tests, ODIs and T20Is. Open a team to see its leading batters and bowlers.";
 
 export function generateMetadata(): Promise<Metadata> {
   return pageMetadata("/rankings", { title: "Cricket Rankings", description });

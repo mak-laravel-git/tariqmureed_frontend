@@ -44,7 +44,7 @@ async function RecordsBody({ searchParams }: { searchParams: Promise<SearchParam
       crumb="Records"
       eyebrow="Records centre"
       title="Cricket Records"
-      description="Landmark performances across batting, bowling, teams and tournaments. Filter by record group and format."
+      description="Official ICC team ratings, plus landmark performances from the TMN Sport data feed. Filter by record group and format."
       badge={[`${data.total} ${data.total === 1 ? "record" : "records"}`, `${group ?? "all"} · ${format ?? "All"}`]}
       filters={
         <>

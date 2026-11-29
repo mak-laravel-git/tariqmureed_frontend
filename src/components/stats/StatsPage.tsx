@@ -89,7 +89,7 @@ async function StatsBody({ searchParams }: { searchParams: Promise<SearchParams>
       crumb="Stats"
       eyebrow="Statistics centre"
       title="Statistics"
-      description="Batting and bowling tables by format and scope. Every figure comes from the data feed; nothing is estimated."
+      description="Official ICC team ratings, plus batting and bowling tables by format and scope from the TMN Sport data feed. Nothing is estimated."
       badge={[`${data.metricCount} ${data.metricCount === 1 ? "metric" : "metrics"}`, `${scope} · ${format ?? "All"}`]}
       filters={
         <>
