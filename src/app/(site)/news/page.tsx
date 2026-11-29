@@ -36,13 +36,13 @@ async function NewsBody({ searchParams }: { searchParams: Promise<SearchParams> 
         <div>
           {page.featured && <FeaturedNewsCard article={page.featured} />}
 
-          <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2">
+          <div className={cn("grid grid-cols-1 gap-8 sm:grid-cols-2", page.featured && "mt-10")}>
             {page.articles.map((article) => (
               <NewsCard key={article.id} article={article} />
             ))}
           </div>
 
-          {page.articles.length === 0 && (
+          {!page.featured && page.articles.length === 0 && (
             <p className="rounded-[4px] border border-line bg-white px-5 py-14 text-center text-sm text-muted">
               {category ? "No stories in this category yet." : "No stories yet."}
             </p>
