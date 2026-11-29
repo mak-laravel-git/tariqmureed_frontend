@@ -192,19 +192,6 @@ export interface Video {
   views: string;
 }
 
-export interface Tournament {
-  id: number | string;
-  slug: string;
-  name: string;
-  image: string;
-  format: string;
-  location: string;
-  status: string;
-  description: string;
-  dateRange: string;
-  matchCount: number;
-}
-
 export interface BattingRow {
   playerName: string;
   team: string;

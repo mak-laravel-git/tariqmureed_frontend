@@ -4,7 +4,6 @@ import type {
   BattingLeaders,
   FeaturedStories,
   StatHighlight,
-  Tournament,
   TrendingPlayer,
   Video,
   Writer,
@@ -282,48 +281,6 @@ export function buildMockVideos(): Video[] {
     },
   ];
 }
-
-export const mockTournaments: Tournament[] = [
-  {
-    id: 1,
-    slug: "indian-premier-league",
-    name: "Indian Premier League",
-    image: img("stadium-crowd.jpg"),
-    format: "T20",
-    location: "India · 2026",
-    status: "In progress",
-    description:
-      "The 19th season of the IPL features ten franchises across 74 matches, with the play-offs returning to Kolkata and Ahmedabad.",
-    dateRange: "22 Mar – 31 May 2026",
-    matchCount: 74,
-  },
-  {
-    id: 2,
-    slug: "pakistan-super-league",
-    name: "Pakistan Super League",
-    image: img("keeper-appeal.jpg"),
-    format: "T20",
-    location: "Pakistan · 2026",
-    status: "In progress",
-    description:
-      "Eleven seasons in, the PSL continues to be Pakistan's premier T20 competition with six franchises and a double round-robin format.",
-    dateRange: "11 Apr – 25 May 2026",
-    matchCount: 34,
-  },
-  {
-    id: 3,
-    slug: "the-ashes",
-    name: "The Ashes",
-    image: img("stadium-night.jpg"),
-    format: "Test",
-    location: "England · Australia · 2026",
-    status: "In progress",
-    description:
-      "Five Tests across Adelaide, Brisbane, Melbourne, Sydney and Perth decide the oldest rivalry in cricket.",
-    dateRange: "14 Nov 2025 – 8 Jan 2026",
-    matchCount: 5,
-  },
-];
 
 export const mockBattingLeaders: BattingLeaders = {
   seasonLabel: "ODI · 2025-26",

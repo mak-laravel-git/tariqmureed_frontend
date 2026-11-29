@@ -7,7 +7,6 @@ import {
   buildMockVideos,
   mockBattingLeaders,
   mockStatHighlights,
-  mockTournaments,
   mockTrendingPlayers,
   mockWriters,
 } from "@/lib/mocks/content";
@@ -74,7 +73,6 @@ import type {
   TeamSchedule,
   TeamSummary,
   TickerItem,
-  Tournament,
   TrendingPlayer,
   Video,
   RankingsData,
@@ -107,7 +105,6 @@ import type {
  *   GET /teams/{slug}/fixtures     -> getTeamFixtures
  *   GET /teams/{slug}/schedule     -> getTeamSchedule
  *   GET /videos/highlights         -> getVideoHighlights
- *   GET /competitions/spotlight    -> getTournamentSpotlight
  *   GET /writers                   -> getWriters
  *   GET /search?q=&type=&limit=    -> getSearchResults
  *   GET /stats?scope=&format=      -> getStatsPage
@@ -385,14 +382,6 @@ export async function getVideoHighlights(): Promise<Video[]> {
   cacheTag("videos");
 
   return apiGet<Video[]>("videos/highlights", { fallback: () => buildMockVideos() });
-}
-
-export async function getTournamentSpotlight(): Promise<Tournament[]> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag("competitions");
-
-  return apiGet<Tournament[]>("competitions/spotlight", { fallback: () => mockTournaments });
 }
 
 export async function getWriters(): Promise<Writer[]> {

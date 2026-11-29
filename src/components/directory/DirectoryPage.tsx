@@ -1,12 +1,10 @@
-import Link from "next/link";
 import { Suspense } from "react";
 
+import { DirectoryCard } from "@/components/directory/DirectoryCard";
 import { Container } from "@/components/ui/Container";
 import { FilterTabs } from "@/components/ui/FilterTabs";
 import { PageIntro } from "@/components/ui/PageIntro";
-import { TeamBadge } from "@/components/ui/TeamBadge";
 import type { Directory } from "@/lib/api/types";
-import { cn } from "@/lib/cn";
 import { firstParam, pageHref, type SearchParams } from "@/lib/url";
 
 interface DirectoryPageProps {
@@ -16,21 +14,6 @@ interface DirectoryPageProps {
   basePath: string;
   load: () => Promise<Directory>;
   searchParams: Promise<SearchParams>;
-}
-
-function StatusTag({ status }: { status: string }) {
-  const active = status.toLowerCase() === "in progress";
-
-  return (
-    <span
-      className={cn(
-        "rounded-[4px] px-2.5 py-1 text-[10px] leading-[15px] font-black tracking-[1.5px] whitespace-nowrap uppercase",
-        active ? "bg-brand text-black" : "bg-black text-white",
-      )}
-    >
-      {status}
-    </span>
-  );
 }
 
 async function DirectoryBody({ basePath, load, searchParams }: Omit<DirectoryPageProps, "title" | "description">) {
@@ -54,23 +37,7 @@ async function DirectoryBody({ basePath, load, searchParams }: Omit<DirectoryPag
       <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((entry) => (
           <li key={`${entry.group}-${entry.slug}`}>
-            <Link
-              href={`${basePath}/${entry.slug}`}
-              className="flex h-full flex-col rounded-[4px] border border-[#e4e4e7] bg-white p-6 transition-shadow hover:shadow-[0_4px_14px_rgba(17,17,17,0.08)]"
-            >
-              <span className="flex items-start justify-between gap-3">
-                <TeamBadge team={{ name: entry.name, shortName: entry.badge, colors: entry.colors, image: entry.image }} size={64} />
-                <StatusTag status={entry.status} />
-              </span>
-              <span className="pt-7 text-xl leading-7 font-black text-[#09090b]">{entry.name}</span>
-              <span className="pt-2 text-sm leading-5 text-[#71717b]">{entry.description}</span>
-              <span className="flex items-center gap-1 pt-6 text-xs leading-4 font-black tracking-[0.6px] text-[#09090b] uppercase">
-                View profile
-                <span aria-hidden="true" className="text-base leading-none">
-                  ›
-                </span>
-              </span>
-            </Link>
+            <DirectoryCard entry={entry} basePath={basePath} />
           </li>
         ))}
       </ul>
