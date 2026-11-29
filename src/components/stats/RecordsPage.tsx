@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { getRecordsPage } from "@/lib/api/endpoints";
 import type { RecordGroup } from "@/lib/api/types";
 import { firstParam, pageHref, type SearchParams } from "@/lib/url";
+import { cn } from "@/lib/cn";
+import { headingBar } from "@/components/ui/headingBar";
 
 import { CentreLayout, FilterRow, SidebarAd } from "./CentreParts";
 
@@ -69,10 +71,9 @@ async function RecordsBody({ searchParams }: { searchParams: Promise<SearchParam
           <section className="flex flex-col gap-4">
             <header>
               <p className="flex items-center gap-1.5 text-[10px] leading-[15px] font-bold tracking-[0.5px] text-[#64748b] uppercase">
-                <span aria-hidden="true" className="h-3 w-[3px] rounded-[1px] bg-brand" />
                 {format ?? "All formats"}
               </p>
-              <h2 className="mt-1 text-[22px] leading-[33px] font-bold tracking-[-0.55px] text-[#0f172a]">
+              <h2 className={cn(headingBar, "mt-1 text-[22px] leading-[33px] font-bold tracking-[-0.55px] text-[#0f172a]")}>
                 {groupLabel ? `${groupLabel} records` : "All records"}
               </h2>
             </header>
@@ -148,8 +149,8 @@ async function RecordsBody({ searchParams }: { searchParams: Promise<SearchParam
       aside={
         <>
           <section className="rounded-xl border border-[#e2e8f0] bg-white p-[21px] shadow-[0_1px_1px_rgba(0,0,0,0.05)]">
-            <h2 className="pb-1 text-sm leading-[21px] font-bold text-[#0f172a]">Record groups</h2>
-            <ul className="mt-3">
+            <h2 className={cn(headingBar, "text-sm leading-[21px] font-bold text-[#0f172a]")}>Record groups</h2>
+            <ul className="mt-4">
               {groups.map((entry) => (
                 <li key={entry.key} className="border-t border-[#f1f5f9] first:border-t-0">
                   <Link

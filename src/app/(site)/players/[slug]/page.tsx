@@ -9,6 +9,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { Container } from "@/components/ui/Container";
 import { DataTable } from "@/components/ui/DataTable";
 import { hasPlayerPhoto, PlayerAvatar } from "@/components/ui/PlayerPhoto";
+import { headingBar } from "@/components/ui/headingBar";
 import { getPlayerPage } from "@/lib/api/endpoints";
 import { cn } from "@/lib/cn";
 import { absoluteUrl, breadcrumbSchema, getSiteUrl, profileMetadata } from "@/lib/seo";
@@ -36,7 +37,7 @@ function SectionTitle({ children, eyebrow }: { children: string; eyebrow?: strin
         <p className="text-[11px] leading-[16.5px] font-black tracking-[2.42px] text-brand uppercase">{eyebrow}</p>
       )}
       <h2
-        className={`${eyebrow ? "pt-2" : ""} text-[30px] leading-9 font-bold tracking-[-0.75px] text-[#09090b]`}
+        className={cn(headingBar, eyebrow && "mt-2", "text-[30px] leading-9 font-bold tracking-[-0.75px] text-[#09090b]")}
       >
         {children}
       </h2>
@@ -103,7 +104,7 @@ async function PlayerView({ params }: { params: Promise<{ slug: string }> }) {
 
           <div className="min-w-0">
             <p className="text-xs leading-4 font-black tracking-[0.6px] text-[#7a5a00] capitalize">{player.teamAndRole}</p>
-            <h1 className="pt-3 text-[48px] leading-[48px] font-bold text-ink">
+            <h1 className={cn(headingBar, "mt-3 text-[48px] leading-[48px] font-bold text-ink")}>
               {last ? (
                 <>
                   <span className="block">{first}</span>

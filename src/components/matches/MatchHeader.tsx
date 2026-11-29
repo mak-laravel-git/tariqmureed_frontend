@@ -5,6 +5,7 @@ import { Container } from "@/components/ui/Container";
 import { ScoreText } from "@/components/ui/ScoreText";
 import { TeamBadge } from "@/components/ui/TeamBadge";
 import { TimeAgo } from "@/components/ui/TimeAgo";
+import { headingBar } from "@/components/ui/headingBar";
 import type { MatchDetail, MatchSide } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 
@@ -62,7 +63,7 @@ export function MatchHeader({ match }: { match: MatchDetail }) {
             >
               {live ? "Live" : match.state === "result" ? "Result" : "Upcoming"}
             </span>
-            <h1 className="pt-3 text-xl leading-7 font-black text-ink">{match.title}</h1>
+            <h1 className={cn(headingBar, "mt-3 text-xl leading-7 font-black text-ink")}>{match.title}</h1>
             <p className="pt-1 text-xs leading-4 text-[#9f9fa9]">{match.subtitle}</p>
           </div>
           <p className="text-xs leading-4 text-tuna">

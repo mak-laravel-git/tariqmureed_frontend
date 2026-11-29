@@ -10,6 +10,7 @@ import { DataTable } from "@/components/ui/DataTable";
 import { FixtureCard } from "@/components/ui/FixtureCard";
 import { EmptyNote } from "@/components/ui/Panel";
 import { UnderlineTabs } from "@/components/ui/UnderlineTabs";
+import { headingBar } from "@/components/ui/headingBar";
 import { getTournament } from "@/lib/api/endpoints";
 import type { TournamentDetail } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
@@ -75,7 +76,7 @@ function FormChips({ form }: { form: string[] }) {
 function SectionTitle({ children }: { children: string }) {
   return (
     <div className="border-b border-[#e4e4e7] pb-4">
-      <h2 className="text-[30px] leading-9 font-bold tracking-[-0.75px] text-[#09090b]">{children}</h2>
+      <h2 className={cn(headingBar, "text-[30px] leading-9 font-bold tracking-[-0.75px] text-[#09090b]")}>{children}</h2>
     </div>
   );
 }
@@ -108,7 +109,7 @@ function TournamentHeader({ tournament }: { tournament: TournamentDetail }) {
           >
             {tournament.status}
           </span>
-          <h1 className="pt-3 text-[36px] leading-10 font-bold text-[#151617]">{tournament.name}</h1>
+          <h1 className={cn(headingBar, "mt-3 text-[36px] leading-10 font-bold text-[#151617]")}>{tournament.name}</h1>
           <p className="pt-2 text-sm leading-5 text-[#111111]">{tournament.dateline}</p>
         </div>
       </Container>

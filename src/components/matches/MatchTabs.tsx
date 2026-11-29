@@ -8,6 +8,7 @@ import { MatchTime } from "@/components/ui/MatchTime";
 import { EmptyNote as Empty } from "@/components/ui/Panel";
 import { Photo } from "@/components/ui/Photo";
 import { UnderlineTabs } from "@/components/ui/UnderlineTabs";
+import { headingBar } from "@/components/ui/headingBar";
 import type { AwardWinner, Innings, MatchDetail, SquadPlayer } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 
@@ -57,7 +58,7 @@ function missingNote(match: MatchDetail, what: string, beforeStart: string): str
 function OverviewCard({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
   return (
     <section className={cn("rounded-[4px] border border-[#e4e4e7] bg-white p-6", className)}>
-      <h3 className="text-base leading-6 font-black text-[#09090b]">{title}</h3>
+      <h3 className={cn(headingBar, "text-base leading-6 font-black text-[#09090b]")}>{title}</h3>
       <div className="pt-4">{children}</div>
     </section>
   );
@@ -128,7 +129,7 @@ function Overview({ match }: { match: MatchDetail }) {
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="flex min-w-0 flex-col gap-6">
         <div className="border-b border-[#e4e4e7] pb-4">
-          <h2 className="text-[30px] leading-9 font-bold text-[#09090b]">Match summary</h2>
+          <h2 className={cn(headingBar, "text-[30px] leading-9 font-bold text-[#09090b]")}>Match summary</h2>
         </div>
 
         {overview.result && (
@@ -203,7 +204,7 @@ function Overview({ match }: { match: MatchDetail }) {
         )}
 
         <div>
-          <h3 className="text-base leading-6 font-black text-[#09090b]">Match details</h3>
+          <h3 className={cn(headingBar, "text-base leading-6 font-black text-[#09090b]")}>Match details</h3>
           <MatchFacts
             match={match}
             extra={[
@@ -223,7 +224,7 @@ function Overview({ match }: { match: MatchDetail }) {
 function TabHeading({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div className="border-b border-[#e4e4e7] pb-4">
-      <h2 className={cn("text-[30px] leading-9 font-bold text-[#09090b]", className)}>{children}</h2>
+      <h2 className={cn(headingBar, "text-[30px] leading-9 font-bold text-[#09090b]", className)}>{children}</h2>
     </div>
   );
 }
@@ -307,7 +308,7 @@ function InningsScorecard({ innings }: { innings: Innings }) {
 
       {wickets.length > 0 && (
         <div className="pt-5">
-          <h3 className="text-base leading-6 font-black text-[#09090b]">Fall of wickets</h3>
+          <h3 className={cn(headingBar, "text-base leading-6 font-black text-[#09090b]")}>Fall of wickets</h3>
           <ol className="flex flex-wrap gap-2 pt-3">
             {wickets.map((entry) => (
               <li key={entry.wicket} className="rounded-[4px] border border-[#e4e4e7] bg-white px-3 py-2 text-xs leading-4 text-[#52525c]">
@@ -475,7 +476,7 @@ function Teams({ match }: { match: MatchDetail }) {
             aria-label={squad.team.name}
             className="rounded-[4px] border border-[#e4e4e7] bg-white p-6"
           >
-            <h3 className="text-lg leading-7 font-black text-[#09090b]">{squad.team.name}</h3>
+            <h3 className={cn(headingBar, "text-lg leading-7 font-black text-[#09090b]")}>{squad.team.name}</h3>
             <ol className="pt-4">
               {squad.players.map((player, index) => (
                 <li

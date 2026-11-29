@@ -6,6 +6,8 @@ import { SearchFilters, resolveSearchType } from "@/components/search/SearchFilt
 import { SearchForm } from "@/components/search/SearchForm";
 import { SearchResultItem } from "@/components/search/SearchResultItem";
 import { Container } from "@/components/ui/Container";
+import { headingBar } from "@/components/ui/headingBar";
+import { cn } from "@/lib/cn";
 import { getSearchResults } from "@/lib/api/endpoints";
 import { firstParam, pageHref, type SearchParams } from "@/lib/url";
 
@@ -39,7 +41,7 @@ async function SearchBody({ searchParams }: { searchParams: Promise<SearchParams
 
       {!found && (
         <div className="py-16 text-center md:py-20">
-          <h2 className="text-2xl leading-8 font-black tracking-[0.07px] text-[#09090b]">What are you looking for?</h2>
+          <h2 className={cn(headingBar, "mx-auto w-fit text-2xl leading-8 font-black tracking-[0.07px] text-[#09090b]")}>What are you looking for?</h2>
           <p className="mt-2 text-base leading-6 tracking-[-0.31px] text-[#71717b]">
             Try a player, team, tournament or story.
           </p>
@@ -86,7 +88,7 @@ async function SearchBody({ searchParams }: { searchParams: Promise<SearchParams
             </div>
           ) : (
             <div className="py-16 text-center md:py-20">
-              <h2 className="text-2xl leading-8 font-black tracking-[0.07px] text-[#09090b]">Nothing found</h2>
+              <h2 className={cn(headingBar, "mx-auto w-fit text-2xl leading-8 font-black tracking-[0.07px] text-[#09090b]")}>Nothing found</h2>
               <p className="mt-2 text-base leading-6 tracking-[-0.31px] text-[#71717b]">
                 Check the spelling, or try a player, team, tournament or story.
               </p>

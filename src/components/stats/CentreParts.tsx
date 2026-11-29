@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Container } from "@/components/ui/Container";
+import { headingBar } from "@/components/ui/headingBar";
 import { cn } from "@/lib/cn";
 
 /** The Statistics and Records pages share one frame; the two designs differ only in small details. */
@@ -67,10 +68,9 @@ export function CentreLayout({ variant, crumb, eyebrow, title, description, badg
       <header className={cn("flex items-start justify-between gap-4", variant === "stats" && "border-b border-[#f1f5f9] pb-[25px]")}>
         <div className="min-w-0">
           <p className={cn("flex items-center gap-1.5 text-[11px] leading-[16.5px] font-bold tracking-[0.55px] uppercase", style.eyebrow)}>
-            <span aria-hidden="true" className="h-3 w-[3px] rounded-[1px] bg-brand" />
             {eyebrow}
           </p>
-          <h1 className="mt-1.5 text-5xl leading-[1.05] font-extrabold text-[#0f172a] sm:text-[60px]">{title}</h1>
+          <h1 className={cn(headingBar, "mt-1.5 text-5xl leading-[1.05] font-extrabold text-[#0f172a] sm:text-[60px]")}>{title}</h1>
           <p className="mt-4 max-w-[672px] text-[13px] leading-[19.5px] text-[#64748b]">{description}</p>
         </div>
 

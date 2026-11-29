@@ -8,9 +8,11 @@ import { NewsletterForm } from "@/components/news/NewsletterForm";
 import { AdSlot } from "@/components/ui/AdSlot";
 import { Container } from "@/components/ui/Container";
 import { PageIntro } from "@/components/ui/PageIntro";
+import { headingBar } from "@/components/ui/headingBar";
 import { getNewsPage } from "@/lib/api/endpoints";
 import { firstParam, pageHref, type SearchParams } from "@/lib/url";
 import { pageMetadata } from "@/lib/seo";
+import { cn } from "@/lib/cn";
 
 export function generateMetadata(): Promise<Metadata> {
   return pageMetadata("/news", { title: "Latest News", description: "Breaking stories, sharp analysis and original reporting from across the world of cricket." });
@@ -62,7 +64,7 @@ async function NewsBody({ searchParams }: { searchParams: Promise<SearchParams> 
           <AdSlot placement="news-sidebar" />
 
           <section className="rounded-lg bg-[#f4f4f5] p-6">
-            <h2 className="text-lg leading-7 font-black text-[#09090b]">Get the daily briefing</h2>
+            <h2 className={cn(headingBar, "text-lg leading-7 font-black text-[#09090b]")}>Get the daily briefing</h2>
             <p className="mt-2 text-sm leading-6 text-[#71717b]">The essential stories, delivered every morning.</p>
             <NewsletterForm />
           </section>

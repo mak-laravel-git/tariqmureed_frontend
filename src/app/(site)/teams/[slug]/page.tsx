@@ -9,9 +9,11 @@ import { AdSlot } from "@/components/ui/AdSlot";
 import { Container } from "@/components/ui/Container";
 import { Photo } from "@/components/ui/Photo";
 import { TeamBadge } from "@/components/ui/TeamBadge";
+import { headingBar } from "@/components/ui/headingBar";
 import { getTeamPage } from "@/lib/api/endpoints";
 import { breadcrumbSchema, getSiteUrl, profileMetadata } from "@/lib/seo";
 import type { SearchParams } from "@/lib/url";
+import { cn } from "@/lib/cn";
 
 export async function generateMetadata(props: PageProps<"/teams/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
@@ -35,7 +37,7 @@ function SectionTitle({ children, eyebrow }: { children: string; eyebrow?: strin
         <p className="text-[11px] leading-[16.5px] font-black tracking-[2.42px] text-brand uppercase">{eyebrow}</p>
       )}
       <h2
-        className={`${eyebrow ? "pt-2" : ""} text-[30px] leading-9 font-bold tracking-[-0.75px] text-[#09090b]`}
+        className={cn(headingBar, eyebrow && "mt-2", "text-[30px] leading-9 font-bold tracking-[-0.75px] text-[#09090b]")}
       >
         {children}
       </h2>
@@ -75,7 +77,7 @@ async function TeamView({ params, searchParams }: { params: Promise<{ slug: stri
           <TeamBadge team={{ name: team.name, shortName: team.badge, colors: team.colors, image: team.image }} size={96} />
           <div>
             <p className="text-xs leading-4 font-bold tracking-[0.6px] text-[#a4f4cf] uppercase">{team.kind}</p>
-            <h1 className="pt-2 text-[36px] leading-10 font-bold text-white">{team.name}</h1>
+            <h1 className={cn(headingBar, "mt-2 text-[36px] leading-10 font-bold text-white")}>{team.name}</h1>
             <p className="pt-2 text-sm leading-5 text-[#d0fae5]">{team.membership}</p>
           </div>
         </Container>

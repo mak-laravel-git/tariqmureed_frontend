@@ -7,9 +7,11 @@ import { NewsCard } from "@/components/news/NewsCard";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Container } from "@/components/ui/Container";
 import { Photo } from "@/components/ui/Photo";
+import { headingBar } from "@/components/ui/headingBar";
 import { getSeo, getWriter, getWriterArticles } from "@/lib/api/endpoints";
 import { absoluteUrl, breadcrumbSchema, getSiteUrl, sharingMetadata } from "@/lib/seo";
 import { firstParam, pageHref, type SearchParams } from "@/lib/url";
+import { cn } from "@/lib/cn";
 
 const PAGE_SIZE = 12;
 
@@ -39,7 +41,7 @@ async function WriterArticles({ slug, name, searchParams }: { slug: string; name
   return (
     <Container className="pt-10 pb-16">
       <div className="border-b border-[#e4e4e7] pb-4">
-        <h2 className="text-[30px] leading-9 font-bold text-[#09090b]">Articles by {name}</h2>
+        <h2 className={cn(headingBar, "text-[30px] leading-9 font-bold text-[#09090b]")}>Articles by {name}</h2>
         <p className="pt-1 text-sm leading-5 text-[#71717b]">Newest first</p>
       </div>
 
@@ -111,7 +113,7 @@ async function WriterView({ params, searchParams }: { params: Promise<{ slug: st
           </div>
           <div className="min-w-0">
             <p className="text-xs leading-4 font-black tracking-[0.6px] text-brand uppercase">{writer.title}</p>
-            <h1 className="pt-3 text-4xl leading-[1.05] font-bold text-white sm:text-[48px] sm:leading-[48px]">{writer.name}</h1>
+            <h1 className={cn(headingBar, "mt-3 text-4xl leading-[1.05] font-bold text-white sm:text-[48px] sm:leading-[48px]")}>{writer.name}</h1>
             <p className="max-w-[640px] pt-5 text-base leading-7 text-[#d4d4d8]">{writer.bio}</p>
             <dl className="flex flex-wrap gap-8 pt-7">
               <div>

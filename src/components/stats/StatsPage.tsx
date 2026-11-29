@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { getStatsPage } from "@/lib/api/endpoints";
 import type { StatsMetricTable, StatsScope } from "@/lib/api/types";
 import { firstParam, pageHref, type SearchParams } from "@/lib/url";
+import { cn } from "@/lib/cn";
+import { headingBar } from "@/components/ui/headingBar";
 
 import { CentreLayout, FilterRow, SidebarAd } from "./CentreParts";
 
@@ -27,10 +29,9 @@ function MetricTable({ metric }: { metric: StatsMetricTable }) {
     <article className="flex flex-col gap-3">
       <header>
         <p className="flex items-center gap-1.5 text-[11px] leading-[16.5px] font-bold tracking-[0.55px] text-brand uppercase">
-          <span aria-hidden="true" className="h-3 w-[3px] rounded-[2px] bg-brand" />
           {metric.eyebrow}
         </p>
-        <h2 className="mt-1 text-xl leading-7 font-bold tracking-[-0.5px] text-[#0f172a]">{metric.title}</h2>
+        <h2 className={cn(headingBar, "mt-1 text-xl leading-7 font-bold tracking-[-0.5px] text-[#0f172a]")}>{metric.title}</h2>
       </header>
 
       <div className="overflow-x-auto rounded-lg border border-[#e2e8f0]/90 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
@@ -122,7 +123,7 @@ async function StatsBody({ searchParams }: { searchParams: Promise<SearchParams>
           )}
 
           <section className="rounded-xl border border-[#e2e8f0]/90 bg-[#f8fafc]/70 p-[25px] shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-            <h2 className="text-sm leading-5 font-bold text-[#0f172a]">How we present statistics</h2>
+            <h2 className={cn(headingBar, "text-sm leading-5 font-bold text-[#0f172a]")}>How we present statistics</h2>
             <p className="mt-[11px] max-w-[640px] text-xs leading-[19.5px] text-[#64748b]">
               Player tables add up the career figures our data provider holds for the players we follow. Its records start
               from recent seasons, so career totals are lower than all-time figures on sites such as ESPNcricinfo, and the
@@ -138,7 +139,7 @@ async function StatsBody({ searchParams }: { searchParams: Promise<SearchParams>
       aside={
         <>
           <section className="rounded-xl border border-[#e2e8f0]/90 bg-white p-[21px] shadow-[0_1px_1px_rgba(0,0,0,0.05)]">
-            <h2 className="text-sm leading-5 font-bold tracking-[-0.35px] text-[#0f172a]">Format guide</h2>
+            <h2 className={cn(headingBar, "text-sm leading-5 font-bold tracking-[-0.35px] text-[#0f172a]")}>Format guide</h2>
             <ul className="mt-[11px] flex flex-col gap-[7px] text-xs leading-[19.5px]">
               {formatGuide.map((entry) => (
                 <li key={entry.name}>
