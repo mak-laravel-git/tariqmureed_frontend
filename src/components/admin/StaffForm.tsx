@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useActionState, useState, type FormEvent } from "react";
+import { startTransition, useActionState, useState, useTransition, type FormEvent } from "react";
 
-import { saveStaffAction } from "@/app/admin/actions";
-import type { AdminRecord, FormState, StaffRole } from "@/lib/admin/types";
+import { generateEmployeeIdAction, saveStaffAction } from "@/app/admin/actions";
+import type { AdminRecord, FormState, MediaAsset, StaffRole } from "@/lib/admin/types";
 
-import { Card, Field, FormMessage, primaryButtonClass, secondaryButtonClass, SelectInput, TextInput } from "./AdminUi";
+import { Card, Field, FormMessage, primaryButtonClass, secondaryButtonClass, SelectInput, TextArea, TextInput } from "./AdminUi";
+import { ImageField } from "./ImageField";
 
 const initialState: FormState = { status: "idle", message: "" };
 
@@ -25,13 +26,20 @@ interface StaffFormProps {
   isSelf?: boolean;
   /** The roles the signed-in account may give. */
   roles: StaffRole[];
+  /** Pictures of the media library, for the photo. */
+  media: MediaAsset[];
 }
 
-/** Creates a staff account or edits one: name, email, role and password. */
-export function StaffForm({ record, cancelHref, isSelf = false, roles }: StaffFormProps) {
+/** Creates a staff account or edits one: photo, name, contact details, Employee ID, role and password. */
+export function StaffForm({ record, cancelHref, isSelf = false, roles, media }: StaffFormProps) {
   const [state, action, pending] = useActionState(saveStaffAction.bind(null, record?.id ?? null), initialState);
   const [name, setName] = useState(record?.title ?? "");
   const [email, setEmail] = useState(record?.subtitle ?? "");
+  const [phone, setPhone] = useState(record?.phone ?? "");
+  const [bio, setBio] = useState(record?.bio ?? "");
+  const [employeeId, setEmployeeId] = useState(record?.employeeId ?? "");
+  const [idError, setIdError] = useState("");
+  const [generating, startGenerating] = useTransition();
   const [role, setRole] = useState(() => {
     if (record) {
       return record.role ?? record.owner.toLowerCase().replace(/\s+/g, "-");
@@ -44,6 +52,22 @@ export function StaffForm({ record, cancelHref, isSelf = false, roles }: StaffFo
 
   // The account's current role stays in the list even when the signed-in account could not give it.
   const offered = !record || roles.some((entry) => entry.value === role) ? roles : [...roles, { value: role, label: record.owner }];
+  // A saved Employee ID never changes.
+  const idIsFixed = Boolean(record?.employeeId);
+
+  const generate = () => {
+    setIdError("");
+
+    startGenerating(async () => {
+      const { id, error } = await generateEmployeeIdAction();
+
+      if (id) {
+        setEmployeeId(id);
+      } else {
+        setIdError(error ?? "The Employee ID could not be generated.");
+      }
+    });
+  };
 
   // Sent by hand: a form's `action` clears the fields afterwards, which would lose the typing after an error.
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -56,12 +80,57 @@ export function StaffForm({ record, cancelHref, isSelf = false, roles }: StaffFo
   return (
     <Card className="p-5">
       <form onSubmit={submit} className="flex max-w-full flex-col gap-5">
+        <ImageField
+          name="image"
+          label={record ? "Photo" : "Photo (required)"}
+          initial={record?.image}
+          media={media}
+          required={!record}
+          cropRatio={{ width: 1, height: 1 }}
+          hint="A square photo of the person's face works best. It is shown on their public profile."
+        />
         <Field label="Full name">
           <TextInput name="title" required maxLength={120} autoComplete="off" value={name} onChange={(event) => setName(event.target.value)} />
         </Field>
         <Field label="Email address (used to sign in)">
           <TextInput name="subtitle" type="email" required maxLength={190} autoComplete="off" value={email} onChange={(event) => setEmail(event.target.value)} />
         </Field>
+        <Field label="Phone (optional)">
+          <TextInput name="phone" type="tel" maxLength={30} autoComplete="off" value={phone} onChange={(event) => setPhone(event.target.value)} />
+        </Field>
+        <Field label="Bio (optional)" hint="Shown on the public profile.">
+          <TextArea name="bio" maxLength={2000} value={bio} onChange={(event) => setBio(event.target.value)} />
+        </Field>
+
+        {/* Not a <Field>: its label would make a click on the text press the button. */}
+        <div>
+          <label htmlFor="staff-employee-id" className="mb-2 block text-xs leading-4 font-semibold text-ink">
+            Employee ID
+          </label>
+          <div className="flex gap-2.5">
+            <TextInput
+              id="staff-employee-id"
+              name="employee_id"
+              readOnly
+              value={employeeId}
+              placeholder={record ? "None yet" : 'Press "Generate"'}
+              className="bg-surface"
+            />
+            {!idIsFixed && (
+              <button type="button" onClick={generate} disabled={generating} className={secondaryButtonClass("h-10 shrink-0 px-4 text-xs")}>
+                {generating ? "Generating…" : "Generate"}
+              </button>
+            )}
+          </div>
+          <p className="mt-1.5 text-right text-[11px] leading-4 text-muted">
+            {idIsFixed ? "An Employee ID cannot be changed." : "Every ID is unique. It is taken when the account is saved."}
+          </p>
+          {idError && (
+            <p role="alert" className="text-xs text-live">
+              {idError}
+            </p>
+          )}
+        </div>
 
         <Field label="Role" hint={isSelf ? "You cannot change your own role. Ask another administrator." : (about[role] ?? "Can use the dashboard as allowed for this role under Roles & Permissions.")}>
           <SelectInput name="owner" value={role} disabled={isSelf} onChange={(event) => setRole(event.target.value)}>

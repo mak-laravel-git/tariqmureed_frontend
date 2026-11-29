@@ -2,6 +2,7 @@
 
 import { refresh, updateTag } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
+import QRCode from "qrcode";
 
 import { ApiError, apiPost } from "@/lib/api/client";
 import { apiConfig } from "@/lib/api/config";
@@ -12,7 +13,10 @@ import {
   deleteMedia,
   deleteRecord,
   deleteRole,
+  getEmployeeIdSettings,
   getImageSource,
+  getStaffQrToken,
+  saveEmployeeIdPrefix,
   pageLabels,
   resetPage,
   runSync,
@@ -30,6 +34,7 @@ import {
   uploadMedia,
 } from "@/lib/admin/data";
 import { isResourceKey, resources } from "@/lib/admin/resources";
+import { getSiteUrl } from "@/lib/seo";
 import { clearAdminToken, getAdminToken, MOCK_TOKEN, mockAccounts, setAdminToken } from "@/lib/admin/session";
 import type { FormState, MediaAsset, RecordInput } from "@/lib/admin/types";
 
@@ -68,6 +73,11 @@ function refreshPublicStories(resource: string): void {
 
   if (resource === "advertisements") {
     updateTag("ads");
+  }
+
+  // A deleted account's public profile has to go at once.
+  if (resource === "staff") {
+    updateTag("staff");
   }
 }
 
@@ -223,10 +233,22 @@ export async function saveStaffAction(id: string | null, _previous: FormState, f
     // Passwords are sent exactly as typed.
     password: String(formData.get("password") ?? ""),
     password_confirmation: String(formData.get("password_confirmation") ?? ""),
+    image: text(formData, "image"),
+    phone: text(formData, "phone"),
+    bio: text(formData, "bio"),
+    employee_id: text(formData, "employee_id"),
   };
 
   if (!input.title || !input.subtitle) {
     return { status: "error", message: "Enter the name and the email address." };
+  }
+
+  if (id === null && !input.image) {
+    return { status: "error", message: "Choose a photo." };
+  }
+
+  if (id === null && !input.employee_id) {
+    return { status: "error", message: 'Press "Generate" to give the account an Employee ID.' };
   }
 
   if (input.password !== input.password_confirmation) {
@@ -241,7 +263,47 @@ export async function saveStaffAction(id: string | null, _previous: FormState, f
     return failure(error);
   }
 
+  // The public profile behind the QR code shows these details.
+  updateTag("staff");
   redirect("/admin/staff?saved=1");
+}
+
+/** The Employee ID the "Generate" button fills in: the next unused one. It is taken when the account is saved. */
+export async function generateEmployeeIdAction(): Promise<{ id?: string; error?: string }> {
+  try {
+    return { id: (await getEmployeeIdSettings()).next };
+  } catch (error) {
+    unstable_rethrow(error);
+
+    return { error: failure(error, "The Employee ID could not be generated. Please try again.").message };
+  }
+}
+
+/** Saves the prefix of the Employee IDs given from now on. */
+export async function saveEmployeeIdPrefixAction(_previous: FormState & { next?: string }, formData: FormData): Promise<FormState & { next?: string }> {
+  try {
+    const saved = await saveEmployeeIdPrefix(text(formData, "prefix"));
+
+    return { status: "success", message: `Saved. The next Employee ID is ${saved.next}.`, next: saved.next };
+  } catch (error) {
+    unstable_rethrow(error);
+
+    return failure(error);
+  }
+}
+
+/** The QR code of a staff member's public profile, drawn here so that the address goes to no other service. */
+export async function staffQrAction(id: string): Promise<{ name?: string; url?: string; image?: string; error?: string }> {
+  try {
+    const [{ token, name }, site] = await Promise.all([getStaffQrToken(id), getSiteUrl()]);
+    const url = `${site}/staff/${encodeURIComponent(token)}`;
+
+    return { name, url, image: await QRCode.toDataURL(url, { width: 560, margin: 2 }) };
+  } catch (error) {
+    unstable_rethrow(error);
+
+    return { error: failure(error, "The QR code could not be made. Please try again.").message };
+  }
 }
 
 export async function saveSettingsAction(_previous: FormState, formData: FormData): Promise<FormState> {

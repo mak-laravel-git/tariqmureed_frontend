@@ -28,16 +28,17 @@ export default async function EditRecordPage(props: PageProps<"/admin/[resource]
   const config = resources[resource];
 
   if (config.form === "staff") {
-    const [user, roles] = await Promise.all([getCurrentAdmin(), getStaffRoles()]);
+    const [user, roles, media] = await Promise.all([getCurrentAdmin(), getStaffRoles(), getMedia()]);
 
     return (
       <>
         <PageHeader
           back={{ href: `/admin/${resource}`, label: `Back to ${config.label.toLowerCase()}` }}
           title={`Edit ${record.title}`}
-          description="Change the name, email, role or password and save."
+          description="Change the profile, role or password and save."
         />
         <StaffForm
+          media={media}
           record={record}
           cancelHref={`/admin/${resource}/${id}`}
           isSelf={String(user?.id) === record.id}

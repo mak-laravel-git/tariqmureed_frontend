@@ -61,6 +61,10 @@ export interface AdminRecord {
   endsAt?: string | null;
   /** Staff accounts only: the role's identifier, e.g. "super-admin". */
   role?: string;
+  /** Staff accounts only. */
+  phone?: string | null;
+  bio?: string | null;
+  employeeId?: string | null;
   /** What was done to this record, newest first. Missing for records that keep no history. */
   history?: HistoryEntry[];
 }
@@ -76,6 +80,18 @@ export interface StaffInput {
   /** Empty on an edit keeps the current password. */
   password: string;
   password_confirmation: string;
+  /** Photo address. */
+  image: string;
+  phone: string;
+  bio: string;
+  /** Empty on an edit of an account that has none yet. */
+  employee_id: string;
+}
+
+/** The Employee ID prefix and the ID the next account gets. */
+export interface EmployeeIdSettings {
+  prefix: string;
+  next: string;
 }
 
 /** A place on the website where an advertisement can run. */

@@ -18,8 +18,8 @@ export interface ResourceConfig {
   imageLabel?: string;
   /** Shape selected when that picture is cropped. */
   imageRatio?: CropRatio;
-  /** Column heading overrides: [title, subtitle, owner, status, updated]. */
-  columns?: [string, string, string, string, string];
+  /** Column heading overrides: [title, subtitle, owner, status, updated], plus any columns the list adds. */
+  columns?: string[];
 }
 
 export const resources: Record<ResourceKey, ResourceConfig> = {
@@ -65,7 +65,8 @@ export const resources: Record<ResourceKey, ResourceConfig> = {
     description: "Create newsroom accounts and manage their roles and passwords.",
     form: "staff",
     apiPath: "staff",
-    columns: ["Name", "Email", "Role", "Status", "Updated"],
+    imageLabel: "Photo",
+    columns: ["Name", "Employee ID", "Email", "Phone", "Role", "Status", "Updated"],
   },
   authors: {
     key: "authors",

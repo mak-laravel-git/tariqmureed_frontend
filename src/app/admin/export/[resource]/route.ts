@@ -16,8 +16,18 @@ export async function GET(_request: Request, context: RouteContext<"/admin/expor
   }
 
   const { records } = await listRecords(resource, { tab: "all", page: 1 });
-  const header = ["Name / Title", "Category / Email", "Owner / Scope", "Status", "Updated"];
-  const lines = [header, ...records.map((record) => [record.title, record.subtitle, record.owner, record.status, record.updatedAt])];
+  const staff = resource === "staff";
+  const header = staff
+    ? ["Name", "Employee ID", "Email", "Phone", "Role", "Status", "Updated"]
+    : ["Name / Title", "Category / Email", "Owner / Scope", "Status", "Updated"];
+  const lines = [
+    header,
+    ...records.map((record) =>
+      staff
+        ? [record.title, record.employeeId ?? "", record.subtitle, record.phone ?? "", record.owner, record.status, record.updatedAt]
+        : [record.title, record.subtitle, record.owner, record.status, record.updatedAt],
+    ),
+  ];
 
   return new Response(`${lines.map((line) => line.map(csvCell).join(",")).join("\r\n")}\r\n`, {
     headers: {

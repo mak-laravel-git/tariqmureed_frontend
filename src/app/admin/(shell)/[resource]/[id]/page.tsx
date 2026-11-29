@@ -27,7 +27,8 @@ export default async function RecordDetailPage(props: PageProps<"/admin/[resourc
   }
 
   const config = resources[resource];
-  const [titleLabel, subtitleLabel, ownerLabel] = config.columns ?? ["Name / Title", "Category / Email", "Owner / Scope"];
+  const [titleLabel, subtitleLabel, ownerLabel] =
+    resource === "staff" ? ["Name", "Email", "Role"] : (config.columns ?? ["Name / Title", "Category / Email", "Owner / Scope"]);
   const deletable = resource !== "staff" || canDeleteStaff(user, record);
   const rows: [string, React.ReactNode][] = [
     [titleLabel, record.title],
@@ -54,6 +55,12 @@ export default async function RecordDetailPage(props: PageProps<"/admin/[resourc
         ),
       ],
     );
+  }
+
+  if (resource === "staff") {
+    // Name, photo, Employee ID, email, phone, bio, role.
+    rows.splice(2, 0, ["Employee ID", record.employeeId ?? "None yet"]);
+    rows.splice(4, 0, ["Phone", record.phone ?? "Not set"], ["Bio", <span key="bio" className="whitespace-pre-line">{record.bio ?? "Not set"}</span>]);
   }
 
   return (

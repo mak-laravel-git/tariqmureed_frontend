@@ -23,7 +23,7 @@ export default async function NewRecordPage(props: PageProps<"/admin/[resource]/
   const article = config.form === "article";
 
   if (config.form === "staff") {
-    const roles = await getStaffRoles();
+    const [roles, media] = await Promise.all([getStaffRoles(), getMedia()]);
 
     return (
       <>
@@ -32,7 +32,7 @@ export default async function NewRecordPage(props: PageProps<"/admin/[resource]/
           title="Add staff member"
           description="Create an account, choose its role and password, and give the password to the person."
         />
-        <StaffForm cancelHref={`/admin/${resource}`} roles={roles} />
+        <StaffForm cancelHref={`/admin/${resource}`} roles={roles} media={media} />
       </>
     );
   }
