@@ -33,6 +33,15 @@ function ensureGtag(): Gtag {
   return window.gtag;
 }
 
+/**
+ * The European Economic Area, the UK and Switzerland: where Google's consent message asks the visitor. In "google"
+ * mode only these places start as "denied"; elsewhere no message appears, so a denial there would never be lifted.
+ */
+const CONSENT_MESSAGE_REGIONS = [
+  "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV",
+  "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO", "GB", "CH",
+];
+
 function signal(allowed: boolean): "granted" | "denied" {
   return allowed ? "granted" : "denied";
 }
@@ -45,7 +54,7 @@ interface GoogleTagsProps {
   /**
    * "builtin": this site's own banner decides, and no Google script is requested until the visitor
    * has said yes to that category. "google": the Google-certified "Privacy & messaging" message from
-   * the AdSense account decides; the tags then load straight away in "denied" mode.
+   * the AdSense account decides; the tags then load straight away, in "denied" mode where that message asks.
    */
   mode: "builtin" | "google";
 }
@@ -89,6 +98,8 @@ export function GoogleTags({ gaMeasurementId, adsenseClientId, mode }: GoogleTag
         ad_storage: signal(adsGranted),
         ad_user_data: signal(adsGranted),
         ad_personalization: signal(adsGranted),
+        // Gives Google's message half a second to report the visitor's saved choice before tags act.
+        ...(googleManaged ? { region: CONSENT_MESSAGE_REGIONS, wait_for_update: 500 } : {}),
       });
       gtag("set", "ads_data_redaction", true);
       started.current.consentMode = true;

@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { Flash, PageHeader } from "@/components/admin/AdminUi";
 import { PageEditor } from "@/components/admin/PageEditor";
 import { getPage, pageLabels } from "@/lib/admin/data";
+import { getPublicSettings } from "@/lib/api/endpoints";
 import { builtInLegalPage } from "@/lib/legal-content";
 import { legalPageToMarkup } from "@/lib/legal-markup";
 import { firstParam } from "@/lib/url";
@@ -23,8 +24,8 @@ export default async function EditLegalPage(props: PageProps<"/admin/pages/[slug
     notFound();
   }
 
-  const saved = await getPage(slug);
-  const builtIn = builtInLegalPage(slug);
+  const [saved, { consentMode }] = await Promise.all([getPage(slug), getPublicSettings()]);
+  const builtIn = builtInLegalPage(slug, consentMode);
 
   if (!saved && !builtIn) {
     notFound();

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Inter } from "next/font/google";
 
-import { getSeo } from "@/lib/api/endpoints";
+import { getPublicSettings, getSeo } from "@/lib/api/endpoints";
 import { resolveSiteUrl, sharingMetadata } from "@/lib/seo";
 
 import "./globals.css";
@@ -19,9 +19,13 @@ const barlowCondensed = Barlow_Condensed({
   display: "swap",
 });
 
-/** Title format, description, share previews, indexing switch and verification codes from the admin SEO screen. */
+/**
+ * Title format, description, share previews, indexing switch and verification codes from the admin SEO screen.
+ * The AdSense publisher ID from Website Settings is also written as a meta tag: it lets AdSense verify the site
+ * without loading any Google script, which this site only does once the visitor has allowed advertising.
+ */
 export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getSeo();
+  const [seo, { adsenseClientId }] = await Promise.all([getSeo(), getPublicSettings()]);
   const home = seo.pages["/"];
   const title = home?.title || "TMN Sport — Live cricket scores, news, stats and video";
   const description =
@@ -40,6 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
       google: settings.seoGoogleVerification || undefined,
       other: settings.seoBingVerification ? { "msvalidate.01": settings.seoBingVerification } : undefined,
     },
+    other: /^ca-pub-\d+$/.test(adsenseClientId) ? { "google-adsense-account": adsenseClientId } : undefined,
   };
 }
 

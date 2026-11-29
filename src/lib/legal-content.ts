@@ -1,4 +1,5 @@
 import type { LegalPage } from "@/lib/api/types";
+import type { ConsentMode } from "@/lib/consent";
 import { buildMockLegalPage } from "@/lib/mocks/sections";
 
 /**
@@ -19,7 +20,10 @@ const GOOGLE_ANALYTICS_OPT_OUT_URL = "https://tools.google.com/dlpage/gaoptout";
 
 const NO_CONTACT: LegalPage["contact"] = { email: "", address: "" };
 
-export function buildPrivacyPolicy(): LegalPage {
+export function buildPrivacyPolicy(consentMode: ConsentMode = "builtin"): LegalPage {
+  // With Google's own message in charge the tags load straight away; the message only asks where the law requires it.
+  const googleManaged = consentMode === "google";
+
   return {
     slug: "privacy-policy",
     title: "Privacy Policy",
@@ -38,8 +42,12 @@ export function buildPrivacyPolicy(): LegalPage {
         paragraphs: ["When you visit the site we or our service providers may receive:"],
         bullets: [
           "Technical data your browser sends automatically, such as your IP address, browser and device type, and the pages you request. We use it to deliver the site, keep it secure and fix faults.",
-          "Usage data from Google Analytics, only if you allow analytics cookies. We use it to understand which pages are read and to improve the site.",
-          "Advertising data from Google AdSense and its advertising partners, only if you allow advertising cookies. It is used to show and measure ads.",
+          googleManaged
+            ? "Usage data from Google Analytics. We use it to understand which pages are read and to improve the site."
+            : "Usage data from Google Analytics, only if you allow analytics cookies. We use it to understand which pages are read and to improve the site.",
+          googleManaged
+            ? "Advertising data from Google AdSense and its advertising partners. It is used to show and measure ads."
+            : "Advertising data from Google AdSense and its advertising partners, only if you allow advertising cookies. It is used to show and measure ads.",
           "Your email address, only if you subscribe to our newsletter. We use it only to send that newsletter.",
           "Search words you type into our search box. They are used to return results and are not linked to your identity.",
         ],
@@ -47,23 +55,29 @@ export function buildPrivacyPolicy(): LegalPage {
       {
         heading: "Google Analytics",
         paragraphs: [
-          "If you allow analytics cookies, we use Google Analytics, a service of Google. It sets cookies on this website's domain and reports page views and how visitors use the site. We send Google the page address without any query string, and we never put names, email addresses or other personal details in analytics events or page addresses.",
+          `${googleManaged ? "We use" : "If you allow analytics cookies, we use"} Google Analytics, a service of Google. It sets cookies on this website's domain and reports page views and how visitors use the site. We send Google the page address without any query string, and we never put names, email addresses or other personal details in analytics events or page addresses.`,
           `You can withdraw your choice at any time with the Privacy settings link at the bottom of every page. Google also offers a [browser add-on to opt out of Google Analytics](${GOOGLE_ANALYTICS_OPT_OUT_URL}).`,
         ],
       },
       {
         heading: "Google AdSense and advertising partners",
         paragraphs: [
-          "If you allow advertising cookies, we show ads served by Google AdSense. Google and other third-party advertising partners may place and read cookies, or use web beacons, IP addresses and similar identifiers, on your device when ads are served on this site. They use this to show and measure ads, including ads based on your visits to this and other websites, and to prevent fraud.",
+          `${googleManaged ? "We show" : "If you allow advertising cookies, we show"} ads served by Google AdSense. Google and other third-party advertising partners may place and read cookies, or use web beacons, IP addresses and similar identifiers, on your device when ads are served on this site. They use this to show and measure ads, including ads based on your visits to this and other websites, and to prevent fraud.`,
           `To learn how Google uses data when you use our partners' sites or apps, see [How Google uses data when you use our partners' sites or apps](${GOOGLE_PARTNER_SITES_URL}). You can manage ad personalisation in your [Google Ad Settings](${GOOGLE_AD_SETTINGS_URL}). Google's own policy is at [policies.google.com/privacy](${GOOGLE_PRIVACY_URL}).`,
-          "If you do not allow advertising cookies, we do not load the AdSense code and no Google advertising cookies are set through this site.",
+          googleManaged
+            ? "In the European Economic Area, the United Kingdom and Switzerland, Google asks for your consent before advertising cookies are used."
+            : "If you do not allow advertising cookies, we do not load the AdSense code and no Google advertising cookies are set through this site.",
         ],
       },
       {
         heading: "Your cookie choices",
         paragraphs: [
-          "The first time you visit, a banner lets you accept all, decline all, or choose by category. Declining is as easy as accepting, and the site works the same either way. Nothing from Google is loaded until you allow it.",
-          "You can change your mind at any time using the Privacy settings link in the footer of every page, or on our Cookie Preferences page. Withdrawing consent stops further collection straight away.",
+          googleManaged
+            ? "In the European Economic Area, the United Kingdom and Switzerland, a message from Google asks for your choice on your first visit. In other places Google's analytics and advertising cookies are used when you visit, and you can block or delete them in your browser."
+            : "The first time you visit, a banner lets you accept all, decline all, or choose by category. Declining is as easy as accepting, and the site works the same either way. Nothing from Google is loaded until you allow it.",
+          googleManaged
+            ? "Where Google's message is shown, you can change your choice at any time using the Privacy settings link in the footer of every page."
+            : "You can change your mind at any time using the Privacy settings link in the footer of every page, or on our Cookie Preferences page. Withdrawing consent stops further collection straight away.",
         ],
       },
       {
@@ -72,7 +86,9 @@ export function buildPrivacyPolicy(): LegalPage {
           "We do not sell your personal information. We share information only with:",
         ],
         bullets: [
-          "Google, for analytics and advertising, and only for the categories you allow.",
+          googleManaged
+            ? "Google, for analytics and advertising."
+            : "Google, for analytics and advertising, and only for the categories you allow.",
           "Hosting and infrastructure providers that run this site for us, under our instructions.",
           "Our email delivery provider, if you subscribe to the newsletter.",
           "Authorities, when the law requires it.",
@@ -118,7 +134,9 @@ export function buildPrivacyPolicy(): LegalPage {
   };
 }
 
-export function buildCookiePreferences(): LegalPage {
+export function buildCookiePreferences(consentMode: ConsentMode = "builtin"): LegalPage {
+  const googleManaged = consentMode === "google";
+
   return {
     slug: "cookie-preferences",
     title: "Cookie Preferences",
@@ -129,7 +147,9 @@ export function buildCookiePreferences(): LegalPage {
       {
         heading: "Your choices",
         paragraphs: [
-          "You can accept, decline or manage cookies by category, and change your mind whenever you like. Use the button on this page or the Privacy settings link in the footer of any page.",
+          googleManaged
+            ? "In the European Economic Area, the United Kingdom and Switzerland, a message from Google lets you accept or manage cookies, and you can reopen it with the button on this page or the Privacy settings link in the footer. In other places you can control cookies in your browser."
+            : "You can accept, decline or manage cookies by category, and change your mind whenever you like. Use the button on this page or the Privacy settings link in the footer of any page.",
         ],
       },
       {
@@ -145,14 +165,14 @@ export function buildCookiePreferences(): LegalPage {
       {
         heading: "Analytics cookies",
         paragraphs: [
-          "Set by Google Analytics only if you allow analytics. They count visits and show which pages are read.",
+          `Set by Google Analytics${googleManaged ? "" : " only if you allow analytics"}. They count visits and show which pages are read.`,
         ],
         bullets: ["_ga and _ga_*: distinguish visitors and sessions, kept for up to 2 years."],
       },
       {
         heading: "Advertising cookies",
         paragraphs: [
-          `Set by Google AdSense and its advertising partners only if you allow advertising. They are used to show, limit and measure ads. See [how Google uses data when you use our partners' sites or apps](${GOOGLE_PARTNER_SITES_URL}).`,
+          `Set by Google AdSense and its advertising partners${googleManaged ? "" : " only if you allow advertising"}. They are used to show, limit and measure ads. See [how Google uses data when you use our partners' sites or apps](${GOOGLE_PARTNER_SITES_URL}).`,
         ],
         bullets: [
           "__gads, __gpi and similar: set on this site's domain by Google to measure and limit ads.",
@@ -170,13 +190,13 @@ export function buildCookiePreferences(): LegalPage {
 }
 
 /** The page shown while nothing has been saved for it in the admin dashboard. */
-export function builtInLegalPage(slug: string): LegalPage | null {
+export function builtInLegalPage(slug: string, consentMode: ConsentMode = "builtin"): LegalPage | null {
   if (slug === "privacy-policy") {
-    return buildPrivacyPolicy();
+    return buildPrivacyPolicy(consentMode);
   }
 
   if (slug === "cookie-preferences") {
-    return buildCookiePreferences();
+    return buildCookiePreferences(consentMode);
   }
 
   return buildMockLegalPage(slug);
