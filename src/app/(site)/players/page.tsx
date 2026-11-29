@@ -3,11 +3,11 @@ import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { PlayerPanel } from "@/components/players/PlayerPanel";
 import { Container } from "@/components/ui/Container";
 import { CountryName } from "@/components/ui/CountryName";
 import { FilterTabs } from "@/components/ui/FilterTabs";
 import { PageIntro } from "@/components/ui/PageIntro";
-import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
 import { getPlayers } from "@/lib/api/endpoints";
 import { pageMetadata } from "@/lib/seo";
 import { firstParam, pageHref, type SearchParams } from "@/lib/url";
@@ -85,19 +85,13 @@ async function PlayersBody({ searchParams }: { searchParams: Promise<SearchParam
               No players match your search.
             </p>
           ) : (
-            <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
+            <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
               {list.players.map((player) => (
-                // Not prefetched: a page of cards would ask the API for every profile at once.
-                <Link key={player.id} href={`/players/${player.slug}`} prefetch={false} className="group block min-w-0">
-                  <div className="relative aspect-[314/372] overflow-hidden rounded-[4px] border border-line">
-                    <PlayerPhoto src={player.image} alt={player.name} sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" />
-                  </div>
-                  <p className="min-h-[30px] pt-3 text-[10px] leading-[15px] font-black text-[#d08700] uppercase">
-                    <CountryName name={player.country || player.team} />
-                  </p>
-                  <h2 className="pt-1 text-base leading-6 font-black break-words text-[#09090b] group-hover:underline">{player.name}</h2>
-                  <p className="text-sm leading-5 text-[#71717b]">{player.role}</p>
-                </Link>
+                <article key={player.id} className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-line">
+                  <PlayerPanel slug={player.slug} name={player.name} image={player.image} role={player.role} heading="h2" compact>
+                    <CountryName name={player.country || player.team} className="align-middle" />
+                  </PlayerPanel>
+                </article>
               ))}
             </div>
           )}

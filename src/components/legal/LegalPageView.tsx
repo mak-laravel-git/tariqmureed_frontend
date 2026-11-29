@@ -7,6 +7,7 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Container } from "@/components/ui/Container";
 import { MapPinIcon, ShieldCheckIcon } from "@/components/ui/icons";
 import { PageIntro } from "@/components/ui/PageIntro";
+import { headingBar } from "@/components/ui/headingBar";
 import { getLegalPage } from "@/lib/api/endpoints";
 import { cn } from "@/lib/cn";
 
@@ -117,7 +118,7 @@ export async function LegalPageView({ slug }: { slug: string }) {
             {page.contact.email && (
             <div className="rounded-lg border border-[#27272a] bg-[#121212] p-[21px] text-white shadow-sm">
               <ShieldCheckIcon width={16} height={16} className="text-[#f5c400]" />
-              <h2 className="mt-2 text-base leading-6 font-normal">Need to reach us?</h2>
+              <h2 className={cn(headingBar, "mt-2 text-base leading-6 font-normal")}>Need to reach us?</h2>
               <a
                 href={`mailto:${page.contact.email}`}
                 className="mt-2 block text-xs leading-4 text-[#d4d4d8] hover:underline"

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Suspense } from "react";
 
 import { AdSenseUnit } from "@/components/ui/AdSenseUnit";
 import { SampleAd } from "@/components/ui/SampleAd";
@@ -16,7 +17,16 @@ interface AdSlotProps {
  * An advertisement box. What it shows is set in the admin dashboard (Advertisement Management): an image banner
  * or a Google AdSense unit. A placement with no ad running shows a dummy ad, which gives way to the real one.
  */
-export async function AdSlot({ placement, className }: AdSlotProps) {
+export function AdSlot(props: AdSlotProps) {
+  return (
+    // While the ads load, an unseen box of the same size keeps the page from jumping.
+    <Suspense fallback={<SampleAd box={adPlacements[props.placement].sample} className={cn(props.className, "invisible")} />}>
+      <RunningAd {...props} />
+    </Suspense>
+  );
+}
+
+async function RunningAd({ placement, className }: AdSlotProps) {
   const [ads, settings] = await Promise.all([getAds(), getPublicSettings()]);
   const ad = ads[placement];
   const { width, height } = adPlacements[placement];

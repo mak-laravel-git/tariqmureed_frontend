@@ -9,12 +9,14 @@ import { Container } from "@/components/ui/Container";
 import { FixtureCard } from "@/components/ui/FixtureCard";
 import { LiveRefresh } from "@/components/ui/LiveRefresh";
 import { PageIntro } from "@/components/ui/PageIntro";
+import { headingBar } from "@/components/ui/headingBar";
 import { getTeamSchedule } from "@/lib/api/endpoints";
 import type { Match } from "@/lib/api/types";
 import { formatCalendarDate } from "@/lib/format";
 import { calendarDay } from "@/lib/moment";
 import { profileMetadata } from "@/lib/seo";
 import { visitorTimezone } from "@/lib/visitor-timezone";
+import { cn } from "@/lib/cn";
 
 export async function generateMetadata(props: PageProps<"/teams/[slug]/schedule">): Promise<Metadata> {
   const { slug } = await props.params;
@@ -93,15 +95,17 @@ async function ScheduleView({ params }: { params: Promise<{ slug: string }> }) {
         {matches.length > 0 ? (
           byDay(matches, today, timezone).map(([day, onDay]) => (
             <section key={day} aria-labelledby={`day-${day}`} className="pt-8">
-              <h2
-                id={`day-${day}`}
-                className="flex flex-wrap items-center gap-3 border-b border-[#e4e4e7] pb-4 text-xl leading-7 font-bold text-[#09090b]"
-              >
-                {formatCalendarDate(day)}
-                {day === today && (
-                  <span className="rounded-[4px] bg-brand px-2 py-0.5 text-[10px] leading-[15px] font-black tracking-[1.5px] uppercase">Today</span>
-                )}
-              </h2>
+              <div className="border-b border-[#e4e4e7] pb-4">
+                <h2
+                  id={`day-${day}`}
+                  className={cn(headingBar, "flex flex-wrap items-center gap-3 text-xl leading-7 font-bold text-[#09090b]")}
+                >
+                  {formatCalendarDate(day)}
+                  {day === today && (
+                    <span className="rounded-[4px] bg-brand px-2 py-0.5 text-[10px] leading-[15px] font-black tracking-[1.5px] uppercase">Today</span>
+                  )}
+                </h2>
+              </div>
               <div className="grid grid-cols-1 gap-4 pt-6 md:grid-cols-2 lg:grid-cols-3">
                 {onDay.map((match) => (
                   <FixtureCard key={match.id} match={match} />

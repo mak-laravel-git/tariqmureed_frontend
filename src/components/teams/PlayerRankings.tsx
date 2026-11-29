@@ -2,8 +2,10 @@ import Link from "next/link";
 
 import { FilterTabs } from "@/components/ui/FilterTabs";
 import { Photo } from "@/components/ui/Photo";
+import { headingBar } from "@/components/ui/headingBar";
 import type { PlayerRankings as PlayerRankingsData, RankedBatter, RankedBowler } from "@/lib/api/types";
 import { firstParam, pageHref, type SearchParams } from "@/lib/url";
+import { cn } from "@/lib/cn";
 
 interface PlayerRankingsProps {
   rankings: PlayerRankingsData;
@@ -57,7 +59,7 @@ export function PlayerRankings({ rankings, teamName, basePath, params }: PlayerR
   return (
     <div className="pt-10">
       <div className="border-b border-[#e4e4e7] pb-4">
-        <h2 className="text-[30px] leading-9 font-bold tracking-[-0.75px] text-[#09090b]">Player rankings</h2>
+        <h2 className={cn(headingBar, "text-[30px] leading-9 font-bold tracking-[-0.75px] text-[#09090b]")}>Player rankings</h2>
         <p className="pt-1 text-sm leading-5 text-[#71717b]">{teamName}&apos;s leading players by career figures</p>
       </div>
 

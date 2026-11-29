@@ -13,10 +13,12 @@ import { CountryName } from "@/components/ui/CountryName";
 import { Photo } from "@/components/ui/Photo";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { headingBar } from "@/components/ui/headingBar";
 import { getArticle, getSeo } from "@/lib/api/endpoints";
 import type { ArticleBlock } from "@/lib/api/types";
 import { formatPublishedDate } from "@/lib/format";
 import { breadcrumbSchema, resolveSiteUrl, sharingMetadata } from "@/lib/seo";
+import { cn } from "@/lib/cn";
 
 function initials(name: string): string {
   return name
@@ -35,7 +37,7 @@ function Block({ block }: { block: ArticleBlock }) {
       );
     case "heading":
       return (
-        <h2 className="text-2xl leading-9 font-bold text-[#09090b] md:text-[28px] md:leading-[51.8px]">{renderInline(block.text)}</h2>
+        <h2 className={cn(headingBar, "text-2xl leading-9 font-bold text-[#09090b] md:text-[28px] md:leading-[51.8px]")}>{renderInline(block.text)}</h2>
       );
     case "quote":
       return (
@@ -110,7 +112,7 @@ function Block({ block }: { block: ArticleBlock }) {
 function Gallery({ images, title }: { images: string[]; title: string }) {
   return (
     <section aria-label="Photo gallery" className="mt-10">
-      <h2 className="text-sm leading-5 font-black tracking-[0.7px] text-[#09090b] uppercase">Photo gallery</h2>
+      <h2 className={cn(headingBar, "text-sm leading-5 font-black tracking-[0.7px] text-[#09090b] uppercase")}>Photo gallery</h2>
       <ul className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
         {images.map((src, index) => (
           <li key={src} className={images.length % 3 === 1 && index === 0 ? "col-span-2 md:col-span-3" : undefined}>
@@ -154,7 +156,7 @@ async function ArticleContent({ params }: { params: Promise<{ slug: string }> })
             <CountryName name={article.category} className="gap-1.5" />
           </span>
         </div>
-        <h1 className="mt-5 text-[34px] leading-[1.1] font-bold text-[#09090b] sm:text-5xl lg:text-[60px] lg:leading-[63px]">
+        <h1 className={cn(headingBar, "mt-5 text-[34px] leading-[1.1] font-bold text-[#09090b] sm:text-5xl lg:text-[60px] lg:leading-[63px]")}>
           {article.title}
         </h1>
         {article.subtitle && <p className="mt-6 text-lg leading-8 text-[#52525c]">{article.subtitle}</p>}
@@ -220,7 +222,7 @@ async function ArticleContent({ params }: { params: Promise<{ slug: string }> })
           <AdSlot placement="article-sidebar" />
 
           <section className="pt-8">
-            <h2 className="text-sm leading-5 font-black tracking-[0.7px] text-[#09090b] uppercase">Related stories</h2>
+            <h2 className={cn(headingBar, "text-sm leading-5 font-black tracking-[0.7px] text-[#09090b] uppercase")}>Related stories</h2>
             <div className="mt-4 flex flex-col">
               {article.related.map((related) => (
                 <div key={related.id} className="border-b border-line pt-3 pb-3 first:pt-0 last:border-b-0 last:pb-0">

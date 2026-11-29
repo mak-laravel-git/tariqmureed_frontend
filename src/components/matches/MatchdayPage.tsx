@@ -9,11 +9,13 @@ import { FilterTabs } from "@/components/ui/FilterTabs";
 import { FixtureCard } from "@/components/ui/FixtureCard";
 import { LiveRefresh } from "@/components/ui/LiveRefresh";
 import { PageIntro } from "@/components/ui/PageIntro";
+import { headingBar } from "@/components/ui/headingBar";
 import { getMatchday } from "@/lib/api/endpoints";
 import type { Match, MatchdayView } from "@/lib/api/types";
 import { formatCalendarDate, formatCalendarMonth } from "@/lib/format";
 import { firstParam, pageHref, type SearchParams } from "@/lib/url";
 import { visitorTimezone } from "@/lib/visitor-timezone";
+import { cn } from "@/lib/cn";
 
 /** Matches the month and year views show at first, and add with each "Load more". */
 const PAGE_SIZE = 60;
@@ -102,15 +104,17 @@ async function MatchdayBody({
         <>
           {day.days.map((entry) => (
             <section key={entry.date} aria-labelledby={`day-${entry.date}`} className="pt-8">
-              <h2
-                id={`day-${entry.date}`}
-                className="flex flex-wrap items-center gap-3 border-b border-[#e4e4e7] pb-4 text-xl leading-7 font-bold text-[#09090b]"
-              >
-                {formatCalendarDate(entry.date)}
-                {entry.date === day.date && (
-                  <span className="rounded-[4px] bg-brand px-2 py-0.5 text-[10px] leading-[15px] font-black tracking-[1.5px] uppercase">Today</span>
-                )}
-              </h2>
+              <div className="border-b border-[#e4e4e7] pb-4">
+                <h2
+                  id={`day-${entry.date}`}
+                  className={cn(headingBar, "flex flex-wrap items-center gap-3 text-xl leading-7 font-bold text-[#09090b]")}
+                >
+                  {formatCalendarDate(entry.date)}
+                  {entry.date === day.date && (
+                    <span className="rounded-[4px] bg-brand px-2 py-0.5 text-[10px] leading-[15px] font-black tracking-[1.5px] uppercase">Today</span>
+                  )}
+                </h2>
+              </div>
               <FixtureGrid matches={entry.matches} />
             </section>
           ))}
@@ -144,7 +148,7 @@ async function MatchdayBody({
               )}
               <h2
                 id={`group-${group.competition.slug}`}
-                className="pt-2 text-[30px] leading-9 font-bold text-[#09090b]"
+                className={cn(headingBar, "mt-2 text-[30px] leading-9 font-bold text-[#09090b]")}
               >
                 {group.competition.name}
               </h2>

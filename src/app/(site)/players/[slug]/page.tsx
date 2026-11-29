@@ -4,11 +4,14 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { NewsCard } from "@/components/news/NewsCard";
+import { playerBackdrop } from "@/components/players/PlayerPanel";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Container } from "@/components/ui/Container";
 import { DataTable } from "@/components/ui/DataTable";
-import { hasPlayerPhoto, PlayerPhoto } from "@/components/ui/PlayerPhoto";
+import { hasPlayerPhoto, PlayerAvatar } from "@/components/ui/PlayerPhoto";
+import { headingBar } from "@/components/ui/headingBar";
 import { getPlayerPage } from "@/lib/api/endpoints";
+import { cn } from "@/lib/cn";
 import { absoluteUrl, breadcrumbSchema, getSiteUrl, profileMetadata } from "@/lib/seo";
 
 export async function generateMetadata(props: PageProps<"/players/[slug]">): Promise<Metadata> {
@@ -34,7 +37,7 @@ function SectionTitle({ children, eyebrow }: { children: string; eyebrow?: strin
         <p className="text-[11px] leading-[16.5px] font-black tracking-[2.42px] text-brand uppercase">{eyebrow}</p>
       )}
       <h2
-        className={`${eyebrow ? "pt-2" : ""} text-[30px] leading-9 font-bold tracking-[-0.75px] text-[#09090b]`}
+        className={cn(headingBar, eyebrow && "mt-2", "text-[30px] leading-9 font-bold tracking-[-0.75px] text-[#09090b]")}
       >
         {children}
       </h2>
@@ -92,15 +95,16 @@ async function PlayerView({ params }: { params: Promise<{ slug: string }> }) {
         }}
       />
       <JsonLd data={breadcrumbSchema(site, [{ name: "Home", path: "/" }, { name: "Players", path: "/players" }, { name: player.name, path }])} />
-      <section className="bg-[#2d2d2d] text-white">
-        <Container className="grid grid-cols-1 items-end gap-8 py-10 md:grid-cols-[300px_minmax(0,1fr)]">
-          <div className="relative h-[375px] w-full max-w-[300px] overflow-hidden rounded-[4px] justify-self-start self-end">
-            <PlayerPhoto src={player.image} alt={player.name} priority sizes="300px" />
+      <section className={cn("border-b border-line text-ink", playerBackdrop)}>
+        <Container className="grid grid-cols-1 items-center gap-8 py-10 md:grid-cols-[auto_minmax(0,1fr)] md:gap-10">
+          {/* The margin leaves room for the ring around the picture. */}
+          <div className="m-1 justify-self-start">
+            <PlayerAvatar src={player.image} alt={player.name} size="profile" priority />
           </div>
 
-          <div className="min-w-0 self-end pb-10">
-            <p className="text-xs leading-4 font-black tracking-[0.6px] text-[#fed402] capitalize">{player.teamAndRole}</p>
-            <h1 className="pt-3 text-[48px] leading-[48px] font-bold text-white">
+          <div className="min-w-0">
+            <p className="text-xs leading-4 font-black tracking-[0.6px] text-[#7a5a00] capitalize">{player.teamAndRole}</p>
+            <h1 className={cn(headingBar, "mt-3 text-[48px] leading-[48px] font-bold text-ink")}>
               {last ? (
                 <>
                   <span className="block">{first}</span>
@@ -113,8 +117,8 @@ async function PlayerView({ params }: { params: Promise<{ slug: string }> }) {
             <dl className="flex flex-wrap gap-8 pt-7">
               {player.facts.map((fact) => (
                 <div key={fact.label}>
-                  <dt className="text-sm leading-5 text-[#71717b]">{fact.label}</dt>
-                  <dd className="text-sm leading-5 font-bold text-white">{fact.value}</dd>
+                  <dt className="text-sm leading-5 text-charade/75">{fact.label}</dt>
+                  <dd className="text-sm leading-5 font-bold text-ink">{fact.value}</dd>
                 </div>
               ))}
             </dl>
