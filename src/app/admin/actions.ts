@@ -370,12 +370,12 @@ export async function saveHomeTeamsAction(_previous: FormState, formData: FormDa
   };
 }
 
-/** Saves which competitions the home page's Live Match Center puts first, in the listed order. */
+/** Saves which live matches the home page's Live Match Center puts first, in the listed order. */
 export async function saveLiveCentreAction(_previous: FormState, formData: FormData): Promise<FormState> {
   let ids: number[];
 
   try {
-    const parsed: unknown = JSON.parse(text(formData, "leagues") || "[]");
+    const parsed: unknown = JSON.parse(text(formData, "matches") || "[]");
     ids = Array.isArray(parsed) ? parsed.map(Number).filter((id) => Number.isInteger(id) && id > 0) : [];
   } catch {
     return { status: "error", message: "The list could not be read. Reload the page and try again." };
@@ -391,7 +391,7 @@ export async function saveLiveCentreAction(_previous: FormState, formData: FormD
 
   return {
     status: "success",
-    message: ids.length === 0 ? "Saved. Live matches and results show internationals first, then league matches." : `Saved. ${ids.length} ${ids.length === 1 ? "competition goes" : "competitions go"} first in live matches and results, in this order.`,
+    message: ids.length === 0 ? "Saved. Live matches show internationals first, then league matches." : `Saved. ${ids.length} ${ids.length === 1 ? "match goes" : "matches go"} first among the live ones, in this order.`,
   };
 }
 

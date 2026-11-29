@@ -19,7 +19,7 @@ export default async function LiveCentrePage() {
     <>
       <PageHeader
         title="Live Match Center"
-        description={`Choose which competitions the home page shows first on the Live tab and among the results of the past ${choice.windowDays} days. Upcoming matches are always listed by date and time.`}
+        description="Choose which live matches the home page shows first, and in what order. Reload this page to see matches that have started since. Results and upcoming matches are ordered automatically."
         actions={
           <button type="submit" form="live-centre-form" className={primaryButtonClass()}>
             Save order
