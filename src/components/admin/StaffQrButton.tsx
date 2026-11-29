@@ -5,9 +5,16 @@ import { useRef, useState, useTransition } from "react";
 
 import { staffQrAction } from "@/app/admin/actions";
 
-import { secondaryButtonClass } from "./AdminUi";
+import { primaryButtonClass, secondaryButtonClass } from "./AdminUi";
 
-/** A "QR" action that opens a window with the code of the staff member's public profile. */
+/** "qr-Nadia-Rahman.png", without the characters file names cannot hold. */
+function fileName(name: string, id: string): string {
+  const safe = name.trim().replace(/[\\/:*?"<>|\s]+/g, "-");
+
+  return `qr-${safe || id}.png`;
+}
+
+/** A "QR" action that opens a window with the code of the staff member's public profile, ready to download. */
 export function StaffQrButton({ id, name }: { id: string; name: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [code, setCode] = useState<Awaited<ReturnType<typeof staffQrAction>>>({});
@@ -45,9 +52,16 @@ export function StaffQrButton({ id, name }: { id: string; name: string }) {
           </a>
         )}
 
-        <button type="button" onClick={() => dialog.current?.close()} className={secondaryButtonClass("mt-4 h-9 px-4 text-xs")}>
-          Close
-        </button>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+          {code.image && (
+            <a href={code.image} download={fileName(name, id)} className={primaryButtonClass("h-9 px-4 text-xs")}>
+              Download QR code
+            </a>
+          )}
+          <button type="button" onClick={() => dialog.current?.close()} className={secondaryButtonClass("h-9 px-4 text-xs")}>
+            Close
+          </button>
+        </div>
       </dialog>
     </>
   );
