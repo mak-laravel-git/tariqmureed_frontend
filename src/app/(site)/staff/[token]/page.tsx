@@ -41,12 +41,33 @@ async function Profile({ params }: { params: Promise<{ token: string }> }) {
         </div>
 
         <h1 className="mt-4 text-2xl leading-8 font-bold break-words text-ink">{staff.name}</h1>
-        {staff.role && <p className="mt-1 text-sm leading-5 text-muted">{staff.role}</p>}
 
         {staff.employeeId && (
           <dl className="mx-auto mt-5 inline-block rounded-[4px] border border-line bg-surface px-5 py-2.5">
             <dt className="text-[11px] leading-4 font-bold tracking-[1.2px] text-muted uppercase">Employee ID</dt>
             <dd className="mt-0.5 text-lg leading-6 font-bold text-ink tabular-nums">{staff.employeeId}</dd>
+          </dl>
+        )}
+
+        {(staff.email || staff.phone) && (
+          <dl className="mt-6 flex flex-col gap-3 border-t border-line pt-5 text-sm leading-5">
+            {staff.email && (
+              <div>
+                <dt className="text-[11px] leading-4 font-bold tracking-[1.2px] text-muted uppercase">Email</dt>
+                <dd className="mt-0.5 break-all">
+                  <a href={`mailto:${staff.email}`} className="font-semibold text-ink hover:underline">
+                    {staff.email}
+                  </a>
+                </dd>
+              </div>
+            )}
+            {/* Only part of the number arrives, so it is not a link to call. */}
+            {staff.phone && (
+              <div>
+                <dt className="text-[11px] leading-4 font-bold tracking-[1.2px] text-muted uppercase">Phone</dt>
+                <dd className="mt-0.5 font-semibold text-ink tabular-nums">{staff.phone}</dd>
+              </div>
+            )}
           </dl>
         )}
 

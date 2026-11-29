@@ -46,11 +46,11 @@ export function StaffQrButton({ id, name }: { id: string; name: string }) {
           )}
         </div>
 
-        {code.url && (
+        {/* {code.url && (
           <a href={code.url} target="_blank" rel="noreferrer" className="mt-3 block text-[11px] leading-4 break-all text-ink underline">
             {code.url}
           </a>
-        )}
+        )} */}
 
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
           {code.image && (

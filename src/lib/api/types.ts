@@ -122,6 +122,8 @@ export interface Author {
   name: string;
   /** False when the author has no public profile page (a desk byline), so the name is not made a link. */
   hasProfile?: boolean;
+  /** The author's photo, when there is one. */
+  avatar?: string | null;
 }
 
 export interface Article {
@@ -232,7 +234,9 @@ export interface Writer {
 export interface StaffProfile {
   name: string;
   employeeId: string | null;
-  role: string;
+  email: string;
+  /** Shown in part only, e.g. "0171xxxxxxx": the server never sends the full number. */
+  phone: string | null;
   image: string | null;
   bio: string | null;
 }
