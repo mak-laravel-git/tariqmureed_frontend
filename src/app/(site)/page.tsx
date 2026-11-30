@@ -56,6 +56,8 @@ async function SiteJsonLd() {
 export default function HomePage(props: PageProps<"/">) {
   return (
     <>
+      {/* The page's one main heading, for screen readers and search engines; the design shows section titles only. */}
+      <h1 className="sr-only">TMN Sport: live cricket scores, news and statistics</h1>
       <Suspense fallback={null}>
         <SiteJsonLd />
       </Suspense>

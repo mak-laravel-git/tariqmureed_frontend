@@ -8,6 +8,7 @@ import { AdSlot } from "@/components/ui/AdSlot";
 import { Container } from "@/components/ui/Container";
 import { DataTable } from "@/components/ui/DataTable";
 import { FixtureCard } from "@/components/ui/FixtureCard";
+import { LoadError } from "@/components/ui/LoadError";
 import { EmptyNote } from "@/components/ui/Panel";
 import { UnderlineTabs } from "@/components/ui/UnderlineTabs";
 import { headingBar } from "@/components/ui/headingBar";
@@ -19,7 +20,7 @@ import { firstParam } from "@/lib/url";
 
 export async function generateMetadata(props: PageProps<"/series/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
-  const tournament = await getTournament(slug);
+  const tournament = await getTournament(slug).catch(() => null);
 
   if (!tournament) {
     return {};
@@ -243,10 +244,15 @@ function TournamentContent({ tournament, tab }: { tournament: TournamentDetail; 
 
 async function TournamentView({ params, searchParams }: Pick<PageProps<"/series/[slug]">, "params" | "searchParams">) {
   const { slug } = await params;
-  const tournament = await getTournament(slug);
+  // undefined: the request failed. null: there is no such series.
+  const tournament = await getTournament(slug).catch(() => undefined);
+
+  if (tournament === null) {
+    notFound();
+  }
 
   if (!tournament) {
-    notFound();
+    return <LoadError what="series" back={{ href: "/series", label: "All series" }} />;
   }
 
   const requested = firstParam((await searchParams).tab);

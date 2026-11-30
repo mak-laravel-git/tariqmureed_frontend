@@ -82,6 +82,21 @@ import type {
 } from "./types";
 
 /**
+ * For one story, match, team, series, writer or player: sample data only while the website runs without an API. With
+ * one, a failed request stays a failure, so it is never shown (or cached) as sample data or as "not found", which
+ * asks search engines to drop the page.
+ */
+function sampleOnly<T>(what: string, sample: () => T): () => T {
+  return () => {
+    if (!apiConfig.useMocks) {
+      throw new ApiError(`The ${what} could not be loaded`);
+    }
+
+    return sample();
+  };
+}
+
+/**
  * One function per Laravel endpoint. Each is cached with Next.js Cache Components
  * ("use cache"); revalidate on demand with revalidateTag(<tag>) from a webhook or
  * route handler when the Laravel backend publishes new content.
@@ -192,7 +207,8 @@ export async function getMatchDetail(slug: string): Promise<MatchDetail | null> 
   cacheTag("matches");
 
   return apiGet<MatchDetail | null>(`matches/${encodeURIComponent(slug)}`, {
-    fallback: () => buildMockMatchDetail(slug),
+    fallback: sampleOnly("match", () => buildMockMatchDetail(slug)),
+    notFound: () => null,
   });
 }
 
@@ -257,7 +273,7 @@ export async function getArticle(slug: string): Promise<ArticleDetail | null> {
   cacheTag("articles");
 
   return apiGet<ArticleDetail | null>(`articles/${encodeURIComponent(slug)}`, {
-    fallback: () => buildMockArticleDetail(slug),
+    fallback: sampleOnly("story", () => buildMockArticleDetail(slug)),
     // A story the newsroom does not have must not be filled in with a sample one.
     notFound: () => null,
   });
@@ -423,7 +439,7 @@ export async function getWriter(slug: string): Promise<Writer | null> {
   cacheTag("writers");
 
   return apiGet<Writer | null>(`writers/${encodeURIComponent(slug)}`, {
-    fallback: () => mockWriters.find((writer) => writer.slug === slug) ?? null,
+    fallback: sampleOnly("writer", () => mockWriters.find((writer) => writer.slug === slug) ?? null),
     notFound: () => null,
   });
 }
@@ -465,7 +481,8 @@ export async function getTournament(slug: string): Promise<TournamentDetail | nu
   cacheTag("competitions", "matches");
 
   return apiGet<TournamentDetail | null>(`series/${encodeURIComponent(slug)}`, {
-    fallback: () => buildMockTournament(slug),
+    fallback: sampleOnly("series", () => buildMockTournament(slug)),
+    notFound: () => null,
   });
 }
 
@@ -501,7 +518,8 @@ export async function getTeamPage(slug: string): Promise<TeamPage | null> {
   cacheTag("teams", "players");
 
   return apiGet<TeamPage | null>(`teams/${encodeURIComponent(slug)}`, {
-    fallback: () => buildMockTeamPage(slug),
+    fallback: sampleOnly("team", () => buildMockTeamPage(slug)),
+    notFound: () => null,
   });
 }
 
@@ -532,14 +550,7 @@ export async function getPlayerPage(slug: string): Promise<PlayerPage | null> {
   cacheTag("players", "articles");
 
   return apiGet<PlayerPage | null>(`players/${encodeURIComponent(slug)}`, {
-    // Sample profiles only without an API: a slow or failed request must not turn into a 404 or made-up figures.
-    fallback: () => {
-      if (!apiConfig.useMocks) {
-        throw new ApiError("The player could not be loaded");
-      }
-
-      return buildMockPlayerPage(slug);
-    },
+    fallback: sampleOnly("player", () => buildMockPlayerPage(slug)),
     notFound: () => null,
   });
 }

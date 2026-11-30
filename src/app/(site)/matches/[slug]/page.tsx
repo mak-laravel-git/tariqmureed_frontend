@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { MatchHeader } from "@/components/matches/MatchHeader";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { LiveRefresh } from "@/components/ui/LiveRefresh";
+import { LoadError } from "@/components/ui/LoadError";
 import { MatchTabBar, MatchTabContent, resolveMatchTab } from "@/components/matches/MatchTabs";
 import { getMatchDetail } from "@/lib/api/endpoints";
 import { breadcrumbSchema, getSiteUrl, profileMetadata } from "@/lib/seo";
@@ -12,7 +13,7 @@ import { firstParam } from "@/lib/url";
 
 export async function generateMetadata(props: PageProps<"/matches/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
-  const match = await getMatchDetail(slug);
+  const match = await getMatchDetail(slug).catch(() => null);
 
   if (!match) {
     return {};
@@ -32,10 +33,15 @@ async function MatchCentre({
   searchParams,
 }: Pick<PageProps<"/matches/[slug]">, "params" | "searchParams">) {
   const { slug } = await params;
-  const match = await getMatchDetail(slug);
+  // undefined: the request failed. null: there is no such match.
+  const match = await getMatchDetail(slug).catch(() => undefined);
+
+  if (match === null) {
+    notFound();
+  }
 
   if (!match) {
-    notFound();
+    return <LoadError what="match" back={{ href: "/schedule", label: "Match schedule" }} />;
   }
 
   const tab = resolveMatchTab(firstParam((await searchParams).tab));

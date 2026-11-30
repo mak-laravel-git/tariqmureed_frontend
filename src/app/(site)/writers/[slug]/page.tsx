@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { NewsCard } from "@/components/news/NewsCard";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Container } from "@/components/ui/Container";
+import { LoadError } from "@/components/ui/LoadError";
 import { Photo } from "@/components/ui/Photo";
 import { headingBar } from "@/components/ui/headingBar";
 import { getSeo, getWriter, getWriterArticles } from "@/lib/api/endpoints";
@@ -17,7 +18,7 @@ const PAGE_SIZE = 12;
 
 export async function generateMetadata(props: PageProps<"/writers/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
-  const writer = await getWriter(slug);
+  const writer = await getWriter(slug).catch(() => null);
 
   if (!writer) {
     return {};
@@ -77,10 +78,15 @@ async function WriterArticles({ slug, name, searchParams }: { slug: string; name
 
 async function WriterView({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<SearchParams> }) {
   const { slug } = await params;
-  const writer = await getWriter(slug);
+  // undefined: the request failed. null: there is no such writer.
+  const writer = await getWriter(slug).catch(() => undefined);
+
+  if (writer === null) {
+    notFound();
+  }
 
   if (!writer) {
-    notFound();
+    return <LoadError what="writer" back={{ href: "/news", label: "Latest news" }} />;
   }
 
   const site = await getSiteUrl();

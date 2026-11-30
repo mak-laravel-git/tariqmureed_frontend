@@ -11,6 +11,7 @@ import { AdSlot } from "@/components/ui/AdSlot";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Container } from "@/components/ui/Container";
 import { CountryName } from "@/components/ui/CountryName";
+import { LoadError } from "@/components/ui/LoadError";
 import { Photo } from "@/components/ui/Photo";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -135,10 +136,15 @@ function Gallery({ images, title }: { images: string[]; title: string }) {
 
 async function ArticleContent({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const article = await getArticle(slug);
+  // undefined: the request failed. null: there is no such story.
+  const article = await getArticle(slug).catch(() => undefined);
+
+  if (article === null) {
+    notFound();
+  }
 
   if (!article) {
-    notFound();
+    return <LoadError what="story" back={{ href: "/news", label: "Latest news" }} />;
   }
 
   return (
@@ -247,7 +253,7 @@ async function ArticleContent({ params }: { params: Promise<{ slug: string }> })
 /** Search and sharing details written in the dashboard's SEO section; the story's own title and summary fill the gaps. */
 export async function generateMetadata(props: PageProps<"/news/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
-  const article = await getArticle(slug);
+  const article = await getArticle(slug).catch(() => null);
 
   if (!article) {
     return {};
@@ -280,7 +286,7 @@ export async function generateMetadata(props: PageProps<"/news/[slug]">): Promis
 /** NewsArticle structured data: lets Google show the story in Top Stories and rich results. */
 async function ArticleJsonLd({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [article, seo] = await Promise.all([getArticle(slug), getSeo()]);
+  const [article, seo] = await Promise.all([getArticle(slug).catch(() => null), getSeo()]);
 
   if (!article || article.noindex) {
     return null;

@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { PlayerRankings } from "@/components/teams/PlayerRankings";
 import { AdSlot } from "@/components/ui/AdSlot";
 import { Container } from "@/components/ui/Container";
+import { LoadError } from "@/components/ui/LoadError";
 import { Photo } from "@/components/ui/Photo";
 import { TeamBadge } from "@/components/ui/TeamBadge";
 import { headingBar } from "@/components/ui/headingBar";
@@ -17,7 +18,7 @@ import { cn } from "@/lib/cn";
 
 export async function generateMetadata(props: PageProps<"/teams/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
-  const team = await getTeamPage(slug);
+  const team = await getTeamPage(slug).catch(() => null);
 
   if (!team) {
     return {};
@@ -49,10 +50,15 @@ function SectionTitle({ children, eyebrow }: { children: string; eyebrow?: strin
 async function TeamView({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<SearchParams> }) {
   const { slug } = await params;
   const query = await searchParams;
-  const team = await getTeamPage(slug);
+  // undefined: the request failed. null: there is no such team.
+  const team = await getTeamPage(slug).catch(() => undefined);
+
+  if (team === null) {
+    notFound();
+  }
 
   if (!team) {
-    notFound();
+    return <LoadError what="team" back={{ href: "/teams", label: "All teams" }} />;
   }
 
   const site = await getSiteUrl();
