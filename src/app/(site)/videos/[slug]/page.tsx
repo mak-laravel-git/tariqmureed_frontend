@@ -25,6 +25,8 @@ export async function generateMetadata(props: PageProps<"/videos/[slug]">): Prom
     title: video.title,
     description: video.description || `${video.title}. Watch ${video.category.toLowerCase()} video from TMN Sport.`,
     image: video.thumbnail,
+    // A static sample clip: kept out of search results.
+    noindex: true,
   });
 }
 

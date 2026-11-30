@@ -122,6 +122,7 @@ function sampleOnly<T>(what: string, sample: () => T): () => T {
  *   GET /teams/{slug}/fixtures     -> getTeamFixtures
  *   GET /teams/{slug}/schedule     -> getTeamSchedule
  *   GET /videos/highlights         -> getVideoHighlights
+ *   (static, no request)           -> getVideosPage, getVideo
  *   GET /writers                   -> getWriters
  *   GET /search?q=&type=&limit=    -> getSearchResults
  *   GET /stats?scope=&format=      -> getStatsPage
@@ -411,24 +412,17 @@ export async function getWriters(): Promise<Writer[]> {
   return apiGet<Writer[]>("writers", { fallback: () => mockWriters });
 }
 
-/** GET /videos/{slug} - single video page. */
+/** Single video page. */
 export async function getVideo(slug: string): Promise<Video | null> {
   "use cache";
   cacheLife("minutes");
   cacheTag("videos");
 
-  return apiGet<Video | null>(`videos/${encodeURIComponent(slug)}`, {
-    fallback: () => {
-      if (!apiConfig.useMocks) {
-        return null;
-      }
+  // Static, like the Videos page that links here.
+  const page = buildMockVideosPage(undefined, 100);
+  const all = [...(page.featured ? [page.featured] : []), ...page.videos, ...buildMockVideos()];
 
-      const page = buildMockVideosPage(undefined, 100);
-      const all = [...(page.featured ? [page.featured] : []), ...page.videos, ...buildMockVideos()];
-
-      return all.find((video) => video.slug === slug) ?? null;
-    },
-  });
+  return all.find((video) => video.slug === slug) ?? null;
 }
 
 /** GET /writers/{slug} - writer profile. */
@@ -609,16 +603,14 @@ export async function getRecordsPage(group?: RecordGroup, format?: string): Prom
   });
 }
 
-/** GET /videos?category=&limit= - video hub with a featured clip. */
+/** Video hub with a featured clip. */
 export async function getVideosPage(category: string | undefined, limit: number): Promise<VideosPage> {
   "use cache";
   cacheLife("minutes");
   cacheTag("videos");
 
-  return apiGet<VideosPage>("videos", {
-    query: { category, limit },
-    fallback: () => (apiConfig.useMocks ? buildMockVideosPage(category, limit) : { categories: [], featured: null, videos: [], total: 0 }),
-  });
+  // A static page for now: the API has no videos, so it always shows the designed sample clips.
+  return buildMockVideosPage(category, limit);
 }
 
 /**
