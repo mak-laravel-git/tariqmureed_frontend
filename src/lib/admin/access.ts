@@ -5,6 +5,7 @@ import type { AdminRecord, AdminUser } from "./types";
  * address comes before a shorter one. Screens not listed, such as the profile, are open to everyone signed in.
  */
 const screens: [path: string, permission: string][] = [
+  ["/admin/analytics", "dashboard.view"],
   ["/admin/content", "articles.index"],
   ["/admin/categories", "categories.index"],
   ["/admin/media", "media.index"],

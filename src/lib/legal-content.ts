@@ -48,6 +48,7 @@ export function buildPrivacyPolicy(consentMode: ConsentMode = "builtin"): LegalP
           googleManaged
             ? "Advertising data from Google AdSense and its advertising partners. It is used to show and measure ads."
             : "Advertising data from Google AdSense and its advertising partners, only if you allow advertising cookies. It is used to show and measure ads.",
+          "Visit statistics we count ourselves: which pages are opened, how many visitors come, the kind of device and browser and the website that sent them. No cookie is used. Your IP address is used at that moment to count you once a day and is not stored.",
           "Counts of how often advertising banners arranged by us are seen and clicked. These are daily totals: no cookie is set for them and they do not identify you.",
           "Your email address, only if you subscribe to our newsletter. We use it only to send that newsletter.",
           "Search words you type into our search box. They are used to return results and are not linked to your identity.",

@@ -115,7 +115,12 @@ export function resolveTab(value: string | undefined): StatusTab {
 }
 
 export const adminNav: { heading?: string; items: { label: string; href: string; icon: string; match: string }[] }[] = [
-  { items: [{ label: "Dashboard", href: "/admin", icon: "dashboard", match: "/admin" }] },
+  {
+    items: [
+      { label: "Dashboard", href: "/admin", icon: "dashboard", match: "/admin" },
+      { label: "Analytics", href: "/admin/analytics", icon: "pulse", match: "/admin/analytics" },
+    ],
+  },
   {
     heading: "Content",
     items: [

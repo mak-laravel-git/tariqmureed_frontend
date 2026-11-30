@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Suspense } from "react";
 
+import { PageViewTracker } from "@/components/analytics/PageViewTracker";
 import { SiteTracking } from "@/components/consent/SiteTracking";
 import { AlertTicker, AlertTickerFallback } from "@/components/layout/AlertTicker";
 import { Footer } from "@/components/layout/Footer";
@@ -23,6 +24,9 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
       <Footer />
       <Suspense fallback={null}>
         <SiteTracking />
+      </Suspense>
+      <Suspense fallback={null}>
+        <PageViewTracker />
       </Suspense>
     </>
   );

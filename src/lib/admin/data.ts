@@ -48,6 +48,7 @@ import type {
   ResourceKey,
   SiteSettings,
   StatusTab,
+  TrafficReport,
 } from "./types";
 
 export const PER_PAGE = 10;
@@ -337,6 +338,25 @@ export async function getAdReport(days: number): Promise<AdReport> {
     query: { days },
     // Without an API there are no visitors to count.
     fallback: () => ({ days, totals: { views: 0, clicks: 0, ctr: null }, ads: [], daily: [] }),
+  });
+}
+
+/** Website traffic over today or the last 7, 30 or 90 days. */
+export async function getTrafficReport(days: number): Promise<TrafficReport> {
+  return adminRequest<TrafficReport>("analytics", {
+    query: { days },
+    // Without an API there are no visitors to count.
+    fallback: () => ({
+      days,
+      online: 0,
+      totals: { visitors: 0, views: 0 },
+      previous: { visitors: 0, views: 0 },
+      daily: [],
+      pages: [],
+      sources: [],
+      devices: [],
+      browsers: [],
+    }),
   });
 }
 

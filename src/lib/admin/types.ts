@@ -130,6 +130,27 @@ export interface AdReport {
   daily: { date: string; views: number; clicks: number }[];
 }
 
+/** Visitors counted under one detail (a source, a device, a browser). */
+export interface TrafficGroup {
+  name: string;
+  visitors: number;
+}
+
+/** Website traffic over a number of days (GET /admin/analytics). A visitor is counted once on each day they come. */
+export interface TrafficReport {
+  days: number;
+  /** Visitors seen in the last five minutes. */
+  online: number;
+  totals: { visitors: number; views: number };
+  /** The same totals for the period just before. */
+  previous: { visitors: number; views: number };
+  daily: { date: string; visitors: number; views: number }[];
+  pages: { path: string; title: string | null; views: number }[];
+  sources: TrafficGroup[];
+  devices: TrafficGroup[];
+  browsers: TrafficGroup[];
+}
+
 /** Choices offered by the article editor. */
 export interface ArticleOptions {
   categories: string[];
