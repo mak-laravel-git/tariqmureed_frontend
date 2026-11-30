@@ -14,7 +14,10 @@ import { firstParam, pageHref, type SearchParams } from "@/lib/url";
 const description = "Official ICC team rankings in Tests, ODIs and T20Is. Open a team to see its leading batters and bowlers.";
 
 export function generateMetadata(): Promise<Metadata> {
-  return pageMetadata("/rankings", { title: "Cricket Rankings", description });
+  return pageMetadata("/rankings", {
+    title: "Cricket Team and Player Rankings",
+    description: "Official cricket team rankings in Tests, ODIs and T20Is on TMN Sport, with the leading batters and bowlers of every national team.",
+  });
 }
 
 const genderLabels: Record<string, string> = { men: "Men", women: "Women" };

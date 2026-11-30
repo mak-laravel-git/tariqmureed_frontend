@@ -15,7 +15,10 @@ import { pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/cn";
 
 export function generateMetadata(): Promise<Metadata> {
-  return pageMetadata("/news", { title: "Latest News", description: "Breaking stories, sharp analysis and original reporting from across the world of cricket." });
+  return pageMetadata("/news", {
+    title: "Latest Cricket News and Analysis",
+    description: "Latest cricket news from TMN Sport: breaking stories, match reports, sharp analysis and original reporting from across the world of cricket.",
+  });
 }
 
 const PAGE_SIZE = 8;

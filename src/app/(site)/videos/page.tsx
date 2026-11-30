@@ -14,10 +14,12 @@ import { firstParam, pageHref, type SearchParams } from "@/lib/url";
 import { pageMetadata } from "@/lib/seo";
 
 /** The clips are static samples for now, so search engines are asked not to list the page. */
-export async function generateMetadata(): Promise<Metadata> {
-  const metadata = await pageMetadata("/videos", { title: "Videos", description: "Highlights, interviews, analysis and original TMN Sport features." });
-
-  return { ...metadata, robots: { index: false, follow: true } };
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/videos", {
+    title: "Cricket Videos and Highlights",
+    description: "Cricket videos on TMN Sport: match highlights, interviews, analysis and original features from international and domestic competitions.",
+    noindex: true,
+  });
 }
 
 const PAGE_SIZE = 6;

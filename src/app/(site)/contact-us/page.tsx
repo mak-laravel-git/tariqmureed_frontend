@@ -6,8 +6,8 @@ import { pageMetadata } from "@/lib/seo";
 
 export function generateMetadata(): Promise<Metadata> {
   return pageMetadata("/contact-us", {
-    title: "Contact Us",
-    description: "How to reach TMN Sport about stories, corrections, advertising and privacy.",
+    title: "Contact Our Cricket Newsroom",
+    description: "Contact TMN Sport about cricket stories, corrections, news tips, advertising on the website or questions about your privacy and your data.",
   });
 }
 

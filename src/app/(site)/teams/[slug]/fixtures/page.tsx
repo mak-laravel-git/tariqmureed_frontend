@@ -24,6 +24,8 @@ export async function generateMetadata(props: PageProps<"/teams/[slug]/fixtures"
     path: `/teams/${team.slug}/fixtures`,
     keywords: [`${team.name} fixtures`, `${team.name} results`, team.name],
     title: `${team.name}: fixtures and results`,
+    shorterTitles: [`${team.name} fixtures`],
+    more: [`Check when ${team.name} play next, where each match is and how earlier games finished.`],
     description: `Upcoming matches, start times and results of ${team.name} on TMN Sport.`,
   });
 }

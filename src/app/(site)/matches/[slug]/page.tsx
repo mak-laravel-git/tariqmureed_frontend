@@ -8,6 +8,7 @@ import { LiveRefresh } from "@/components/ui/LiveRefresh";
 import { LoadError } from "@/components/ui/LoadError";
 import { MatchTabBar, MatchTabContent, resolveMatchTab } from "@/components/matches/MatchTabs";
 import { getMatchDetail } from "@/lib/api/endpoints";
+import { formatMatchDay } from "@/lib/format";
 import { breadcrumbSchema, getSiteUrl, profileMetadata } from "@/lib/seo";
 import { firstParam } from "@/lib/url";
 
@@ -20,12 +21,18 @@ export async function generateMetadata(props: PageProps<"/matches/[slug]">): Pro
   }
 
   const status = match.summary || match.subtitle;
+  // The same two sides meet many times: the day keeps each match's title and description its own.
+  const day = formatMatchDay(match.startsAt);
+  const named = day ? `${match.title}, ${day}` : match.title;
+  const short = `${match.home.team.shortName} v ${match.away.team.shortName}${day ? `, ${day}` : ""}`;
 
   return profileMetadata({
     path: `/matches/${match.slug}`,
     keywords: [match.title, `${match.title} score`, `${match.title} scorecard`, "live cricket score"],
-    title: `${match.title}: score, scorecard and commentary`,
-    description: `${match.title}${status ? `. ${status}` : ""}. Ball-by-ball commentary, full scorecard, squads and match stats on TMN Sport.`,
+    title: `${named}: score and scorecard`,
+    shorterTitles: [`${named}: scorecard`, named, `${short}: scorecard`],
+    description: `${named}${status ? `. ${status}` : ""}`,
+    more: ["Ball-by-ball commentary, full scorecard, squads and match stats on TMN Sport.", `${match.competition.name} cricket.`],
   });
 }
 

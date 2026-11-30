@@ -6,8 +6,8 @@ import { pageMetadata } from "@/lib/seo";
 
 export function generateMetadata(): Promise<Metadata> {
   return pageMetadata("/cookie-preferences", {
-    title: "Cookie Preferences",
-    description: "How TMN Sport uses cookies and how you can control them.",
+    title: "Cookie Preferences and Settings",
+    description: "How TMN Sport uses cookies for the website, analytics and advertising, and how you can review or change your cookie choices at any time.",
   });
 }
 

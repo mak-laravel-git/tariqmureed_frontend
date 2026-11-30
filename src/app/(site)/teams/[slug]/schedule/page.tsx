@@ -30,6 +30,8 @@ export async function generateMetadata(props: PageProps<"/teams/[slug]/schedule"
     path: `/teams/${team.slug}/schedule`,
     keywords: [`${team.name} schedule`, `${team.name} matches`, team.name],
     title: `${team.name}: match schedule`,
+    shorterTitles: [`${team.name} schedule`],
+    more: [`Dates, tournaments and venues of the coming fixtures of ${team.name}.`],
     description: `Every match of ${team.name} from today onwards, by date, with start times in your time zone.`,
   });
 }

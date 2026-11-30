@@ -6,8 +6,8 @@ import { pageMetadata } from "@/lib/seo";
 
 export function generateMetadata(): Promise<Metadata> {
   return pageMetadata("/about-us", {
-    title: "About Us",
-    description: "What TMN Sport covers, who writes it and where its scores and figures come from.",
+    title: "About Our Cricket Website",
+    description: "Learn what TMN Sport covers, who writes our cricket news and analysis, and where the live scores and statistics on the website come from.",
   });
 }
 

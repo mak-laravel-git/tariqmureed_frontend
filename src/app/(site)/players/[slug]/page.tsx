@@ -22,11 +22,16 @@ export async function generateMetadata(props: PageProps<"/players/[slug]">): Pro
     return {};
   }
 
+  const side = player.teamAndRole.split(" · ")[0];
+  const born = player.facts.find((fact) => fact.label === "Born")?.value;
+
   return profileMetadata({
     path: `/players/${player.slug}`,
     keywords: [player.name, `${player.name} stats`, `${player.name} career`, `${player.name} profile`],
-    title: `${player.name}: career stats and profile`,
-    description: `${player.name}${player.teamAndRole ? `, ${player.teamAndRole}` : ""}. Career statistics by format, profile details and the latest news on TMN Sport.`,
+    title: side ? `${player.name} (${side}): stats and profile` : `${player.name}: career stats and profile`,
+    shorterTitles: [`${player.name}: career stats and profile`, `${player.name}: stats and profile`, `${player.name} stats`],
+    description: [player.name, player.teamAndRole, born ? `born ${born}` : ""].filter(Boolean).join(", "),
+    more: ["Career statistics by format, profile details and the latest news on TMN Sport."],
     image: hasPlayerPhoto(player.image) ? player.image : undefined,
     noindex: player.career.length === 0 && !player.bowling?.length && player.news.length === 0,
   });
@@ -109,7 +114,7 @@ async function PlayerView({ params }: { params: Promise<{ slug: string }> }) {
             <h1 className={cn(headingBar, "mt-3 text-[48px] leading-[48px] font-bold text-ink")}>
               {last ? (
                 <>
-                  <span className="block">{first}</span>
+                  <span className="block">{first}</span>{" "}
                   <span className="block">{last}</span>
                 </>
               ) : (

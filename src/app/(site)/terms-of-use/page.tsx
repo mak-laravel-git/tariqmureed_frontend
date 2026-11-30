@@ -6,8 +6,8 @@ import { pageMetadata } from "@/lib/seo";
 
 export function generateMetadata(): Promise<Metadata> {
   return pageMetadata("/terms-of-use", {
-    title: "Terms of Use",
-    description: "The terms that apply when you use the TMN Sport public website.",
+    title: "Terms of Use of the Website",
+    description: "The terms that apply when you use the TMN Sport public website, including content use, accuracy of scores and statistics, and advertising.",
   });
 }
 

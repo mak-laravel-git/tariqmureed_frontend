@@ -68,6 +68,68 @@ export function summarize(text: string, limit = 160): string {
   return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), limit - 30))}…`;
 }
 
+/** The lengths search results and SEO tools show in full. */
+const TITLE = { min: 30, max: 60 };
+const DESCRIPTION = { min: 120, max: 160 };
+
+/** Said at the end of a description that would otherwise be too short. */
+const CLOSERS = ["Get cricket news, live scores, fixtures and statistics on TMN Sport.", "Follow more cricket on TMN Sport.", "Updated on TMN Sport."];
+
+/**
+ * The page title: the first of the wordings (longest first) that has a good length with the site's name, else one that
+ * does without the name, else the last wording cut at a word.
+ */
+export function fitTitle(seo: SeoData, wordings: string[]): NonNullable<Metadata["title"]> {
+  const template = seo.settings.seoTitleTemplate || "%s | TMN Sport";
+  wordings = wordings.map((wording) => wording.replace(/\s+/g, " ").trim());
+  const named = (wording: string): number => template.replace("%s", wording).length;
+  const fits = (length: number): boolean => length >= TITLE.min && length <= TITLE.max;
+  const withName = wordings.find((wording) => fits(named(wording)));
+
+  if (withName) {
+    return withName;
+  }
+
+  const alone = wordings.find((wording) => fits(wording.length));
+
+  if (alone) {
+    return { absolute: alone };
+  }
+
+  return wordings.find((wording) => named(wording) <= TITLE.max) ?? { absolute: summarize(wordings[wordings.length - 1], TITLE.max) };
+}
+
+/** A description of a good length: the sentences in order, as many as are needed and fit. */
+export function fitDescription(...sentences: (string | null | undefined)[]): string {
+  let text = "";
+
+  for (const sentence of [...sentences, ...CLOSERS]) {
+    if (text.length >= DESCRIPTION.min) {
+      break;
+    }
+
+    const part = sentence?.replace(/\s+/g, " ").trim().replace(/[^.!?…]$/, "$&.");
+
+    if (!part || text.includes(part)) {
+      continue;
+    }
+
+    const longer = text ? `${text} ${part}` : part;
+
+    // A sentence that would not fit is passed over for a shorter one.
+    if (!text || longer.length <= DESCRIPTION.max) {
+      text = longer;
+    }
+  }
+
+  return summarize(text, DESCRIPTION.max);
+}
+
+/** What search engines may do with a page: nothing while the whole site is closed, and otherwise as the page says. */
+export function robotsFor(seo: SeoData, noindex = false): NonNullable<Metadata["robots"]> {
+  return { index: seo.settings.seoIndexing && !noindex, follow: seo.settings.seoIndexing };
+}
+
 /** schema.org BreadcrumbList; the last crumb is the page itself. */
 export function breadcrumbSchema(site: string, crumbs: { name: string; path: string }[]): Record<string, unknown> {
   return {
@@ -117,7 +179,11 @@ export function sharingMetadata(
 export async function profileMetadata(page: {
   path: string;
   title: string;
+  /** Shorter wordings of the title, for names too long for the first one. */
+  shorterTitles?: string[];
   description: string;
+  /** Further sentences, used while the description is too short. */
+  more?: string[];
   image?: string | null;
   /** True for a page with too little on it to be listed by search engines; its links are still followed. */
   noindex?: boolean;
@@ -125,16 +191,15 @@ export async function profileMetadata(page: {
   keywords?: string[];
 }): Promise<Metadata> {
   const seo = await getSeo();
-  const description = summarize(page.description);
+  const description = fitDescription(page.description, ...(page.more ?? []));
 
   return {
-    title: page.title,
+    title: fitTitle(seo, [page.title, ...(page.shorterTitles ?? [])]),
     description,
     keywords: keywords(...(page.keywords ?? [page.title]), "cricket"),
     alternates: { canonical: page.path },
     ...sharingMetadata(seo, { title: page.title, description, image: page.image || undefined, path: page.path }),
-    // Left out otherwise, so the root layout's "close the whole site" switch is not overwritten.
-    ...(page.noindex ? { robots: { index: false, follow: true } } : {}),
+    robots: robotsFor(seo, page.noindex),
   };
 }
 
@@ -143,7 +208,10 @@ export async function profileMetadata(page: {
  * the page's own title and description fill the gaps. Adds the canonical address, share previews and the
  * "do not index" switch.
  */
-export async function pageMetadata(path: string, fallback: { title: string; description: string }): Promise<Metadata> {
+export async function pageMetadata(
+  path: string,
+  fallback: { title: string; description: string; noindex?: boolean },
+): Promise<Metadata> {
   const seo = await getSeo();
   const page = seo.pages[path];
   const title = page?.title || fallback.title;
@@ -155,6 +223,6 @@ export async function pageMetadata(path: string, fallback: { title: string; desc
     keywords: keywords(...(PAGE_KEYWORDS[path] ?? [title, "cricket"])),
     alternates: { canonical: path },
     ...sharingMetadata(seo, { title, description, image: page?.image, path }),
-    robots: page?.noindex ? { index: false, follow: true } : undefined,
+    robots: robotsFor(seo, page?.noindex || fallback.noindex),
   };
 }

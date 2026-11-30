@@ -13,6 +13,15 @@ export function formatCalendarMonth(date: string): string {
   return new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(date));
 }
 
+/** The day of a match as "12 Nov 2026" (UTC), or nothing when it is not known. */
+export function formatMatchDay(iso: string): string {
+  const day = new Date(iso);
+
+  return Number.isNaN(day.getTime())
+    ? ""
+    : new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(day);
+}
+
 /** "18 June 2026" */
 export function formatPublishedDate(iso: string): string {
   return new Intl.DateTimeFormat("en-GB", {

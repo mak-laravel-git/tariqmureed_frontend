@@ -30,6 +30,11 @@ export async function generateMetadata(props: PageProps<"/series/[slug]">): Prom
     path: `/series/${tournament.slug}`,
     keywords: [tournament.name, `${tournament.name} fixtures`, `${tournament.name} results`, `${tournament.name} points table`],
     title: `${tournament.name}: fixtures, results and points table`,
+    shorterTitles: [`${tournament.name}: fixtures and results`, `${tournament.name} results`, tournament.name],
+    more: [
+      /announced/i.test(tournament.dateline) ? "" : `${tournament.name} (${tournament.dateline}).`,
+      "Fixtures, results, points table, teams and statistics on TMN Sport.",
+    ],
     description: tournament.overview || `${tournament.name} (${tournament.dateline}): fixtures, results, points table and statistics on TMN Sport.`,
   });
 }

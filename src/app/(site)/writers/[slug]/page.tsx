@@ -10,7 +10,7 @@ import { LoadError } from "@/components/ui/LoadError";
 import { Photo } from "@/components/ui/Photo";
 import { headingBar } from "@/components/ui/headingBar";
 import { getSeo, getWriter, getWriterArticles } from "@/lib/api/endpoints";
-import { absoluteUrl, breadcrumbSchema, getSiteUrl, keywords, sharingMetadata } from "@/lib/seo";
+import { absoluteUrl, breadcrumbSchema, fitDescription, fitTitle, getSiteUrl, keywords, robotsFor, sharingMetadata } from "@/lib/seo";
 import { firstParam, pageHref, type SearchParams } from "@/lib/url";
 import { cn } from "@/lib/cn";
 
@@ -26,17 +26,21 @@ export async function generateMetadata(props: PageProps<"/writers/[slug]">): Pro
 
   const seo = await getSeo();
   const title = `${writer.name}: articles and profile`;
-  const description = writer.bio || `Read every story written by ${writer.name} for TMN Sport.`;
+  const description = fitDescription(
+    writer.bio,
+    `Read cricket news, match reports and analysis by ${writer.name} on TMN Sport.`,
+    "Every published story by this writer is listed, newest first.",
+  );
   const path = `/writers/${writer.slug}`;
 
   return {
-    title,
+    title: fitTitle(seo, [title, `${writer.name}: cricket articles`, writer.name]),
     description,
     keywords: keywords(writer.name, `${writer.name} articles`, "cricket writer"),
     alternates: { canonical: path },
     ...sharingMetadata(seo, { title, description, image: writer.avatar, path }),
-    // A profile with no story yet has nothing for a search result. Left out otherwise, so a closed site stays closed.
-    ...(writer.articleCount === 0 ? { robots: { index: false, follow: true } } : {}),
+    // A profile with no story yet has nothing for a search result.
+    robots: robotsFor(seo, writer.articleCount === 0),
   };
 }
 

@@ -28,6 +28,8 @@ export async function generateMetadata(props: PageProps<"/teams/[slug]">): Promi
     path: `/teams/${team.slug}`,
     keywords: [team.name, `${team.name} cricket team`, `${team.name} squad`, `${team.name} players`],
     title: `${team.name}: squad, players and fixtures`,
+    shorterTitles: [`${team.name}: squad and fixtures`, `${team.name} squad`],
+    more: [`Squad, player profiles, matches and results of ${team.name}.`, "Player statistics and team news."],
     description: `${team.name}${team.nickname && team.nickname !== team.name ? ` (${team.nickname})` : ""}, ${team.membership}. Featured players, rankings and fixtures on TMN Sport.`,
     noindex: team.players.length === 0,
   });

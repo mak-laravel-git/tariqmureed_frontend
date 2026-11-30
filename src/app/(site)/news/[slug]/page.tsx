@@ -19,7 +19,7 @@ import { headingBar } from "@/components/ui/headingBar";
 import { getArticle, getSeo } from "@/lib/api/endpoints";
 import type { ArticleBlock } from "@/lib/api/types";
 import { formatPublishedDate } from "@/lib/format";
-import { breadcrumbSchema, keywords, resolveSiteUrl, sharingMetadata } from "@/lib/seo";
+import { breadcrumbSchema, fitDescription, fitTitle, keywords, resolveSiteUrl, robotsFor, sharingMetadata } from "@/lib/seo";
 import { cn } from "@/lib/cn";
 
 function initials(name: string): string {
@@ -268,13 +268,17 @@ export async function generateMetadata(props: PageProps<"/news/[slug]">): Promis
 
   const seo = await getSeo();
   const title = article.seoTitle || article.title;
-  const description = article.seoDescription || article.subtitle || article.excerpt;
+  const description = fitDescription(
+    article.seoDescription || article.subtitle || article.excerpt,
+    article.excerpt,
+    `Read the full story by ${article.author.name} on TMN Sport.`,
+  );
   const image = article.socialImage || article.image;
   const path = `/news/${article.slug}`;
   const share = sharingMetadata(seo, { title, description, image, path, type: "article" });
 
   return {
-    title,
+    title: fitTitle(seo, [title]),
     description,
     keywords: keywords(...article.tags, article.category, "cricket news"),
     authors: [{ name: article.author.name }],
@@ -288,7 +292,7 @@ export async function generateMetadata(props: PageProps<"/news/[slug]">): Promis
       section: article.category,
       tags: article.tags,
     },
-    robots: article.noindex ? { index: false, follow: true } : undefined,
+    robots: robotsFor(seo, article.noindex),
   };
 }
 

@@ -23,7 +23,10 @@ const roles = [
 ];
 
 export function generateMetadata(): Promise<Metadata> {
-  return pageMetadata("/players", { title: "Players", description: DESCRIPTION });
+  return pageMetadata("/players", {
+    title: "Cricket Players: Profiles and Stats",
+    description: "Search cricket player profiles on TMN Sport, with career batting and bowling statistics by format, team and role details and player news.",
+  });
 }
 
 const pageLinkClass =

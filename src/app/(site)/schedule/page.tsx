@@ -4,7 +4,10 @@ import { MatchdayPage } from "@/components/matches/MatchdayPage";
 import { pageMetadata } from "@/lib/seo";
 
 export function generateMetadata(): Promise<Metadata> {
-  return pageMetadata("/schedule", { title: "Match Schedule", description: "Plan your week with upcoming fixtures, start times and venue information." });
+  return pageMetadata("/schedule", {
+    title: "Cricket Match Schedule and Fixtures",
+    description: "Upcoming cricket fixtures with start times, venues and tournaments, so you can plan which international and domestic matches to follow.",
+  });
 }
 
 export default function SchedulePage(props: PageProps<"/schedule">) {
