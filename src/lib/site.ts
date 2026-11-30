@@ -91,6 +91,8 @@ export const footerColumns: { title: string; links: NavItem[] }[] = [
 ];
 
 export const legalLinks: NavItem[] = [
+  { label: "About us", href: "/about-us" },
+  { label: "Contact us", href: "/contact-us" },
   { label: "Privacy policy", href: "/privacy-policy" },
   { label: "Terms of use", href: "/terms-of-use" },
   { label: "Cookie preferences", href: "/cookie-preferences" },

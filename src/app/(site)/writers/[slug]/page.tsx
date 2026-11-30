@@ -29,7 +29,14 @@ export async function generateMetadata(props: PageProps<"/writers/[slug]">): Pro
   const description = writer.bio || `Read every story written by ${writer.name} for TMN Sport.`;
   const path = `/writers/${writer.slug}`;
 
-  return { title, description, alternates: { canonical: path }, ...sharingMetadata(seo, { title, description, image: writer.avatar, path }) };
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    ...sharingMetadata(seo, { title, description, image: writer.avatar, path }),
+    // A profile with no story yet has nothing for a search result. Left out otherwise, so a closed site stays closed.
+    ...(writer.articleCount === 0 ? { robots: { index: false, follow: true } } : {}),
+  };
 }
 
 /** The reporter's published stories, newest first. A story shows up here as soon as it goes live. */

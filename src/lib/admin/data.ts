@@ -55,6 +55,8 @@ export const PER_PAGE = 10;
 
 /** Pages editable in the dashboard (kept in step with SitePage::SLUGS in the Laravel app). */
 export const pageLabels: Record<string, string> = {
+  "about-us": "About Us",
+  "contact-us": "Contact Us",
   "privacy-policy": "Privacy Policy",
   "cookie-preferences": "Cookie Preferences",
   "terms-of-use": "Terms of Use",

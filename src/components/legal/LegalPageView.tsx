@@ -44,10 +44,11 @@ export async function LegalPageView({ slug }: { slug: string }) {
   }
 
   const compact = slug === "privacy-policy";
+  const aboutTheSite = slug === "about-us" || slug === "contact-us";
 
   return (
     <>
-      <PageIntro eyebrow="Legal" title={page.title} description={page.description} uppercase />
+      <PageIntro eyebrow={aboutTheSite ? "TMN Sport" : "Legal"} title={page.title} description={page.description} uppercase />
 
       <Container className="pt-8 pb-8">
         <Breadcrumbs

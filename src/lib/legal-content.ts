@@ -191,8 +191,84 @@ export function buildCookiePreferences(consentMode: ConsentMode = "builtin"): Le
   };
 }
 
+export function buildAboutUs(): LegalPage {
+  return {
+    slug: "about-us",
+    title: "About Us",
+    description: "What TMN Sport covers, who writes it and where its scores and figures come from.",
+    contact: NO_CONTACT,
+    privacySettings: false,
+    sections: [
+      {
+        heading: "What we cover",
+        paragraphs: [
+          "TMN Sport is a cricket website. We publish [news and analysis](/news), and pages for [live scores](/live-scores), [match schedules](/schedule), [series](/series), [teams](/teams), [players](/players), [rankings](/rankings), [statistics](/stats) and [records](/records).",
+        ],
+      },
+      {
+        heading: "Who writes our stories",
+        paragraphs: [
+          "Every story carries the name of the writer or desk that published it. Open that name on a story to see what else they have written.",
+        ],
+      },
+      {
+        heading: "Where the figures come from",
+        paragraphs: [
+          "Scores, fixtures, squads and statistics come from a third-party cricket data feed and are updated automatically, so they can run a little behind the play. Team rankings are the official ICC rankings.",
+        ],
+      },
+      {
+        heading: "Corrections",
+        paragraphs: [
+          "If you find a mistake in a story or a figure, tell us through our [contact page](/contact-us) and send the address of the page, so we can check it.",
+        ],
+      },
+      {
+        heading: "Advertising",
+        paragraphs: [
+          "The website may show advertisements, including ads served by Google AdSense. Our [Privacy Policy](/privacy-policy) explains what that means for your data.",
+        ],
+      },
+    ],
+  };
+}
+
+export function buildContactUs(): LegalPage {
+  return {
+    slug: "contact-us",
+    title: "Contact Us",
+    description: "How to reach TMN Sport about stories, corrections, advertising and privacy.",
+    contact: NO_CONTACT,
+    privacySettings: false,
+    sections: [
+      {
+        heading: "Get in touch",
+        paragraphs: ["Write to us by email, using the address shown on this page."],
+      },
+      {
+        heading: "What to write to us about",
+        paragraphs: ["We read messages about:"],
+        bullets: [
+          "A correction to a story, score or player profile. Please include the address of the page.",
+          "News tips and questions for our writers.",
+          "Advertising on the website.",
+          "Your privacy and the information we hold about you. See our [Privacy Policy](/privacy-policy).",
+        ],
+      },
+    ],
+  };
+}
+
 /** The page shown while nothing has been saved for it in the admin dashboard. */
 export function builtInLegalPage(slug: string, consentMode: ConsentMode = "builtin"): LegalPage | null {
+  if (slug === "about-us") {
+    return buildAboutUs();
+  }
+
+  if (slug === "contact-us") {
+    return buildContactUs();
+  }
+
   if (slug === "privacy-policy") {
     return buildPrivacyPolicy(consentMode);
   }
