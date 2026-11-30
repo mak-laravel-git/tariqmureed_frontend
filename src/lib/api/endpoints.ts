@@ -646,6 +646,7 @@ export async function getPublicSettings(): Promise<PublicSettings> {
     contactAddress: stored.contactAddress || env("CONTACT_ADDRESS"),
     gaMeasurementId: stored.gaMeasurementId || env("GA_MEASUREMENT_ID"),
     adsenseClientId: stored.adsenseClientId || env("ADSENSE_CLIENT_ID"),
+    adsenseDefaultSlot: stored.adsenseDefaultSlot || "",
     consentMode: (stored.consentMode || env("CONSENT_MODE")) === "google" ? "google" : "builtin",
     socialX: stored.socialX || "",
     socialFacebook: stored.socialFacebook || "",

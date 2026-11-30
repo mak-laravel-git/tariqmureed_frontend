@@ -14,6 +14,7 @@ const screens: [path: string, permission: string][] = [
   ["/admin/series", "integrations.view"],
   ["/admin/home-teams", "settings.view"],
   ["/admin/advertisements", "advertisements.index"],
+  ["/admin/google-ads", "advertisements.index"],
   ["/admin/integrations", "integrations.view"],
   ["/admin/seo", "settings.view"],
   ["/admin/pages", "pages.view"],

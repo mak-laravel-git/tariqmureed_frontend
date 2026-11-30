@@ -16,9 +16,10 @@ interface AdSlotProps {
 }
 
 /**
- * An advertisement box. What it shows is set in the admin dashboard (Advertisement Management): an image banner
- * or a Google AdSense unit. A placement with no ad running shows nothing: placeholder ads count against the site
- * when AdSense reviews it. The dummy ads only appear while the website runs on sample data, without an API.
+ * An advertisement box. What it shows is set in the admin dashboard: an image banner or a Google AdSense unit
+ * (Advertisement Management), and otherwise the default Google ad unit (Google Ads page). A Google box takes no
+ * room until Google fills it (see globals.css). With neither, the place shows nothing: placeholder ads count
+ * against the site when AdSense reviews it. The dummy ads only appear while the website runs without an API.
  */
 export function AdSlot(props: AdSlotProps) {
   return (
@@ -52,13 +53,23 @@ async function RunningAd({ placement, className }: AdSlotProps) {
     );
   }
 
-  if (ad?.type === "adsense" && ad.slot && settings.adsenseClientId) {
+  const ownUnit = ad?.type === "adsense" && ad.slot ? ad : null;
+  const slot = ownUnit?.slot ?? settings.adsenseDefaultSlot;
+
+  if (slot && settings.adsenseClientId) {
+    const unit = <AdSenseUnit clientId={settings.adsenseClientId} slot={slot} format={width >= height * 2.5 ? "horizontal" : "rectangle"} />;
+
     return (
-      <aside aria-label="Advertisement" className={cn("flex flex-col items-center justify-center gap-1 overflow-hidden", className)}>
+      <aside aria-label="Advertisement" className={cn("google-ad flex flex-col items-center justify-center gap-1 overflow-hidden", className)}>
         <p className="text-[10px] leading-[15px] font-bold tracking-[2.2px] text-[#9f9fa9] uppercase">Advertisement</p>
-        <AdTracker key={ad.id} adId={ad.id} className="w-full">
-          <AdSenseUnit clientId={settings.adsenseClientId} slot={ad.slot} />
-        </AdTracker>
+        {/* Only advertisements of the dashboard are counted here; AdSense reports the default unit itself. */}
+        {ownUnit ? (
+          <AdTracker key={ownUnit.id} adId={ownUnit.id} className="w-full">
+            {unit}
+          </AdTracker>
+        ) : (
+          <div className="w-full">{unit}</div>
+        )}
       </aside>
     );
   }

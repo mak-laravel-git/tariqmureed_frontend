@@ -13,6 +13,7 @@ import {
   deleteMedia,
   deleteRecord,
   deleteRole,
+  disconnectAdsense,
   getEmployeeIdSettings,
   getImageSource,
   getStaffQrToken,
@@ -20,6 +21,7 @@ import {
   pageLabels,
   resetPage,
   runSync,
+  saveAdsenseClient,
   saveHomeTeams,
   saveLiveCentreOrder,
   saveSeo,
@@ -29,6 +31,7 @@ import {
   savePermissions,
   saveSettings,
   saveStaff,
+  startAdsenseConnection,
   updatePassword,
   updateProfile,
   uploadMedia,
@@ -659,6 +662,66 @@ export async function deleteMediaAction(id: string): Promise<void> {
 
   updateTag("articles");
   redirect("/admin/media?removed=1");
+}
+
+/** Saves the AdSense ad unit shown in the places without an ad of their own; a blank one empties those places. */
+export async function saveDefaultAdSlotAction(_previous: FormState, formData: FormData): Promise<FormState> {
+  const slot = text(formData, "adsenseDefaultSlot");
+
+  try {
+    await saveSettings({ adsenseDefaultSlot: slot });
+  } catch (error) {
+    unstable_rethrow(error);
+
+    return failure(error);
+  }
+
+  updateTag("settings");
+
+  return {
+    status: "success",
+    message: slot ? "Saved. Every empty ad place now asks Google for an ad." : "Saved. Empty ad places now show nothing of their own.",
+  };
+}
+
+/** Saves the Google Cloud OAuth client on the Google Ads page. */
+export async function saveAdsenseClientAction(_previous: FormState, formData: FormData): Promise<FormState> {
+  try {
+    await saveAdsenseClient(text(formData, "clientId"), text(formData, "clientSecret"));
+  } catch (error) {
+    unstable_rethrow(error);
+
+    return failure(error);
+  }
+
+  refresh();
+
+  return { status: "success", message: "Saved. Now press Connect Google AdSense." };
+}
+
+/** Sends the administrator to Google's sign-in; Google sends them back to /admin/google-ads/callback. */
+export async function connectAdsenseAction(): Promise<void> {
+  let target: string;
+
+  try {
+    target = await startAdsenseConnection(`${await getSiteUrl()}/admin/google-ads/callback`);
+  } catch (error) {
+    unstable_rethrow(error);
+    target = `/admin/google-ads?error=${encodeURIComponent(failure(error, "The sign-in could not be started.").message ?? "")}`;
+  }
+
+  redirect(target);
+}
+
+export async function disconnectAdsenseAction(): Promise<void> {
+  try {
+    await disconnectAdsense();
+  } catch (error) {
+    unstable_rethrow(error);
+    redirect(`/admin/google-ads?error=${encodeURIComponent(failure(error, "The account could not be disconnected.").message ?? "")}`);
+  }
+
+  redirect("/admin/google-ads?disconnected=1");
 }
 
 export async function syncAction(): Promise<void> {

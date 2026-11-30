@@ -107,6 +107,7 @@ export const mockSettings: SiteSettings = {
   notifyEditors: true,
   gaMeasurementId: "",
   adsenseClientId: "",
+  adsenseDefaultSlot: "",
   consentMode: "builtin",
   socialX: "",
   socialFacebook: "",

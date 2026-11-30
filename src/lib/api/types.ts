@@ -682,6 +682,8 @@ export interface PublicSettings extends SocialSettings {
   gaMeasurementId: string;
   /** AdSense publisher ID ("ca-pub-…"); empty means no ads. */
   adsenseClientId: string;
+  /** AdSense ad unit shown in every ad place without an ad of its own; empty leaves those places empty. */
+  adsenseDefaultSlot: string;
   /** "builtin": the site's own cookie banner. "google": Google's certified message from AdSense. */
   consentMode: "builtin" | "google";
 }

@@ -132,6 +132,7 @@ export const adminNav: { heading?: string; items: { label: string; href: string;
       { label: "Team Fixtures", href: "/admin/home-teams", icon: "users", match: "/admin/home-teams" },
       { label: "Live Match Center", href: "/admin/live-centre", icon: "pulse", match: "/admin/live-centre" },
       { label: "Advertisement Management", href: "/admin/advertisements", icon: "megaphone", match: "/admin/advertisements" },
+      { label: "Google Ads", href: "/admin/google-ads", icon: "megaphone", match: "/admin/google-ads" },
     ],
   },
   {

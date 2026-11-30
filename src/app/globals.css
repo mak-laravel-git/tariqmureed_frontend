@@ -56,6 +56,25 @@ body {
   animation: live-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
+/*
+ * A Google ad place takes no room until Google fills it, so a place Google leaves empty shows no blank box. The unit
+ * itself stays in the page until Google answers: it needs its width to choose an ad.
+ */
+.google-ad:not(:has(ins[data-ad-status="filled"])) {
+  margin-block: 0;
+  padding-block: 0;
+}
+
+.google-ad:not(:has(ins[data-ad-status="filled"])) > p,
+.google-ad:has(ins[data-ad-status="unfilled"]),
+.ad-band:has(.google-ad ins[data-ad-status="unfilled"]) {
+  display: none;
+}
+
+.ad-band:has(.google-ad):not(:has(ins[data-ad-status="filled"])) > * {
+  padding-block: 0;
+}
+
 /* Scrolling alert ticker. Two identical groups scroll by -50% for a seamless loop. */
 @keyframes ticker-scroll {
   from {

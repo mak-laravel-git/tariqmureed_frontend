@@ -66,7 +66,7 @@ export default function HomePage(props: PageProps<"/">) {
       </Suspense>
 
       {/* Takes no room while no advertisement runs here. */}
-      <div className="bg-white [&:not(:has(aside))]:hidden">
+      <div className="ad-band bg-white [&:not(:has(aside))]:hidden">
         <Container className="py-4">
           <AdSlot placement="home-top" className="py-4" />
         </Container>

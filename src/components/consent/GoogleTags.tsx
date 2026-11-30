@@ -136,6 +136,21 @@ export function GoogleTags({ gaMeasurementId, adsenseClientId, mode }: GoogleTag
     });
   }, [loadAnalytics, pathname]);
 
+  // The AdSense library, which also places Auto ads. Added as a plain tag because AdSense rejects the extra
+  // attribute next/script puts on its tags. Declared after the consent effect, so the defaults are queued first.
+  useEffect(() => {
+    if (!loadAdvertising || document.getElementById("google-adsense-library")) {
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.id = "google-adsense-library";
+    script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(adsenseClientId)}`;
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    document.head.appendChild(script);
+  }, [loadAdvertising, adsenseClientId]);
+
   return (
     <>
       {loadAnalytics && (
@@ -143,14 +158,6 @@ export function GoogleTags({ gaMeasurementId, adsenseClientId, mode }: GoogleTag
           id="google-analytics-library"
           src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaMeasurementId)}`}
           strategy="afterInteractive"
-        />
-      )}
-      {loadAdvertising && (
-        <Script
-          id="google-adsense-library"
-          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(adsenseClientId)}`}
-          strategy="afterInteractive"
-          crossOrigin="anonymous"
         />
       )}
     </>

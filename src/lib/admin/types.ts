@@ -136,6 +136,55 @@ export interface TrafficGroup {
   visitors: number;
 }
 
+/** Figures AdSense reports for a period. */
+export interface AdSenseFigures {
+  earnings: number;
+  pageViews: number;
+  impressions: number;
+  clicks: number;
+  /** Earnings per thousand page views. */
+  pageRpm: number;
+}
+
+/** The AdSense account as Google reports it. A part Google refused to answer is null and noted in `problems`. */
+export interface AdSenseReading {
+  fetchedAt: string;
+  account: { id: string; name: string; state: string; timeZone: string };
+  sites: { domain: string; state: string; autoAds: boolean }[] | null;
+  alerts: { message: string; severity: string }[] | null;
+  policyIssues: { where: string; action: string; topics: string[] }[] | null;
+  currency: string;
+  earnings: Record<"today" | "yesterday" | "last7Days" | "thisMonth" | "last30Days", AdSenseFigures | null>;
+  daily: (AdSenseFigures & { date: string })[];
+  payments: { unpaid: string | null; last: { amount: string; date: string } | null } | null;
+  adUnits: { id: string; name: string; active: boolean }[] | null;
+  problems: string[];
+}
+
+export interface AdSenseConnection {
+  clientId: string;
+  hasClientSecret: boolean;
+  connected: boolean;
+  connectedAt: string | null;
+}
+
+/** Everything the admin "Google Ads" page shows (GET /admin/google-ads). */
+export interface GoogleAdsOverview {
+  connection: AdSenseConnection;
+  google: AdSenseReading | null;
+  googleError: string | null;
+  website: {
+    days: number;
+    placements: (AdPlacementOption & {
+      ad: { id: string; name: string; type: "image" | "adsense"; slot: string | null } | null;
+      views: number;
+      clicks: number;
+    })[];
+    traffic: { visitors: number; views: number };
+    content: { published: number; publishedRecently: number };
+  };
+}
+
 /** Website traffic over a number of days (GET /admin/analytics). A visitor is counted once on each day they come. */
 export interface TrafficReport {
   days: number;
@@ -292,6 +341,8 @@ export interface SiteSettings extends SocialSettings {
   gaMeasurementId: string;
   /** AdSense publisher ID ("ca-pub-…"); empty means no ads. */
   adsenseClientId: string;
+  /** AdSense ad unit for the places without an ad of their own (set on the Google Ads page). */
+  adsenseDefaultSlot: string;
   consentMode: "builtin" | "google";
   /** Search and share settings (admin "SEO" screen). */
   seoSiteUrl: string;
