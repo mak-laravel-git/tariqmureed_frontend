@@ -11,8 +11,19 @@ import Link from "@/components/ui/Link";
 import { hasPlayerPhoto, PlayerAvatar } from "@/components/ui/PlayerPhoto";
 import { headingBar } from "@/components/ui/headingBar";
 import { getPlayerPage } from "@/lib/api/endpoints";
+import type { PlayerPage as PlayerProfile } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { absoluteUrl, breadcrumbSchema, getSiteUrl, profileMetadata } from "@/lib/seo";
+
+/**
+ * The birth year of a player who shares the name with an earlier one (their address ends in a number), to tell the
+ * two apart in titles and headings.
+ */
+function namesakeYear(player: PlayerProfile): string {
+  const born = player.facts.find((fact) => fact.label === "Born")?.value;
+
+  return /-\d+$/.test(player.slug) ? (born?.match(/\d{4}$/)?.[0] ?? "") : "";
+}
 
 export async function generateMetadata(props: PageProps<"/players/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
@@ -24,12 +35,14 @@ export async function generateMetadata(props: PageProps<"/players/[slug]">): Pro
 
   const side = player.teamAndRole.split(" · ")[0];
   const born = player.facts.find((fact) => fact.label === "Born")?.value;
+  const namesake = namesakeYear(player);
+  const name = namesake ? `${player.name}, born ${namesake}` : player.name;
 
   return profileMetadata({
     path: `/players/${player.slug}`,
     keywords: [player.name, `${player.name} stats`, `${player.name} career`, `${player.name} profile`],
-    title: side ? `${player.name} (${side}): stats and profile` : `${player.name}: career stats and profile`,
-    shorterTitles: [`${player.name}: career stats and profile`, `${player.name}: stats and profile`, `${player.name} stats`],
+    title: side ? `${name} (${side}): stats and profile` : `${name}: career stats and profile`,
+    shorterTitles: [`${name}: career stats and profile`, `${name}: stats and profile`, `${name} stats`],
     description: [player.name, player.teamAndRole, born ? `born ${born}` : ""].filter(Boolean).join(", "),
     more: ["Career statistics by format, profile details and the latest news on TMN Sport."],
     image: hasPlayerPhoto(player.image) ? player.image : undefined,
@@ -120,6 +133,7 @@ async function PlayerView({ params }: { params: Promise<{ slug: string }> }) {
               ) : (
                 first
               )}
+              {namesakeYear(player) && <span className="sr-only">, born {namesakeYear(player)}</span>}
             </h1>
             <dl className="flex flex-wrap gap-8 pt-7">
               {player.facts.map((fact) => (
