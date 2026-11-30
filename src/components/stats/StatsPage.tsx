@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { Suspense } from "react";
 
+import Link from "@/components/ui/Link";
 import { getStatsPage } from "@/lib/api/endpoints";
 import type { StatsMetricTable, StatsScope } from "@/lib/api/types";
 import { firstParam, pageHref, type SearchParams } from "@/lib/url";

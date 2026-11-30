@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { TimezoneSync } from "@/components/matches/TimezoneSync";
 import { Container } from "@/components/ui/Container";
 import { FixtureCard } from "@/components/ui/FixtureCard";
+import Link from "@/components/ui/Link";
 import { LiveRefresh } from "@/components/ui/LiveRefresh";
 import { PageIntro } from "@/components/ui/PageIntro";
 import { headingBar } from "@/components/ui/headingBar";
@@ -28,6 +28,7 @@ export async function generateMetadata(props: PageProps<"/teams/[slug]/schedule"
 
   return profileMetadata({
     path: `/teams/${team.slug}/schedule`,
+    keywords: [`${team.name} schedule`, `${team.name} matches`, team.name],
     title: `${team.name}: match schedule`,
     description: `Every match of ${team.name} from today onwards, by date, with start times in your time zone.`,
   });

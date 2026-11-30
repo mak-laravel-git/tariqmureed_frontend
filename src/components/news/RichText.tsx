@@ -21,7 +21,7 @@ export function renderInline(text: string): ReactNode[] {
 
     if (link) {
       return (
-        <a key={index} href={link[2]} className="font-semibold text-[#09090b] underline decoration-[#facc15] underline-offset-4 hover:bg-[#fef9c3]">
+        <a key={index} href={link[2]} title={link[1]} className="font-semibold text-[#09090b] underline decoration-[#facc15] underline-offset-4 hover:bg-[#fef9c3]">
           {link[1]}
         </a>
       );

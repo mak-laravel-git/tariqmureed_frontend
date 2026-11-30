@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useState, useTransition } from "react";
 
 import { loadMoreNews } from "@/app/actions/news";
+import Link from "@/components/ui/Link";
 import { Photo } from "@/components/ui/Photo";
 import { TimeAgo } from "@/components/ui/TimeAgo";
 import type { Article } from "@/lib/api/types";
@@ -28,7 +28,7 @@ function NewsListItem({ article }: { article: Article }) {
         aria-label={article.title}
         className="relative block size-[76px] shrink-0 overflow-hidden rounded-[4px] sm:size-24"
       >
-        <Photo src={article.image} alt={article.imageAlt ?? ""} sizes="96px" />
+        <Photo src={article.image} alt={article.imageAlt || article.title} sizes="96px" />
       </Link>
     </article>
   );

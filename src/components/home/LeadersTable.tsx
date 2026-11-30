@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 
+import Link from "@/components/ui/Link";
 import { Tag } from "@/components/ui/Tag";
 import type { BattingLeaders } from "@/lib/api/types";
 import { cn } from "@/lib/cn";

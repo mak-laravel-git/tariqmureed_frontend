@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { TimezoneSync } from "@/components/matches/TimezoneSync";
+import Link from "@/components/ui/Link";
 import { CalendarIcon } from "@/components/ui/icons";
 import { Container } from "@/components/ui/Container";
 import { FilterSelect } from "@/components/ui/FilterSelect";

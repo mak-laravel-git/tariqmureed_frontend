@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Inter } from "next/font/google";
 
 import { getPublicSettings, getSeo } from "@/lib/api/endpoints";
-import { resolveSiteUrl, sharingMetadata } from "@/lib/seo";
+import { keywords, resolveSiteUrl, sharingMetadata } from "@/lib/seo";
 
 import "./globals.css";
 
@@ -36,6 +36,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(resolveSiteUrl(seo)),
     applicationName: settings.websiteName || "TMN Sport",
+    keywords: keywords("cricket", "live cricket scores", "cricket news"),
+    authors: [{ name: settings.websiteName || "TMN Sport" }],
+    publisher: settings.websiteName || "TMN Sport",
     title: { default: title, template: settings.seoTitleTemplate || "%s | TMN Sport" },
     description,
     ...sharingMetadata(seo, { title, description, image: home?.image }),

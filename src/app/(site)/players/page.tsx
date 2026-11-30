@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Form from "next/form";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { PlayerPanel } from "@/components/players/PlayerPanel";
 import { Container } from "@/components/ui/Container";
 import { CountryName } from "@/components/ui/CountryName";
 import { FilterTabs } from "@/components/ui/FilterTabs";
+import Link from "@/components/ui/Link";
 import { PageIntro } from "@/components/ui/PageIntro";
 import { getPlayers } from "@/lib/api/endpoints";
 import { pageMetadata } from "@/lib/seo";

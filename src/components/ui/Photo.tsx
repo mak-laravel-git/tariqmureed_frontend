@@ -19,6 +19,7 @@ export function Photo({ src, alt = "", sizes, priority, className }: PhotoProps)
     <Image
       src={src}
       alt={alt}
+      title={alt || undefined}
       fill
       sizes={sizes}
       priority={priority}

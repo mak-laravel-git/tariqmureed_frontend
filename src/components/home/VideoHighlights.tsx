@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import Link from "@/components/ui/Link";
 import { Photo } from "@/components/ui/Photo";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -22,7 +21,7 @@ function VideoCard({ video, wide }: { video: Video; wide: boolean }) {
       >
         <Photo
           src={video.thumbnail}
-          alt=""
+          alt={video.title}
           sizes={wide ? "(min-width: 1320px) 456px, (min-width: 1024px) 35vw, 100vw" : "(min-width: 1320px) 518px, (min-width: 1024px) 40vw, 100vw"}
         />
 

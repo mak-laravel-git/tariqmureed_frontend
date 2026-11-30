@@ -23,6 +23,7 @@ export async function generateMetadata(props: PageProps<"/matches/[slug]">): Pro
 
   return profileMetadata({
     path: `/matches/${match.slug}`,
+    keywords: [match.title, `${match.title} score`, `${match.title} scorecard`, "live cricket score"],
     title: `${match.title}: score, scorecard and commentary`,
     description: `${match.title}${status ? `. ${status}` : ""}. Ball-by-ball commentary, full scorecard, squads and match stats on TMN Sport.`,
   });

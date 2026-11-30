@@ -1,8 +1,8 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { AuthorLink } from "@/components/news/AuthorLink";
 import { AdSlot } from "@/components/ui/AdSlot";
+import Link from "@/components/ui/Link";
 import { Photo } from "@/components/ui/Photo";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -38,7 +38,7 @@ function NewsCard({ article }: { article: Article }) {
       >
         <Photo
           src={article.image}
-          alt={article.imageAlt ?? ""}
+          alt={article.imageAlt || article.title}
           sizes="(min-width: 1320px) 474px, (min-width: 640px) 45vw, 100vw"
         />
         <Tag tone="dark" className="absolute top-3 left-3">
@@ -86,7 +86,7 @@ export function HeadlineItem({ article, titleSize = "base" }: { article: Article
         aria-label={article.title}
         className="relative block aspect-[320/149] overflow-hidden rounded-[4px]"
       >
-        <Photo src={article.image} alt={article.imageAlt ?? ""} sizes="320px" />
+        <Photo src={article.image} alt={article.imageAlt || article.title} sizes="320px" />
       </Link>
       <p className="mt-3 text-[10px] leading-[15px] font-bold tracking-[1.2px] text-muted uppercase">
         {article.category} · <TimeAgo iso={article.publishedAt} />

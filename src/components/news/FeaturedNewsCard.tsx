@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import Link from "@/components/ui/Link";
 import { Photo } from "@/components/ui/Photo";
 import type { Article } from "@/lib/api/types";
 
@@ -13,7 +12,7 @@ export function FeaturedNewsCard({ article }: { article: Article }) {
       >
         <Photo
           src={article.image}
-          alt={article.imageAlt ?? ""}
+          alt={article.imageAlt || article.title}
           priority
           sizes="(min-width: 1320px) 570px, (min-width: 768px) 55vw, 100vw"
         />

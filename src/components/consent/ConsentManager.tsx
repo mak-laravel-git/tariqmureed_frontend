@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import {
@@ -16,6 +15,8 @@ import {
   type ConsentChoice,
   type ConsentMode,
 } from "@/lib/consent";
+
+import Link from "@/components/ui/Link";
 
 const ACCEPT_ALL: ConsentChoice = { analytics: true, advertising: true };
 const DECLINE_ALL: ConsentChoice = { analytics: false, advertising: false };

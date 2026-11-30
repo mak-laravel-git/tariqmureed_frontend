@@ -28,7 +28,8 @@ export function TeamBadge({ team, size = 38 }: TeamBadgeProps) {
         <img
           src={flagUrl(flag, single)}
           srcSet={`${flagUrl(flag, single)} 1x, ${flagUrl(flag, double)} 2x`}
-          alt=""
+          alt={`${team.name} flag`}
+          title={team.name}
           width={size}
           height={size}
           loading="lazy"
@@ -49,7 +50,8 @@ export function TeamBadge({ team, size = 38 }: TeamBadgeProps) {
         {/* eslint-disable-next-line @next/next/no-img-element -- small team logo from the data feed CDN */}
         <img
           src={team.image}
-          alt=""
+          alt={`${team.name} logo`}
+          title={team.name}
           width={size}
           height={size}
           loading="lazy"

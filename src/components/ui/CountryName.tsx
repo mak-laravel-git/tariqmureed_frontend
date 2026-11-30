@@ -8,7 +8,7 @@ interface CountryNameProps {
 
 /**
  * A country's name with its flag in front. Names that are not a country (a team, a series) are shown as plain text.
- * The flag is decorative: the name next to it already says the country.
+ * The flag is described for search engines and shows the country on hover.
  */
 export function CountryName({ name, className }: CountryNameProps) {
   const code = countryCode(name);
@@ -23,7 +23,8 @@ export function CountryName({ name, className }: CountryNameProps) {
       <img
         src={flagUrl(code, 40)}
         srcSet={`${flagUrl(code, 40)} 1x, ${flagUrl(code, 80)} 2x`}
-        alt=""
+        alt={`${name} flag`}
+        title={`${name} flag`}
         width={20}
         height={15}
         loading="lazy"

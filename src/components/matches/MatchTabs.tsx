@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 
 import { NewsCard } from "@/components/news/NewsCard";
 import { AdSlot } from "@/components/ui/AdSlot";
 import { Container } from "@/components/ui/Container";
+import Link from "@/components/ui/Link";
 import { MatchTime } from "@/components/ui/MatchTime";
 import { EmptyNote as Empty } from "@/components/ui/Panel";
 import { Photo } from "@/components/ui/Photo";
@@ -103,7 +103,7 @@ function Award({ title, winner }: { title: string; winner: AwardWinner }) {
   return (
     <div className="flex items-center gap-3 rounded-[4px] border border-[#e4e4e7] bg-white p-4">
       <span className="relative size-12 shrink-0 overflow-hidden rounded-full bg-[#f4f4f5]">
-        {winner.image && <Photo src={winner.image} alt="" sizes="48px" />}
+        {winner.image && <Photo src={winner.image} alt={winner.name} sizes="48px" />}
       </span>
       <div className="min-w-0">
         <p className="text-xs leading-4 text-[#71717b]">{title}</p>
@@ -426,7 +426,7 @@ function PlayerAvatar({ player }: { player: SquadPlayer }) {
       aria-hidden="true"
       className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f4f4f5] text-xs leading-4 font-black text-[#71717b]"
     >
-      {player.image ? <Photo src={player.image} sizes="40px" /> : initials}
+      {player.image ? <Photo src={player.image} alt={player.name} sizes="40px" /> : initials}
     </span>
   );
 }

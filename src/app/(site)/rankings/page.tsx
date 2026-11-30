@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { Container } from "@/components/ui/Container";
 import { FilterTabs } from "@/components/ui/FilterTabs";
+import Link from "@/components/ui/Link";
 import { EmptyNote } from "@/components/ui/Panel";
 import { PageIntro } from "@/components/ui/PageIntro";
 import { TeamBadge } from "@/components/ui/TeamBadge";

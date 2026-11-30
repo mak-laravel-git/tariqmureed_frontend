@@ -1,9 +1,9 @@
 import Image from "next/image";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { PrivacySettingsButton } from "@/components/consent/PrivacySettingsButton";
 import { siteWidth } from "@/components/ui/Container";
+import Link from "@/components/ui/Link";
 import { TikTokIcon } from "@/components/ui/icons";
 import { getPublicSettings } from "@/lib/api/endpoints";
 import { footerColumns, legalLinks, visibleSocialLinks } from "@/lib/site";
@@ -26,6 +26,7 @@ async function SocialList() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={link.label}
+            title={link.label}
             className="flex size-9 items-center justify-center rounded-lg border border-tuna text-base leading-6 text-white/60 transition-colors hover:border-gold hover:text-gold"
           >
             {link.label === "TikTok" ? <TikTokIcon /> : link.label.startsWith("X") ? "𝕏" : link.glyph}
@@ -47,6 +48,7 @@ export function Footer() {
                 <Image
                   src="/images/brand/logo-white.svg"
                   alt="TMN Sport"
+                  title="TMN Sport"
                   width={243}
                   height={29}
                   className="h-[29px] w-[243px] max-w-full object-contain object-left"

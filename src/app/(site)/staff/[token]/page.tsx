@@ -34,7 +34,7 @@ async function Profile({ params }: { params: Promise<{ token: string }> }) {
       <div className="px-6 pb-8">
         <div className="relative mx-auto -mt-16 flex size-32 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-surface text-4xl font-bold text-charade">
           {staff.image ? (
-            <Image src={staff.image} alt={staff.name} fill unoptimized sizes="128px" className="object-cover" />
+            <Image src={staff.image} alt={staff.name} title={staff.name} fill unoptimized sizes="128px" className="object-cover" />
           ) : (
             <span aria-hidden="true">{staff.name.trim().charAt(0).toUpperCase()}</span>
           )}
@@ -55,7 +55,7 @@ async function Profile({ params }: { params: Promise<{ token: string }> }) {
               <div>
                 <dt className="text-[11px] leading-4 font-bold tracking-[1.2px] text-muted uppercase">Email</dt>
                 <dd className="mt-0.5 break-all">
-                  <a href={`mailto:${staff.email}`} className="font-semibold text-ink hover:underline">
+                  <a href={`mailto:${staff.email}`} title={`Email ${staff.name}`} className="font-semibold text-ink hover:underline">
                     {staff.email}
                   </a>
                 </dd>

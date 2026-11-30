@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import Link from "@/components/ui/Link";
 import { MatchCard } from "@/components/ui/MatchCard";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";

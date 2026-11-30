@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { AdSlot } from "@/components/ui/AdSlot";
+import Link from "@/components/ui/Link";
 import { MatchTime } from "@/components/ui/MatchTime";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -8,6 +7,7 @@ import { playerBackdrop } from "@/components/players/PlayerPanel";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Container } from "@/components/ui/Container";
 import { DataTable } from "@/components/ui/DataTable";
+import Link from "@/components/ui/Link";
 import { hasPlayerPhoto, PlayerAvatar } from "@/components/ui/PlayerPhoto";
 import { headingBar } from "@/components/ui/headingBar";
 import { getPlayerPage } from "@/lib/api/endpoints";
@@ -24,6 +24,7 @@ export async function generateMetadata(props: PageProps<"/players/[slug]">): Pro
 
   return profileMetadata({
     path: `/players/${player.slug}`,
+    keywords: [player.name, `${player.name} stats`, `${player.name} career`, `${player.name} profile`],
     title: `${player.name}: career stats and profile`,
     description: `${player.name}${player.teamAndRole ? `, ${player.teamAndRole}` : ""}. Career statistics by format, profile details and the latest news on TMN Sport.`,
     image: hasPlayerPhoto(player.image) ? player.image : undefined,

@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { CardCarousel } from "@/components/ui/CardCarousel";
+import Link from "@/components/ui/Link";
 import { LiveDot } from "@/components/ui/LiveDot";
 import { LiveRefresh } from "@/components/ui/LiveRefresh";
 import { MatchCard } from "@/components/ui/MatchCard";

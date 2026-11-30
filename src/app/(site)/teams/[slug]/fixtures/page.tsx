@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { Container } from "@/components/ui/Container";
 import { FilterTabs } from "@/components/ui/FilterTabs";
+import Link from "@/components/ui/Link";
 import { LiveRefresh } from "@/components/ui/LiveRefresh";
 import { MatchCard } from "@/components/ui/MatchCard";
 import { PageIntro } from "@/components/ui/PageIntro";
@@ -22,6 +22,7 @@ export async function generateMetadata(props: PageProps<"/teams/[slug]/fixtures"
 
   return profileMetadata({
     path: `/teams/${team.slug}/fixtures`,
+    keywords: [`${team.name} fixtures`, `${team.name} results`, team.name],
     title: `${team.name}: fixtures and results`,
     description: `Upcoming matches, start times and results of ${team.name} on TMN Sport.`,
   });

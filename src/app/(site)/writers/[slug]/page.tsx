@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { NewsCard } from "@/components/news/NewsCard";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Container } from "@/components/ui/Container";
+import Link from "@/components/ui/Link";
 import { LoadError } from "@/components/ui/LoadError";
 import { Photo } from "@/components/ui/Photo";
 import { headingBar } from "@/components/ui/headingBar";
 import { getSeo, getWriter, getWriterArticles } from "@/lib/api/endpoints";
-import { absoluteUrl, breadcrumbSchema, getSiteUrl, sharingMetadata } from "@/lib/seo";
+import { absoluteUrl, breadcrumbSchema, getSiteUrl, keywords, sharingMetadata } from "@/lib/seo";
 import { firstParam, pageHref, type SearchParams } from "@/lib/url";
 import { cn } from "@/lib/cn";
 
@@ -32,6 +32,7 @@ export async function generateMetadata(props: PageProps<"/writers/[slug]">): Pro
   return {
     title,
     description,
+    keywords: keywords(writer.name, `${writer.name} articles`, "cricket writer"),
     alternates: { canonical: path },
     ...sharingMetadata(seo, { title, description, image: writer.avatar, path }),
     // A profile with no story yet has nothing for a search result. Left out otherwise, so a closed site stays closed.

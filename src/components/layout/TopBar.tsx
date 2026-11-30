@@ -28,6 +28,7 @@ async function SocialNav() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={link.label}
+              title={link.label}
               className="text-xs leading-[18px] text-white/50 transition-colors hover:text-white"
             >
               {link.label === "Instagram" ? "in" : link.glyph}

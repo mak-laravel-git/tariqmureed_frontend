@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { Container } from "@/components/ui/Container";
 import { FilterTabs } from "@/components/ui/FilterTabs";
+import Link from "@/components/ui/Link";
 import { PlayIcon } from "@/components/ui/icons";
 import { PageIntro } from "@/components/ui/PageIntro";
 import { Photo } from "@/components/ui/Photo";
@@ -43,7 +43,7 @@ function FeaturedVideo({ video }: { video: Video }) {
       >
         <Photo
           src={video.thumbnail}
-          alt=""
+          alt={video.title}
           priority
           sizes="(min-width: 1320px) 776px, (min-width: 768px) 55vw, 100vw"
           className="grayscale"
@@ -78,7 +78,7 @@ function VideoTile({ video }: { video: Video }) {
       >
         <Photo
           src={video.thumbnail}
-          alt=""
+          alt={video.title}
           sizes="(min-width: 1320px) 420px, (min-width: 768px) 30vw, 100vw"
           className="transition-transform duration-300 group-hover:scale-[1.03]"
         />

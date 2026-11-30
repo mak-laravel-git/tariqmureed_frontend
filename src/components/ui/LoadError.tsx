@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { Container } from "@/components/ui/Container";
+import Link from "@/components/ui/Link";
 
 interface LoadErrorProps {
   /** What could not be loaded: "team", "match"... */

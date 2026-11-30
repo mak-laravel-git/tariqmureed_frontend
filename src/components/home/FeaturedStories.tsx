@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { AuthorLink } from "@/components/news/AuthorLink";
+import Link from "@/components/ui/Link";
 import { Photo } from "@/components/ui/Photo";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -19,7 +18,7 @@ function LeadStory({ article }: { article: Article }) {
       >
         <Photo
           src={article.image}
-          alt={article.imageAlt ?? ""}
+          alt={article.imageAlt || article.title}
           priority
           sizes="(min-width: 1320px) 436px, (min-width: 768px) 30vw, 100vw"
         />
@@ -69,7 +68,7 @@ function SideStory({ article }: { article: Article }) {
         aria-label={article.title}
         className="relative block h-36 overflow-hidden rounded-[4px] sm:h-[178px]"
       >
-        <Photo src={article.image} alt={article.imageAlt ?? ""} sizes="144px" />
+        <Photo src={article.image} alt={article.imageAlt || article.title} sizes="144px" />
       </Link>
 
       <div className="flex min-w-0 flex-col items-start gap-1.5 pt-0.5">

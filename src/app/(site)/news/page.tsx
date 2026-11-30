@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { FeaturedNewsCard } from "@/components/news/FeaturedNewsCard";
@@ -7,6 +6,7 @@ import { NewsCard } from "@/components/news/NewsCard";
 import { NewsletterForm } from "@/components/news/NewsletterForm";
 import { AdSlot } from "@/components/ui/AdSlot";
 import { Container } from "@/components/ui/Container";
+import Link from "@/components/ui/Link";
 import { PageIntro } from "@/components/ui/PageIntro";
 import { headingBar } from "@/components/ui/headingBar";
 import { getNewsPage } from "@/lib/api/endpoints";

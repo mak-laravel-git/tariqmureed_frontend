@@ -21,6 +21,31 @@ export function resolveSiteUrl(seo: SeoData): string {
 /** Picture shown when a page is shared and neither the page nor the SEO screen has one. */
 const BUILT_IN_SHARE_IMAGE = "/images/brand/og-default.png";
 
+/** Search keywords of the fixed pages. Google does not rank by this tag; other tools and search engines may read it. */
+const PAGE_KEYWORDS: Record<string, string[]> = {
+  "/": ["cricket", "live cricket scores", "cricket news", "cricket statistics", "cricket rankings", "match schedule"],
+  "/news": ["cricket news", "latest cricket news", "cricket analysis", "cricket reports"],
+  "/live-scores": ["live cricket scores", "live scorecard", "today cricket match", "ball by ball commentary"],
+  "/schedule": ["cricket schedule", "upcoming cricket matches", "cricket fixtures", "match timings"],
+  "/series": ["cricket series", "cricket tournaments", "points table", "cricket competitions"],
+  "/teams": ["cricket teams", "national cricket teams", "domestic cricket clubs", "cricket squads"],
+  "/players": ["cricket players", "player profiles", "player statistics", "cricketers"],
+  "/rankings": ["ICC rankings", "cricket team rankings", "Test rankings", "ODI rankings", "T20I rankings"],
+  "/stats": ["cricket statistics", "batting stats", "bowling stats", "cricket leaderboards"],
+  "/records": ["cricket records", "batting records", "bowling records", "team records"],
+  "/videos": ["cricket videos", "match highlights", "cricket interviews"],
+  "/about-us": ["about TMN Sport", "cricket website", "cricket media"],
+  "/contact-us": ["contact TMN Sport", "cricket newsroom contact", "advertise with TMN Sport"],
+  "/privacy-policy": ["TMN Sport privacy policy", "data protection"],
+  "/terms-of-use": ["TMN Sport terms of use"],
+  "/cookie-preferences": ["TMN Sport cookies", "cookie preferences"],
+};
+
+/** A page's keywords: no blanks or repeats, always ending with the website's name. */
+export function keywords(...words: (string | null | undefined)[]): string[] {
+  return [...new Set([...words.map((word) => word?.trim() ?? ""), "TMN Sport"].filter(Boolean))];
+}
+
 /** The website's public address, read from the SEO screen (cached with the rest of the SEO data). */
 export async function getSiteUrl(): Promise<string> {
   return resolveSiteUrl(await getSeo());
@@ -96,6 +121,8 @@ export async function profileMetadata(page: {
   image?: string | null;
   /** True for a page with too little on it to be listed by search engines; its links are still followed. */
   noindex?: boolean;
+  /** Search keywords; the title when none are given. */
+  keywords?: string[];
 }): Promise<Metadata> {
   const seo = await getSeo();
   const description = summarize(page.description);
@@ -103,6 +130,7 @@ export async function profileMetadata(page: {
   return {
     title: page.title,
     description,
+    keywords: keywords(...(page.keywords ?? [page.title]), "cricket"),
     alternates: { canonical: page.path },
     ...sharingMetadata(seo, { title: page.title, description, image: page.image || undefined, path: page.path }),
     // Left out otherwise, so the root layout's "close the whole site" switch is not overwritten.
@@ -124,6 +152,7 @@ export async function pageMetadata(path: string, fallback: { title: string; desc
   return {
     title: path === "/" ? { absolute: title } : title,
     description,
+    keywords: keywords(...(PAGE_KEYWORDS[path] ?? [title, "cricket"])),
     alternates: { canonical: path },
     ...sharingMetadata(seo, { title, description, image: page?.image, path }),
     robots: page?.noindex ? { index: false, follow: true } : undefined,

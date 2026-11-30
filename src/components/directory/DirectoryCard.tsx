@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import Link from "@/components/ui/Link";
 import { TeamBadge } from "@/components/ui/TeamBadge";
 import type { DirectoryItem } from "@/lib/api/types";
 import { cn } from "@/lib/cn";

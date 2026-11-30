@@ -37,6 +37,7 @@ export function PlayerAvatar({ src, alt, size = "card", priority }: PlayerAvatar
       <Image
         src={image}
         alt={alt}
+        title={alt}
         fill
         sizes="176px"
         priority={priority}

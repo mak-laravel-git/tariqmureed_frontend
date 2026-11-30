@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { Container } from "@/components/ui/Container";
+import Link from "@/components/ui/Link";
 
 /** Shown between the website's header and footer when there is no such page. */
 export default function NotFound() {

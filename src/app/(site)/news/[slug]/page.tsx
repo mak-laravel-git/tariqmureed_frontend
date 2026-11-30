@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -11,6 +10,7 @@ import { AdSlot } from "@/components/ui/AdSlot";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Container } from "@/components/ui/Container";
 import { CountryName } from "@/components/ui/CountryName";
+import Link from "@/components/ui/Link";
 import { LoadError } from "@/components/ui/LoadError";
 import { Photo } from "@/components/ui/Photo";
 import { ShareButton } from "@/components/ui/ShareButton";
@@ -19,7 +19,7 @@ import { headingBar } from "@/components/ui/headingBar";
 import { getArticle, getSeo } from "@/lib/api/endpoints";
 import type { ArticleBlock } from "@/lib/api/types";
 import { formatPublishedDate } from "@/lib/format";
-import { breadcrumbSchema, resolveSiteUrl, sharingMetadata } from "@/lib/seo";
+import { breadcrumbSchema, keywords, resolveSiteUrl, sharingMetadata } from "@/lib/seo";
 import { cn } from "@/lib/cn";
 
 function initials(name: string): string {
@@ -31,7 +31,7 @@ function initials(name: string): string {
     .toUpperCase();
 }
 
-function Block({ block }: { block: ArticleBlock }) {
+function Block({ block, title }: { block: ArticleBlock; title: string }) {
   switch (block.type) {
     case "lead":
       return (
@@ -62,7 +62,7 @@ function Block({ block }: { block: ArticleBlock }) {
       return block.src ? (
         <figure className="flex flex-col gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element -- editors may link any image host */}
-          <img src={block.src} alt={block.text} className="h-auto w-full rounded-lg" loading="lazy" />
+          <img src={block.src} alt={block.text || title} title={block.text || title} className="h-auto w-full rounded-lg" loading="lazy" />
           {block.text && <figcaption className="text-sm text-[#71717b]">{block.text}</figcaption>}
         </figure>
       ) : null;
@@ -74,7 +74,7 @@ function Block({ block }: { block: ArticleBlock }) {
           <iframe src={embed} title="Video" allowFullScreen loading="lazy" className="absolute inset-0 size-full" />
         </div>
       ) : block.src ? (
-        <a href={block.src} className="font-semibold underline decoration-[#facc15] underline-offset-4">
+        <a href={block.src} title="Watch the video" className="font-semibold underline decoration-[#facc15] underline-offset-4">
           Watch the video
         </a>
       ) : null;
@@ -118,11 +118,18 @@ function Gallery({ images, title }: { images: string[]; title: string }) {
       <ul className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
         {images.map((src, index) => (
           <li key={src} className={images.length % 3 === 1 && index === 0 ? "col-span-2 md:col-span-3" : undefined}>
-            <a href={src} target="_blank" rel="noopener noreferrer" className="group block overflow-hidden rounded-lg bg-[#f4f4f5]">
+            <a
+              href={src}
+              title={`${title}, photo ${index + 1} of ${images.length}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group block overflow-hidden rounded-lg bg-[#f4f4f5]"
+            >
               {/* eslint-disable-next-line @next/next/no-img-element -- editors may link any image host */}
               <img
                 src={src}
                 alt={`${title}, photo ${index + 1} of ${images.length}`}
+                title={`${title}, photo ${index + 1} of ${images.length}`}
                 loading="lazy"
                 className="aspect-[3/2] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
               />
@@ -177,7 +184,7 @@ async function ArticleContent({ params }: { params: Promise<{ slug: string }> })
             >
               {article.author.avatar ? (
                 // Unoptimized: an editor may give the address of a picture on any host.
-                <Image src={article.author.avatar} alt="" fill unoptimized sizes="36px" className="object-cover" />
+                <Image src={article.author.avatar} alt={article.author.name} title={article.author.name} fill unoptimized sizes="36px" className="object-cover" />
               ) : (
                 initials(article.author.name)
               )}
@@ -197,7 +204,7 @@ async function ArticleContent({ params }: { params: Promise<{ slug: string }> })
         <div className="relative aspect-[1320/560] overflow-hidden rounded-lg">
           <Photo
             src={article.image}
-            alt={article.imageAlt ?? ""}
+            alt={article.imageAlt || article.title}
             priority
             sizes="(min-width: 1320px) 1320px, 100vw"
           />
@@ -209,7 +216,7 @@ async function ArticleContent({ params }: { params: Promise<{ slug: string }> })
         <div className="min-w-0">
           <div className="flex flex-col [&>*+*]:mt-6 [&>*+blockquote]:mt-10 [&>*+h2]:mt-10 [&>blockquote+*]:mt-10 [&>h2+*]:mt-4">
             {article.blocks.map((block, index) => (
-              <Block key={index} block={block} />
+              <Block key={index} block={block} title={article.title} />
             ))}
           </div>
 
@@ -269,6 +276,8 @@ export async function generateMetadata(props: PageProps<"/news/[slug]">): Promis
   return {
     title,
     description,
+    keywords: keywords(...article.tags, article.category, "cricket news"),
+    authors: [{ name: article.author.name }],
     alternates: { canonical: path },
     ...share,
     openGraph: {

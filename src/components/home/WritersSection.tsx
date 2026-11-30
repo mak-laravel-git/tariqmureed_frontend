@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import Link from "@/components/ui/Link";
 import { Photo } from "@/components/ui/Photo";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -14,7 +13,7 @@ function WriterCard({ writer }: { writer: Writer }) {
         aria-label={writer.name}
         className="relative block size-[54px] shrink-0 overflow-hidden rounded-full ring-2 ring-brand/60 sm:size-[66px]"
       >
-        <Photo src={writer.avatar} alt="" sizes="66px" />
+        <Photo src={writer.avatar} alt={writer.name} sizes="66px" />
       </Link>
 
       <div className="flex min-w-0 flex-col gap-0.5">

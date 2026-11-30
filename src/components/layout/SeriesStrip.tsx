@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { siteWidth } from "@/components/ui/Container";
+import Link from "@/components/ui/Link";
 import { getFeaturedSeries } from "@/lib/api/endpoints";
 import { cn } from "@/lib/cn";
 

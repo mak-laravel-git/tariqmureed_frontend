@@ -26,6 +26,7 @@ function renderRichText(text: string): ReactNode[] {
       <a
         key={index}
         href={match[2]}
+        title={match[1]}
         className="font-medium text-[#111827] underline underline-offset-2 hover:text-[#b45309]"
         {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       >
@@ -122,6 +123,7 @@ export async function LegalPageView({ slug }: { slug: string }) {
               <h2 className={cn(headingBar, "mt-2 text-base leading-6 font-normal")}>Need to reach us?</h2>
               <a
                 href={`mailto:${page.contact.email}`}
+                title={`Email ${page.contact.email}`}
                 className="mt-2 block text-xs leading-4 text-[#d4d4d8] hover:underline"
               >
                 {page.contact.email}
@@ -134,6 +136,7 @@ export async function LegalPageView({ slug }: { slug: string }) {
               )}
               <a
                 href={`mailto:${page.contact.email}`}
+                title="Contact the newsroom"
                 className="mt-3 flex items-center justify-center rounded-[4px] bg-[#f5c400] px-4 py-4 text-base leading-4 font-medium tracking-[0.3px] text-black uppercase transition-colors hover:brightness-95"
               >
                 Contact the newsroom

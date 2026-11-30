@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import Link from "@/components/ui/Link";
 import type { Match, MatchSide } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 

@@ -1,7 +1,6 @@
-import Link from "next/link";
-
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Container } from "@/components/ui/Container";
+import Link from "@/components/ui/Link";
 import { ScoreText } from "@/components/ui/ScoreText";
 import { TeamBadge } from "@/components/ui/TeamBadge";
 import { TimeAgo } from "@/components/ui/TimeAgo";

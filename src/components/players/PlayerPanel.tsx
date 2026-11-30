@@ -1,6 +1,6 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
+import Link from "@/components/ui/Link";
 import { PlayerAvatar } from "@/components/ui/PlayerPhoto";
 import { cn } from "@/lib/cn";
 

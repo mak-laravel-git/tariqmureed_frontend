@@ -1,7 +1,7 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Container } from "@/components/ui/Container";
+import Link from "@/components/ui/Link";
 import { headingBar } from "@/components/ui/headingBar";
 import { cn } from "@/lib/cn";
 

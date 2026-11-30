@@ -35,7 +35,8 @@ export function SearchForm({ query, type }: SearchFormProps) {
       >
         <Image
           src="/images/icons/search.svg"
-          alt=""
+          alt="Search"
+          title="Search"
           width={31}
           height={32}
           style={{ height: "auto" }}

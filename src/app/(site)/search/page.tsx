@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { SearchFilters, resolveSearchType } from "@/components/search/SearchFilters";
 import { SearchForm } from "@/components/search/SearchForm";
 import { SearchResultItem } from "@/components/search/SearchResultItem";
 import { Container } from "@/components/ui/Container";
+import Link from "@/components/ui/Link";
 import { headingBar } from "@/components/ui/headingBar";
 import { cn } from "@/lib/cn";
 import { getSearchResults } from "@/lib/api/endpoints";

@@ -1,8 +1,8 @@
 import Image from "next/image";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { siteWidth } from "@/components/ui/Container";
+import Link from "@/components/ui/Link";
 import { LiveDot } from "@/components/ui/LiveDot";
 import { cn } from "@/lib/cn";
 import { mainNav } from "@/lib/site";
@@ -20,6 +20,7 @@ export function Header() {
           <Image
             src="/images/brand/logo.png"
             alt="TMN Sport"
+            title="TMN Sport"
             width={196}
             height={65}
             priority

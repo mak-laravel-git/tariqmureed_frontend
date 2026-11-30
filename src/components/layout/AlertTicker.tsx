@@ -1,6 +1,6 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
+import Link from "@/components/ui/Link";
 import { MatchTime } from "@/components/ui/MatchTime";
 import { getTicker } from "@/lib/api/endpoints";
 

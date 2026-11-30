@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import Link from "@/components/ui/Link";
 import { Photo } from "@/components/ui/Photo";
 import { TimeAgo } from "@/components/ui/TimeAgo";
 import type { SearchResult } from "@/lib/api/types";
@@ -50,7 +49,7 @@ function StoryResult({ result }: { result: SearchResult }) {
         {result.image && (
           <Photo
             src={result.image}
-            alt={result.imageAlt ?? ""}
+            alt={result.imageAlt || result.title}
             sizes="112px"
             className="transition-transform duration-300 group-hover:scale-[1.05]"
           />

@@ -36,14 +36,14 @@ async function RunningAd({ placement, className }: AdSlotProps) {
   const { width, height } = adPlacements[placement];
 
   if (ad?.type === "image" && ad.image) {
-    const banner = <Image src={ad.image} alt={ad.name} width={width} height={height} unoptimized className="h-auto max-w-full" />;
+    const banner = <Image src={ad.image} alt={ad.name} title={ad.name} width={width} height={height} unoptimized className="h-auto max-w-full" />;
 
     return (
       <aside aria-label="Advertisement" className={cn("flex flex-col items-center justify-center gap-1 overflow-hidden", className)}>
         <p className="text-[10px] leading-[15px] font-bold tracking-[2.2px] text-[#9f9fa9] uppercase">Advertisement</p>
         <AdTracker key={ad.id} adId={ad.id} className="flex max-w-full justify-center">
           {ad.href ? (
-            <a href={ad.href} target="_blank" rel="sponsored noopener noreferrer" className="block max-w-full">
+            <a href={ad.href} title={ad.name} target="_blank" rel="sponsored noopener noreferrer" className="block max-w-full">
               {banner}
             </a>
           ) : (

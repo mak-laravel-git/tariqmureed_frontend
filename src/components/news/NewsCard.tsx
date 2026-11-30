@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { AuthorLink } from "@/components/news/AuthorLink";
+import Link from "@/components/ui/Link";
 import { Photo } from "@/components/ui/Photo";
 import { TimeAgo } from "@/components/ui/TimeAgo";
 import type { Article } from "@/lib/api/types";
@@ -22,7 +21,7 @@ export function NewsCard({ article, compact = false }: { article: Article; compa
       >
         <Photo
           src={article.image}
-          alt={article.imageAlt ?? ""}
+          alt={article.imageAlt || article.title}
           sizes={compact ? "260px" : "(min-width: 1320px) 480px, (min-width: 768px) 45vw, 100vw"}
           className="transition-transform duration-300 group-hover:scale-[1.03]"
         />

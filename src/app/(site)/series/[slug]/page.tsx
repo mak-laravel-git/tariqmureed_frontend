@@ -28,6 +28,7 @@ export async function generateMetadata(props: PageProps<"/series/[slug]">): Prom
 
   return profileMetadata({
     path: `/series/${tournament.slug}`,
+    keywords: [tournament.name, `${tournament.name} fixtures`, `${tournament.name} results`, `${tournament.name} points table`],
     title: `${tournament.name}: fixtures, results and points table`,
     description: tournament.overview || `${tournament.name} (${tournament.dateline}): fixtures, results, points table and statistics on TMN Sport.`,
   });
@@ -91,7 +92,7 @@ function TournamentHeader({ tournament }: { tournament: TournamentDetail }) {
         {tournament.image ? (
           <span aria-hidden="true" className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.08)]">
             {/* eslint-disable-next-line @next/next/no-img-element -- competition logo from the data feed CDN */}
-            <img src={tournament.image} alt="" width={80} height={80} className="size-20 object-contain" />
+            <img src={tournament.image} alt={`${tournament.name} logo`} title={tournament.name} width={80} height={80} className="size-20 object-contain" />
           </span>
         ) : (
           <span

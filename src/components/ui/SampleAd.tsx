@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import Link from "@/components/ui/Link";
 import type { SampleBox } from "@/lib/ads";
 import { cn } from "@/lib/cn";
 

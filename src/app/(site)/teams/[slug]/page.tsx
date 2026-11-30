@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { JsonLd } from "@/components/seo/JsonLd";
 import { PlayerRankings } from "@/components/teams/PlayerRankings";
 import { AdSlot } from "@/components/ui/AdSlot";
 import { Container } from "@/components/ui/Container";
+import Link from "@/components/ui/Link";
 import { LoadError } from "@/components/ui/LoadError";
 import { Photo } from "@/components/ui/Photo";
 import { TeamBadge } from "@/components/ui/TeamBadge";
@@ -26,6 +26,7 @@ export async function generateMetadata(props: PageProps<"/teams/[slug]">): Promi
 
   return profileMetadata({
     path: `/teams/${team.slug}`,
+    keywords: [team.name, `${team.name} cricket team`, `${team.name} squad`, `${team.name} players`],
     title: `${team.name}: squad, players and fixtures`,
     description: `${team.name}${team.nickname && team.nickname !== team.name ? ` (${team.nickname})` : ""}, ${team.membership}. Featured players, rankings and fixtures on TMN Sport.`,
     noindex: team.players.length === 0,
@@ -121,7 +122,7 @@ async function TeamView({ params, searchParams }: { params: Promise<{ slug: stri
                         <span className="relative block aspect-[307/321] overflow-hidden">
                           <Photo
                             src={player.image}
-                            alt=""
+                            alt={player.name}
                             sizes="(min-width: 1320px) 300px, (min-width: 768px) 30vw, 100vw"
                             className="transition-transform duration-300 group-hover:scale-[1.03]"
                           />
