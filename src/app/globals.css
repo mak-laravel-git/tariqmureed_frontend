@@ -67,12 +67,24 @@ body {
 
 .google-ad:not(:has(ins[data-ad-status="filled"])) > p,
 .google-ad:has(ins[data-ad-status="unfilled"]),
-.ad-band:has(.google-ad ins[data-ad-status="unfilled"]) {
+.ad-band:not(:has(.ad-sample)):has(.google-ad ins[data-ad-status="unfilled"]) {
   display: none;
 }
 
-.ad-band:has(.google-ad):not(:has(ins[data-ad-status="filled"])) > * {
+.ad-band:has(.google-ad):not(:has(.ad-sample)):not(:has(ins[data-ad-status="filled"])) > * {
   padding-block: 0;
+}
+
+/* While a sample ad stands in, the Google unit waits out of sight, as wide as the place, and then takes over. */
+.ad-place:not(:has(ins[data-ad-status="filled"])) > .google-ad {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  visibility: hidden;
+}
+
+.ad-place:has(ins[data-ad-status="filled"]) > .ad-sample {
+  display: none;
 }
 
 /* Scrolling alert ticker. Two identical groups scroll by -50% for a seamless loop. */

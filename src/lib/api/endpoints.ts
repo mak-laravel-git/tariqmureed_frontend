@@ -647,6 +647,8 @@ export async function getPublicSettings(): Promise<PublicSettings> {
     gaMeasurementId: stored.gaMeasurementId || env("GA_MEASUREMENT_ID"),
     adsenseClientId: stored.adsenseClientId || env("ADSENSE_CLIENT_ID"),
     adsenseDefaultSlot: stored.adsenseDefaultSlot || "",
+    // Off unless the dashboard says so, except while the website runs on sample data.
+    showSampleAds: stored.showSampleAds === true || apiConfig.useMocks,
     consentMode: (stored.consentMode || env("CONSENT_MODE")) === "google" ? "google" : "builtin",
     socialX: stored.socialX || "",
     socialFacebook: stored.socialFacebook || "",

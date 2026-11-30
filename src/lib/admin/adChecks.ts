@@ -88,6 +88,13 @@ export async function runAdChecks(site: string, settings: PublicSettings, seo: S
         : "No ad unit is saved below, so places without an ad of yours stay empty.",
     },
     {
+      label: "Sample ads",
+      status: settings.showSampleAds ? "fail" : "pass",
+      detail: settings.showSampleAds
+        ? "Switched on below. Switch them off before asking AdSense to review the website."
+        : "Switched off: visitors see no placeholder advertisements.",
+    },
+    {
       label: "Pages AdSense expects",
       status: missing.length === 0 ? "pass" : "fail",
       detail: missing.length === 0 ? "Privacy Policy, About Us and Contact Us open." : `Could not open: ${missing.join(", ")}.`,

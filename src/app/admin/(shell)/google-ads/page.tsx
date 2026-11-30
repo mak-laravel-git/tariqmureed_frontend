@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import type { ReactNode } from "react";
 
 import { connectAdsenseAction, disconnectAdsenseAction } from "@/app/admin/actions";
-import { AdsenseClientForm, DefaultAdSlotForm } from "@/components/admin/AdsenseClientForm";
+import { AdsenseClientForm, DefaultAdSlotForm, SampleAdsForm } from "@/components/admin/AdsenseClientForm";
 import {
   Card,
   CardHeader,
@@ -192,11 +192,19 @@ interface PlacesProps {
   overview: GoogleAdsOverview;
   publisher: boolean;
   defaultSlot: string;
+  samples: boolean;
   autoAds: boolean | undefined;
 }
 
-function Places({ overview, publisher, defaultSlot, autoAds }: PlacesProps) {
-  const empty = publisher && defaultSlot ? `Google ad (unit ${defaultSlot})` : "Nothing";
+function Places({ overview, publisher, defaultSlot, samples, autoAds }: PlacesProps) {
+  const google = publisher && defaultSlot !== "";
+  const empty = samples
+    ? google
+      ? "Sample ad until Google sends one"
+      : "Sample ad"
+    : google
+      ? `Google ad (unit ${defaultSlot})`
+      : "Nothing";
 
   return (
     <Card className="mt-6">
@@ -223,7 +231,7 @@ function Places({ overview, publisher, defaultSlot, autoAds }: PlacesProps) {
           <tr key={place.key} className="border-b border-line last:border-0">
             <td className={cn(cell, "text-ink")}>{place.label}</td>
             <td className={cn(cell, "whitespace-nowrap text-muted")}>{place.size}</td>
-            <td className={cn(cell, place.ad || (publisher && defaultSlot) ? "text-ink" : "text-muted")}>
+            <td className={cn(cell, place.ad || google || samples ? "text-ink" : "text-muted")}>
               {place.ad
                 ? place.ad.type === "adsense"
                   ? `AdSense unit ${place.ad.slot}${publisher ? "" : " (needs the publisher ID)"}`
@@ -436,7 +444,7 @@ export default async function GoogleAdsPage(props: PageProps<"/admin/google-ads"
       <Card className="mt-6">
         <CardHeader
           title="Google ads in empty places"
-          description="Every ad place without an advertisement of yours shows this Google ad unit. A place takes no room until Google sends an ad."
+          description="Every ad place without an advertisement of yours asks Google for an ad with this ad unit."
         />
         <div className="p-5">
           {canEdit ? (
@@ -450,10 +458,27 @@ export default async function GoogleAdsPage(props: PageProps<"/admin/google-ads"
         </div>
       </Card>
 
+      <Card className="mt-6">
+        <CardHeader
+          title="Sample ads"
+          description="Dummy advertisements that show where ads will appear. Switch them off before asking AdSense to review the website."
+        />
+        <div className="p-5">
+          {canEdit ? (
+            <SampleAdsForm show={settings.showSampleAds} />
+          ) : (
+            <p className="text-[13px] text-muted">
+              Sample ads are {settings.showSampleAds ? "on" : "off"}. Someone whose role may change the website settings can change this.
+            </p>
+          )}
+        </div>
+      </Card>
+
       <Places
         overview={overview}
         publisher={settings.adsenseClientId !== ""}
         defaultSlot={settings.adsenseDefaultSlot}
+        samples={settings.showSampleAds}
         autoAds={entry?.autoAds}
       />
 

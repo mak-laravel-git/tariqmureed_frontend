@@ -684,6 +684,26 @@ export async function saveDefaultAdSlotAction(_previous: FormState, formData: Fo
   };
 }
 
+/** Switches the sample ads in the empty ad places on or off. */
+export async function saveSampleAdsAction(_previous: FormState, formData: FormData): Promise<FormState> {
+  const show = formData.get("showSampleAds") === "on";
+
+  try {
+    await saveSettings({ showSampleAds: show });
+  } catch (error) {
+    unstable_rethrow(error);
+
+    return failure(error);
+  }
+
+  updateTag("settings");
+
+  return {
+    status: "success",
+    message: show ? "Saved. Empty ad places show sample ads until a real ad arrives." : "Saved. The sample ads are switched off.",
+  };
+}
+
 /** Saves the Google Cloud OAuth client on the Google Ads page. */
 export async function saveAdsenseClientAction(_previous: FormState, formData: FormData): Promise<FormState> {
   try {

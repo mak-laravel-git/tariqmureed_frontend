@@ -114,7 +114,16 @@ export function resolveTab(value: string | undefined): StatusTab {
   return statusTabs.find((tab) => tab.key === value)?.key ?? "all";
 }
 
-export const adminNav: { heading?: string; items: { label: string; href: string; icon: string; match: string }[] }[] = [
+/** A menu entry. One with children opens a sub-menu instead of a page. */
+export interface AdminNavItem {
+  label: string;
+  href: string;
+  icon: string;
+  match: string;
+  children?: { label: string; href: string; match: string }[];
+}
+
+export const adminNav: { heading?: string; items: AdminNavItem[] }[] = [
   {
     items: [
       { label: "Dashboard", href: "/admin", icon: "dashboard", match: "/admin" },
@@ -131,8 +140,17 @@ export const adminNav: { heading?: string; items: { label: string; href: string;
       { label: "Series & Tournaments", href: "/admin/series", icon: "trophy", match: "/admin/series" },
       { label: "Team Fixtures", href: "/admin/home-teams", icon: "users", match: "/admin/home-teams" },
       { label: "Live Match Center", href: "/admin/live-centre", icon: "pulse", match: "/admin/live-centre" },
-      { label: "Advertisement Management", href: "/admin/advertisements", icon: "megaphone", match: "/admin/advertisements" },
-      { label: "Google Ads", href: "/admin/google-ads", icon: "megaphone", match: "/admin/google-ads" },
+      {
+        label: "Ads Management",
+        href: "/admin/advertisements",
+        icon: "megaphone",
+        match: "/admin/advertisements",
+        children: [
+          { label: "Advertisements", href: "/admin/advertisements", match: "/admin/advertisements" },
+          { label: "Ad Performance", href: "/admin/advertisements/performance", match: "/admin/advertisements/performance" },
+          { label: "Google Ads", href: "/admin/google-ads", match: "/admin/google-ads" },
+        ],
+      },
     ],
   },
   {

@@ -5,7 +5,6 @@ import { AdSenseUnit } from "@/components/ui/AdSenseUnit";
 import { AdTracker } from "@/components/ui/AdTracker";
 import { SampleAd } from "@/components/ui/SampleAd";
 import { adPlacements, type AdPlacement } from "@/lib/ads";
-import { apiConfig } from "@/lib/api/config";
 import { getAds, getPublicSettings } from "@/lib/api/endpoints";
 import { cn } from "@/lib/cn";
 
@@ -17,9 +16,11 @@ interface AdSlotProps {
 
 /**
  * An advertisement box. What it shows is set in the admin dashboard: an image banner or a Google AdSense unit
- * (Advertisement Management), and otherwise the default Google ad unit (Google Ads page). A Google box takes no
- * room until Google fills it (see globals.css). With neither, the place shows nothing: placeholder ads count
- * against the site when AdSense reviews it. The dummy ads only appear while the website runs without an API.
+ * (Advertisement Management), and otherwise the default Google ad unit (Google Ads page).
+ *
+ * While "sample ads" are switched on (Google Ads page), a place without a real ad shows a sample one, which makes way
+ * as soon as Google fills the place. Switched off, a Google box takes no room until it is filled and a place with
+ * nothing to show stays empty: placeholder ads can count against the site when AdSense reviews it. See globals.css.
  */
 export function AdSlot(props: AdSlotProps) {
   return (
@@ -55,12 +56,12 @@ async function RunningAd({ placement, className }: AdSlotProps) {
 
   const ownUnit = ad?.type === "adsense" && ad.slot ? ad : null;
   const slot = ownUnit?.slot ?? settings.adsenseDefaultSlot;
+  const sample = settings.showSampleAds ? adPlacements[placement].sample : null;
 
   if (slot && settings.adsenseClientId) {
     const unit = <AdSenseUnit clientId={settings.adsenseClientId} slot={slot} format={width >= height * 2.5 ? "horizontal" : "rectangle"} />;
-
-    return (
-      <aside aria-label="Advertisement" className={cn("google-ad flex flex-col items-center justify-center gap-1 overflow-hidden", className)}>
+    const google = (
+      <aside aria-label="Advertisement" className={cn("google-ad flex flex-col items-center justify-center gap-1 overflow-hidden", !sample && className)}>
         <p className="text-[10px] leading-[15px] font-bold tracking-[2.2px] text-[#9f9fa9] uppercase">Advertisement</p>
         {/* Only advertisements of the dashboard are counted here; AdSense reports the default unit itself. */}
         {ownUnit ? (
@@ -72,7 +73,20 @@ async function RunningAd({ placement, className }: AdSlotProps) {
         )}
       </aside>
     );
+
+    if (!sample) {
+      return google;
+    }
+
+    return (
+      <div className={cn("ad-place relative", className)}>
+        {google}
+        <div className="ad-sample">
+          <SampleAd box={sample} />
+        </div>
+      </div>
+    );
   }
 
-  return apiConfig.useMocks ? <SampleAd box={adPlacements[placement].sample} className={className} /> : null;
+  return sample ? <SampleAd box={sample} className={className} /> : null;
 }

@@ -343,6 +343,8 @@ export interface SiteSettings extends SocialSettings {
   adsenseClientId: string;
   /** AdSense ad unit for the places without an ad of their own (set on the Google Ads page). */
   adsenseDefaultSlot: string;
+  /** Sample ads in the empty ad places (switched on the Google Ads page). */
+  showSampleAds: boolean;
   consentMode: "builtin" | "google";
   /** Search and share settings (admin "SEO" screen). */
   seoSiteUrl: string;

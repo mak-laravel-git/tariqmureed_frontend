@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 
-import { saveAdsenseClientAction, saveDefaultAdSlotAction } from "@/app/admin/actions";
+import { saveAdsenseClientAction, saveDefaultAdSlotAction, saveSampleAdsAction } from "@/app/admin/actions";
 import type { AdSenseConnection, AdSenseReading, FormState } from "@/lib/admin/types";
 
 import { Field, FormMessage, secondaryButtonClass, TextInput } from "./AdminUi";
@@ -41,6 +41,25 @@ export function DefaultAdSlotForm({ slot, units }: { slot: string; units: NonNul
       <FormMessage status={state.status} message={state.message} />
       <button type="submit" disabled={pending} className={secondaryButtonClass("self-start")}>
         {pending ? "Saving…" : "Save ad unit"}
+      </button>
+    </form>
+  );
+}
+
+/** Whether sample ads stand in the empty ad places. */
+export function SampleAdsForm({ show }: { show: boolean }) {
+  const [state, action, pending] = useActionState(saveSampleAdsAction, initial);
+
+  return (
+    <form action={action} aria-busy={pending} className="flex flex-col gap-4">
+      <label className="flex items-start gap-2.5 text-[13px] leading-5 text-ink">
+        {/* A new value from the server replaces what was ticked. */}
+        <input key={String(show)} type="checkbox" name="showSampleAds" defaultChecked={show} className="mt-0.5 size-4 accent-[#09090b]" />
+        Show sample ads in empty places until a real ad arrives
+      </label>
+      <FormMessage status={state.status} message={state.message} />
+      <button type="submit" disabled={pending} className={secondaryButtonClass("self-start")}>
+        {pending ? "Saving…" : "Save"}
       </button>
     </form>
   );

@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { canOpen } from "@/lib/admin/access";
-import { adminNav, isResourceKey, resources } from "@/lib/admin/resources";
+import { type AdminNavItem, adminNav, isResourceKey, resources } from "@/lib/admin/resources";
 import type { AdminNotification, AdminUser } from "@/lib/admin/types";
 import { cn } from "@/lib/cn";
 
@@ -82,6 +82,43 @@ function isActive(pathname: string, match: string): boolean {
   return match === "/admin" ? pathname === "/admin" : pathname === match || pathname.startsWith(`${match}/`);
 }
 
+const menuLinkClass = (active: boolean): string =>
+  cn(
+    "flex items-center gap-3 rounded-md px-2.5 py-2 text-[13px] leading-5 transition-colors",
+    active ? "bg-[#fff6d6] font-medium text-ink" : "text-[#4b5260] hover:bg-surface hover:text-ink",
+  );
+
+/** A menu entry that opens a list of screens. It starts open on one of them, and a click opens or closes it. */
+function SubMenu({ item, pathname }: { item: AdminNavItem & Required<Pick<AdminNavItem, "children">>; pathname: string }) {
+  // Of several matching entries the most exact one is the current screen ("Ad Performance" lies under "Advertisements").
+  const current = item.children
+    .filter((child) => isActive(pathname, child.match))
+    .sort((a, b) => b.match.length - a.match.length)[0];
+  const [chosen, setChosen] = useState<boolean | null>(null);
+  const open = chosen ?? current !== undefined;
+
+  return (
+    <li>
+      <button type="button" aria-expanded={open} onClick={() => setChosen(!open)} className={cn(menuLinkClass(false), "w-full text-left", current && "font-medium text-ink")}>
+        <AdminIcon name={item.icon} className={current ? "text-ink" : "text-muted"} />
+        <span className="flex-1">{item.label}</span>
+        <AdminIcon name="chevron" width={13} height={13} className={cn("text-muted transition-transform", open && "rotate-90")} />
+      </button>
+      {open && (
+        <ul className="mt-0.5 ml-[18px] flex flex-col gap-0.5 border-l border-line pl-2">
+          {item.children.map((child) => (
+            <li key={child.href}>
+              <Link href={child.href} aria-current={child === current ? "page" : undefined} className={menuLinkClass(child === current)}>
+                {child.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
 /** Shown in place of a screen the account's role does not include. */
 function NoAccess() {
   return (
@@ -100,7 +137,12 @@ export function AdminShell({ user, notifications, children }: AdminShellProps) {
   const { crumb, title } = describeRoute(pathname);
   // The menu offers only what the account's role includes.
   const menu = adminNav
-    .map((group) => ({ ...group, items: group.items.filter((item) => canOpen(user, item.href)) }))
+    .map((group) => ({
+      ...group,
+      items: group.items
+        .map((item) => (item.children ? { ...item, children: item.children.filter((child) => canOpen(user, child.href)) } : item))
+        .filter((item) => (item.children ? item.children.length > 0 : canOpen(user, item.href))),
+    }))
     .filter((group) => group.items.length > 0);
 
   useEffect(() => {
@@ -150,18 +192,15 @@ export function AdminShell({ user, notifications, children }: AdminShellProps) {
               )}
               <ul className="flex flex-col gap-0.5">
                 {group.items.map((item) => {
+                  if (item.children) {
+                    return <SubMenu key={item.label} item={{ ...item, children: item.children }} pathname={pathname} />;
+                  }
+
                   const active = isActive(pathname, item.match);
 
                   return (
                     <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        aria-current={active ? "page" : undefined}
-                        className={cn(
-                          "flex items-center gap-3 rounded-md px-2.5 py-2 text-[13px] leading-5 transition-colors",
-                          active ? "bg-[#fff6d6] font-medium text-ink" : "text-[#4b5260] hover:bg-surface hover:text-ink",
-                        )}
-                      >
+                      <Link href={item.href} aria-current={active ? "page" : undefined} className={menuLinkClass(active)}>
                         <AdminIcon name={item.icon} className={active ? "text-ink" : "text-muted"} />
                         {item.label}
                       </Link>
