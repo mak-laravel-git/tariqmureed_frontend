@@ -107,6 +107,29 @@ export interface AdOptions {
   media: MediaAsset[];
 }
 
+/** One advertisement's figures on the Ad Performance page. */
+export interface AdReportRow {
+  id: string;
+  title: string;
+  advertiser: string;
+  placement: string;
+  adType: "image" | "adsense";
+  running: boolean;
+  views: number;
+  /** Null for AdSense units: their clicks are only reported by AdSense. */
+  clicks: number | null;
+  /** Clicks per hundred views; null before anything was seen, and for AdSense units. */
+  ctr: number | null;
+}
+
+/** Views and clicks of the advertisements over a number of days (GET /admin/advertisements/report). */
+export interface AdReport {
+  days: number;
+  totals: { views: number; clicks: number; ctr: number | null };
+  ads: AdReportRow[];
+  daily: { date: string; views: number; clicks: number }[];
+}
+
 /** Choices offered by the article editor. */
 export interface ArticleOptions {
   categories: string[];

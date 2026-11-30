@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Suspense } from "react";
 
 import { AdSenseUnit } from "@/components/ui/AdSenseUnit";
+import { AdTracker } from "@/components/ui/AdTracker";
 import { SampleAd } from "@/components/ui/SampleAd";
 import { adPlacements, type AdPlacement } from "@/lib/ads";
 import { apiConfig } from "@/lib/api/config";
@@ -38,13 +39,15 @@ async function RunningAd({ placement, className }: AdSlotProps) {
     return (
       <aside aria-label="Advertisement" className={cn("flex flex-col items-center justify-center gap-1 overflow-hidden", className)}>
         <p className="text-[10px] leading-[15px] font-bold tracking-[2.2px] text-[#9f9fa9] uppercase">Advertisement</p>
-        {ad.href ? (
-          <a href={ad.href} target="_blank" rel="sponsored noopener noreferrer" className="block max-w-full">
-            {banner}
-          </a>
-        ) : (
-          banner
-        )}
+        <AdTracker key={ad.id} adId={ad.id} className="flex max-w-full justify-center">
+          {ad.href ? (
+            <a href={ad.href} target="_blank" rel="sponsored noopener noreferrer" className="block max-w-full">
+              {banner}
+            </a>
+          ) : (
+            banner
+          )}
+        </AdTracker>
       </aside>
     );
   }
@@ -53,7 +56,9 @@ async function RunningAd({ placement, className }: AdSlotProps) {
     return (
       <aside aria-label="Advertisement" className={cn("flex flex-col items-center justify-center gap-1 overflow-hidden", className)}>
         <p className="text-[10px] leading-[15px] font-bold tracking-[2.2px] text-[#9f9fa9] uppercase">Advertisement</p>
-        <AdSenseUnit clientId={settings.adsenseClientId} slot={ad.slot} />
+        <AdTracker key={ad.id} adId={ad.id} className="w-full">
+          <AdSenseUnit clientId={settings.adsenseClientId} slot={ad.slot} />
+        </AdTracker>
       </aside>
     );
   }

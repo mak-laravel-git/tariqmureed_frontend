@@ -30,6 +30,7 @@ import type {
   LiveCentreChoice,
   AdOptions,
   AdPlacementOption,
+  AdReport,
   ArticleOptions,
   AdminPage,
   AdminPageSummary,
@@ -328,6 +329,15 @@ export async function getAdOptions(): Promise<AdOptions> {
   ]);
 
   return { placements: body.data, media };
+}
+
+/** Views and clicks of the advertisements over the last 7, 30 or 90 days. */
+export async function getAdReport(days: number): Promise<AdReport> {
+  return adminRequest<AdReport>("advertisements/report", {
+    query: { days },
+    // Without an API there are no visitors to count.
+    fallback: () => ({ days, totals: { views: 0, clicks: 0, ctr: null }, ads: [], daily: [] }),
+  });
 }
 
 /** Categories, authors and images the article editor offers. */

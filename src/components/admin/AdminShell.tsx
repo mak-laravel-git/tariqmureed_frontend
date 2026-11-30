@@ -28,6 +28,7 @@ const standalone: Record<string, string> = {
   "/admin/settings": "Website Settings",
   "/admin/seo": "SEO Management",
   "/admin/series/arrange": "Arrange Series Strip",
+  "/admin/advertisements/performance": "Ad Performance",
   "/admin/home-teams": "Team Fixtures",
   "/admin/live-centre": "Live Match Center",
   "/admin/pages": "Legal Pages",

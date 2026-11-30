@@ -192,6 +192,12 @@ export function ResourceActions({ resource }: { resource: ResourceKey }) {
           Arrange series strip
         </PrimaryLink>
       )}
+      {resource === "advertisements" && (
+        <SecondaryLink href="/admin/advertisements/performance">
+          <AdminIcon name="pulse" width={14} height={14} />
+          Ad performance
+        </SecondaryLink>
+      )}
       {!config.readOnly && (
         <PrimaryLink href={`/admin/${resource}/new`}>
           <AdminIcon name="plus" width={14} height={14} />
