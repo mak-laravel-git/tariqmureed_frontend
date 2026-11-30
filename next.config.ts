@@ -44,6 +44,9 @@ function buildRemotePatterns(): NonNullable<NextConfig["images"]>["remotePattern
  * this site, so visitors and search rankings are not lost. The trailing slash is removed by Next.js before these run.
  */
 const oldSiteRedirects: { source: string; destination: string }[] = [
+  // The old site was also listed from the folder it was built in; the rest of such an address is handled as usual.
+  { source: "/website_8a387cd8", destination: "/" },
+  { source: "/website_8a387cd8/:path+", destination: "/:path+" },
   { source: "/category/:path*", destination: "/news" },
   { source: "/cricket-news", destination: "/news" },
   { source: "/live-score", destination: "/live-scores" },
