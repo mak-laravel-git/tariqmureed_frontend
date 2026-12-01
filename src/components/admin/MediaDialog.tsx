@@ -1,0 +1,347 @@
+"use client";
+
+import { type ChangeEvent, useEffect, useRef, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
+
+import { listMediaAction, uploadImageAction } from "@/app/admin/actions";
+import { ArticleBlocks, isVideoFile } from "@/components/news/ArticleBlocks";
+import { videoEmbedUrl } from "@/components/news/RichText";
+import type { StoryMedia } from "@/lib/admin/article-media";
+import type { MediaAsset } from "@/lib/admin/types";
+import type { ArticleBlock, MediaAlign, MediaSize, VideoRatio } from "@/lib/api/types";
+
+import { primaryButtonClass, secondaryButtonClass, SelectInput, TextInput } from "./AdminUi";
+import { useImageCrop } from "./ImageField";
+import { VideoUpload } from "./VideoUpload";
+
+interface MediaDialogProps {
+  /** What is being added (an empty address) or edited. */
+  media: StoryMedia;
+  onSave: (media: StoryMedia) => void;
+  onClose: () => void;
+}
+
+const positions: { value: MediaAlign; label: string }[] = [
+  { value: "left", label: "Left" },
+  { value: "center", label: "Middle" },
+  { value: "right", label: "Right" },
+];
+
+const sizes: { value: MediaSize; label: string }[] = [
+  { value: "small", label: "Small" },
+  { value: "medium", label: "Medium" },
+  { value: "full", label: "Full width" },
+];
+
+const ratios: VideoRatio[] = ["16:9", "4:3", "1:1", "9:16"];
+
+/** Stands for the story's text in the window's preview, to show how it runs beside the picture. */
+const SAMPLE_TEXT =
+  "This sample paragraph stands for the text of your story. It shows where the picture or video sits and how the words run around it on a computer screen. On a phone the picture or video always takes the full width, with the text below it.";
+
+function Choices<T extends string>({ label, options, value, onChange, disabled }: { label: string; options: { value: T; label: string }[]; value: T; onChange: (value: T) => void; disabled?: T[] }) {
+  return (
+    <div role="group" aria-label={label}>
+      <span className="mb-2 block text-xs leading-4 font-semibold text-ink">{label}</span>
+      <div className="flex flex-wrap gap-2">
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={option.value === value}
+            disabled={disabled?.includes(option.value)}
+            onClick={() => onChange(option.value)}
+            // The chosen one is gold.
+            className={(option.value === value ? primaryButtonClass : secondaryButtonClass)("h-8 px-3 text-xs disabled:cursor-not-allowed disabled:opacity-40")}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The editor's media window: first the picture or video is chosen (from the Media Library, by uploading, or by
+ * address), then where it stands, how wide it is and how it is cropped.
+ */
+export function MediaDialog({ media, onSave, onClose }: MediaDialogProps) {
+  const image = media.kind === "image";
+  const noun = image ? "image" : "video";
+  const editing = media.src !== "";
+  const dialog = useRef<HTMLDialogElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [item, setItem] = useState(media);
+  const [picking, setPicking] = useState(!editing);
+  const [assets, setAssets] = useState<MediaAsset[] | null>(null);
+  const [link, setLink] = useState("");
+  const [error, setError] = useState("");
+  const [uploading, startUpload] = useTransition();
+  // A cropped picture is a new file: it takes the place of the one that was cut.
+  const crop = useImageCrop((from, to) => setItem((current) => (current.src === from ? { ...current, src: to } : current)));
+
+  useEffect(() => {
+    const element = dialog.current;
+
+    if (element && !element.open) {
+      element.showModal();
+    }
+  }, []);
+
+  useEffect(() => {
+    let current = true;
+
+    listMediaAction(media.kind).then((result) => {
+      if (current) {
+        // Anything uploaded while the list was loading stays first, and is not listed twice.
+        setAssets((added) => [...(added ?? []), ...(result.assets ?? []).filter((asset) => !added?.some((entry) => entry.id === asset.id))]);
+        setError(result.error ?? "");
+      }
+    });
+
+    return () => {
+      current = false;
+    };
+  }, [media.kind]);
+
+  const choose = (src: string, description = "") => {
+    setItem((current) => ({ ...current, src, alt: current.alt || description, ratio: null, focus: { x: 50, y: 50 } }));
+    setPicking(false);
+    setError("");
+    crop.clearNotice();
+  };
+
+  const applyLink = () => {
+    const address = link.trim();
+    const usable = image ? /^(https?:\/\/|\/)\S+$/i.test(address) : Boolean(videoEmbedUrl(address)) || (/^(https?:\/\/|\/)\S+$/i.test(address) && isVideoFile(address));
+
+    if (!usable) {
+      setError(image ? "Paste an address that starts with https://" : "Paste a YouTube or Vimeo link, or the address of an MP4 or WebM file.");
+
+      return;
+    }
+
+    choose(address);
+  };
+
+  const uploadImage = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+
+    if (!file) {
+      return;
+    }
+
+    const form = new FormData();
+    form.set("file", file);
+    setError("");
+
+    startUpload(async () => {
+      const result = await uploadImageAction(form);
+
+      if (result.asset?.url) {
+        setAssets((current) => [result.asset as MediaAsset, ...(current ?? [])]);
+        choose(result.asset.url);
+      } else {
+        setError(result.error ?? "The image could not be uploaded.");
+      }
+    });
+  };
+
+  const align = (value: MediaAlign) =>
+    // Text cannot run beside a full-width picture, so left and right start at half width.
+    setItem((current) => ({ ...current, align: value, size: value !== "center" && current.size === "full" ? "medium" : current.size }));
+
+  const block: ArticleBlock = {
+    type: item.kind,
+    text: item.alt,
+    src: item.src,
+    align: item.align,
+    size: item.size,
+    ratio: item.ratio ?? undefined,
+    focus: item.focus,
+  };
+  const usable = (assets ?? []).filter((asset) => asset.url);
+  const uploadedVideo = !image && isVideoFile(item.src) && !videoEmbedUrl(item.src);
+
+  return createPortal(
+    <>
+      <dialog
+        ref={dialog}
+        aria-label={editing ? `Edit ${noun}` : `Add ${noun}`}
+        onCancel={(event) => {
+          event.preventDefault();
+          onClose();
+        }}
+        className="m-auto max-h-[94vh] w-[min(94vw,880px)] overflow-y-auto rounded-lg bg-white p-0 text-ink shadow-xl backdrop:bg-black/60"
+      >
+        <div className="flex flex-col gap-4 p-5">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-[15px] leading-5 font-medium">{picking ? `Choose ${image ? "an image" : "a video"}` : editing ? `Edit ${noun}` : `Add ${noun}`}</h2>
+            <button type="button" onClick={onClose} className={secondaryButtonClass("h-8 px-3 text-xs")}>
+              Close
+            </button>
+          </div>
+
+          {picking ? (
+            <>
+              <div className="flex flex-wrap items-start gap-3">
+                {image ? (
+                  <>
+                    <button type="button" onClick={() => fileInput.current?.click()} disabled={uploading} className={primaryButtonClass("h-9 px-3 text-xs")}>
+                      {uploading ? "Uploading…" : "Upload image"}
+                    </button>
+                    <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={uploadImage} className="sr-only" tabIndex={-1} aria-label="Upload an image file" />
+                  </>
+                ) : (
+                  <VideoUpload
+                    onUploaded={(asset) => {
+                      setAssets((current) => [asset, ...(current ?? [])]);
+
+                      if (asset.url) {
+                        choose(asset.url);
+                      }
+                    }}
+                  />
+                )}
+                <div className="flex min-w-[240px] flex-1 gap-2">
+                  <TextInput
+                    type="url"
+                    aria-label={image ? "Image address" : "Video link"}
+                    value={link}
+                    onChange={(event) => setLink(event.target.value)}
+                    onKeyDown={(event) => event.key === "Enter" && (event.preventDefault(), applyLink())}
+                    placeholder={image ? "…or paste an image address (https://…)" : "…or paste a YouTube or Vimeo link"}
+                    className="h-9"
+                  />
+                  <button type="button" onClick={applyLink} disabled={!link.trim()} className={secondaryButtonClass("h-9 shrink-0 px-3 text-xs disabled:cursor-not-allowed disabled:opacity-40")}>
+                    Use link
+                  </button>
+                </div>
+              </div>
+
+              {error && (
+                <p role="alert" className="text-xs text-live">
+                  {error}
+                </p>
+              )}
+
+              <div className="rounded-md border border-line bg-surface p-3">
+                <p className="mb-2.5 text-xs leading-4 font-semibold text-ink">Media Library</p>
+                {assets === null ? (
+                  <p role="status" className="py-8 text-center text-xs text-muted">
+                    Loading…
+                  </p>
+                ) : usable.length === 0 ? (
+                  <p className="py-8 text-center text-xs text-muted">No {noun}s in the Media Library yet. Upload one{image ? "" : ", or paste a link"}.</p>
+                ) : (
+                  <ul className="grid max-h-[46vh] grid-cols-2 gap-2.5 overflow-y-auto sm:grid-cols-3 lg:grid-cols-4">
+                    {usable.map((asset) => (
+                      <li key={asset.id}>
+                        <button type="button" onClick={() => choose(asset.url as string)} aria-label={`Use ${asset.title}`} className="block w-full overflow-hidden rounded-md border border-line bg-white text-left transition-colors hover:border-ink">
+                          <span className="relative block aspect-[1.65] bg-ink/5">
+                            {image ? (
+                              // eslint-disable-next-line @next/next/no-img-element -- library pictures may be linked from any host
+                              <img src={asset.url as string} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
+                            ) : (
+                              <video src={`${asset.url}#t=0.1`} muted preload="metadata" playsInline className="absolute inset-0 size-full object-cover" />
+                            )}
+                          </span>
+                          <span className="block truncate px-2 py-1.5 text-[11px] leading-4 font-medium text-ink">{asset.title}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="grid gap-5 md:grid-cols-[280px_minmax(0,1fr)]">
+                <div className="flex flex-col gap-4">
+                  {image && (
+                    <label className="block">
+                      <span className="mb-2 block text-xs leading-4 font-semibold text-ink">Description (shown under the picture)</span>
+                      <TextInput value={item.alt} maxLength={250} onChange={(event) => setItem((current) => ({ ...current, alt: event.target.value }))} onKeyDown={(event) => event.key === "Enter" && event.preventDefault()} placeholder="What is in the picture?" />
+                    </label>
+                  )}
+
+                  <Choices label="Position" options={positions} value={item.align} onChange={align} />
+                  <Choices label="Size" options={sizes} value={item.size} onChange={(size) => setItem((current) => ({ ...current, size }))} disabled={item.align === "center" ? [] : ["full"]} />
+
+                  {image ? (
+                    <div>
+                      <span className="mb-2 block text-xs leading-4 font-semibold text-ink">Crop</span>
+                      <button type="button" onClick={() => crop.open(item.src)} disabled={crop.opening} className={secondaryButtonClass("h-8 px-3 text-xs")}>
+                        {crop.opening ? "Opening…" : "Crop image"}
+                      </button>
+                      {crop.notice && (
+                        <p role="status" className="mt-2 text-xs text-muted">
+                          {crop.notice}
+                        </p>
+                      )}
+                    </div>
+                  ) : uploadedVideo ? (
+                    <div className="flex flex-col gap-3">
+                      <label className="block">
+                        <span className="mb-2 block text-xs leading-4 font-semibold text-ink">Crop shape</span>
+                        <SelectInput value={item.ratio ?? ""} onChange={(event) => setItem((current) => ({ ...current, ratio: (event.target.value || null) as VideoRatio | null }))}>
+                          <option value="">Original (no crop)</option>
+                          {ratios.map((ratio) => (
+                            <option key={ratio} value={ratio}>
+                              {ratio}
+                            </option>
+                          ))}
+                        </SelectInput>
+                      </label>
+                      {item.ratio &&
+                        (["x", "y"] as const).map((axis) => (
+                          <label key={axis} className="block">
+                            <span className="mb-1 block text-xs leading-4 font-semibold text-ink">{axis === "x" ? "Part shown: left to right" : "Part shown: top to bottom"}</span>
+                            <input
+                              type="range"
+                              min={0}
+                              max={100}
+                              value={item.focus[axis]}
+                              onChange={(event) => setItem((current) => ({ ...current, focus: { ...current.focus, [axis]: Number(event.target.value) } }))}
+                              className="w-full accent-[#fed402]"
+                            />
+                          </label>
+                        ))}
+                      {item.ratio && <p className="text-[11px] leading-4 text-muted">Only what is shown changes; the video file stays as it is.</p>}
+                    </div>
+                  ) : (
+                    <p className="text-[11px] leading-4 text-muted">Cropping is possible for uploaded videos, not for YouTube or Vimeo.</p>
+                  )}
+                </div>
+
+                <div className="min-w-0 rounded-md border border-line p-3">
+                  <p className="mb-3 text-[11px] leading-4 font-bold tracking-[0.08em] text-muted uppercase">Preview</p>
+                  <ArticleBlocks blocks={[block, { type: "paragraph", text: SAMPLE_TEXT }]} title={item.alt} />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+                <button type="button" onClick={() => setPicking(true)} className={secondaryButtonClass()}>
+                  Change {noun}
+                </button>
+                <div className="flex flex-wrap gap-2.5">
+                  <button type="button" onClick={onClose} className={secondaryButtonClass()}>
+                    Cancel
+                  </button>
+                  <button type="button" onClick={() => onSave(item)} className={primaryButtonClass()}>
+                    {editing ? "Save changes" : "Insert into story"}
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      </dialog>
+      {/* Beside the window, not inside it, so closing the crop window leaves this one open. */}
+      {crop.dialog}
+    </>,
+    document.body,
+  );
+}

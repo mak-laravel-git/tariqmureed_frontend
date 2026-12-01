@@ -4,6 +4,7 @@ import { cache } from "react";
 
 import { ApiError } from "@/lib/api/client";
 import { apiConfig } from "@/lib/api/config";
+import type { ArticleBlock } from "@/lib/api/types";
 
 import { adminRequest, adminRequestRaw } from "./api";
 import type { CropRect } from "./crop";
@@ -301,8 +302,20 @@ export async function getNotifications(): Promise<AdminNotification[]> {
   }
 }
 
-export async function getMedia(): Promise<MediaAsset[]> {
-  return optional(() => adminRequest<MediaAsset[]>("media", { fallback: () => mockMedia }), []);
+export async function getMedia(type: "image" | "video" = "image"): Promise<MediaAsset[]> {
+  return optional(
+    () => adminRequest<MediaAsset[]>("media", { query: type === "video" ? { type } : undefined, fallback: () => (type === "video" ? [] : mockMedia) }),
+    [],
+  );
+}
+
+/** The story text as the website will draw it (POST /admin/articles/preview). Nothing is saved. */
+export async function previewArticle(body: string): Promise<ArticleBlock[]> {
+  return adminRequest<ArticleBlock[]>("articles/preview", {
+    method: "POST",
+    body: { body },
+    fallback: () => body.split(/\n{2,}/).filter((text) => text.trim()).map((text) => ({ type: "paragraph" as const, text: text.trim() })),
+  });
 }
 
 export async function deleteMedia(id: string): Promise<void> {

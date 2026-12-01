@@ -1,34 +1,31 @@
 import type { ReactNode } from "react";
 
-/** Inline marks the editor toolbar writes: **bold**, *italic*, __underline__ and [label](https://link). */
-const INLINE = /(\*\*[^*]+\*\*|__[^_]+__|\*[^*\s][^*]*\*|\[[^\]]+\]\((?:https?:\/\/|\/)[^)\s]+\))/g;
+import { type InlineNode, parseInline } from "@/lib/inline";
 
-export function renderInline(text: string): ReactNode[] {
-  return text.split(INLINE).map((part, index) => {
-    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
-      return <strong key={index}>{part.slice(2, -2)}</strong>;
+function draw(nodes: InlineNode[]): ReactNode[] {
+  return nodes.map((node, index) => {
+    switch (node.type) {
+      case "text":
+        return node.text;
+      case "bold":
+        return <strong key={index}>{draw(node.children)}</strong>;
+      case "underline":
+        return <u key={index}>{draw(node.children)}</u>;
+      case "italic":
+        return <em key={index}>{draw(node.children)}</em>;
+      case "link":
+        return (
+          <a key={index} href={node.href} title={node.label.replace(/[\\*_]/g, "")} className="font-semibold text-[#09090b] underline decoration-[#facc15] underline-offset-4 hover:bg-[#fef9c3]">
+            {draw(node.children)}
+          </a>
+        );
     }
-
-    if (part.startsWith("__") && part.endsWith("__") && part.length > 4) {
-      return <u key={index}>{part.slice(2, -2)}</u>;
-    }
-
-    if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
-      return <em key={index}>{part.slice(1, -1)}</em>;
-    }
-
-    const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
-
-    if (link) {
-      return (
-        <a key={index} href={link[2]} title={link[1]} className="font-semibold text-[#09090b] underline decoration-[#facc15] underline-offset-4 hover:bg-[#fef9c3]">
-          {link[1]}
-        </a>
-      );
-    }
-
-    return part;
   });
+}
+
+/** A line of a story with its bold, italic, underlined and linked words. */
+export function renderInline(text: string): ReactNode[] {
+  return draw(parseInline(text));
 }
 
 /** YouTube and Vimeo watch links turned into embeddable players; anything else is shown as a plain link. */

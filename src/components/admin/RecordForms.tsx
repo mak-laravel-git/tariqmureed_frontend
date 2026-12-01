@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useState } from "react";
 
 import { saveRecordAction } from "@/app/admin/actions";
 import { adPlacements, type AdPlacement } from "@/lib/ads";
@@ -19,6 +19,7 @@ import {
   TextArea,
   TextInput,
 } from "./AdminUi";
+import { ArticleEditor } from "./ArticleEditor";
 import { GalleryField, ImageField } from "./ImageField";
 import { LengthMeter, SEO_DESCRIPTION, SEO_TITLE, SerpPreview } from "./SeoTools";
 
@@ -84,65 +85,6 @@ export function GenericRecordForm({
 /** The saved value first, so editing a story never drops a category or author that was later renamed. */
 function withCurrent(values: string[], current?: string | null): string[] {
   return current && !values.includes(current) ? [current, ...values] : values;
-}
-
-/** One button of the editor toolbar: what it writes around the selection (or a placeholder) in the story text. */
-type ToolbarAction =
-  | { label: string; glyph: string; kind: "wrap"; before: string; after: string; placeholder: string }
-  | { label: string; glyph: string; kind: "line"; prefix: string; numbered?: boolean; placeholder: string }
-  | { label: string; glyph: string; kind: "block"; text: string };
-
-const toolbar: ToolbarAction[] = [
-  { label: "H1", glyph: "H₁", kind: "line", prefix: "# ", placeholder: "Heading" },
-  { label: "H2", glyph: "H₂", kind: "line", prefix: "## ", placeholder: "Subheading" },
-  { label: "Bold", glyph: "B", kind: "wrap", before: "**", after: "**", placeholder: "bold text" },
-  { label: "Italic", glyph: "I", kind: "wrap", before: "*", after: "*", placeholder: "italic text" },
-  { label: "U", glyph: "U", kind: "wrap", before: "__", after: "__", placeholder: "underlined text" },
-  { label: "List", glyph: "•", kind: "line", prefix: "- ", placeholder: "List item" },
-  { label: "Ordered", glyph: "1.", kind: "line", prefix: "1. ", numbered: true, placeholder: "List item" },
-  { label: "Link", glyph: "↗", kind: "wrap", before: "[", after: "](https://)", placeholder: "link text" },
-  { label: "Quote", glyph: "“", kind: "line", prefix: "> ", placeholder: "Quote" },
-  { label: "Image", glyph: "▣", kind: "block", text: "![Describe the image](https://)" },
-  { label: "Video", glyph: "▶", kind: "block", text: "[video](https://www.youtube.com/watch?v=)" },
-  { label: "Table", glyph: "▦", kind: "block", text: "| Column 1 | Column 2 |\n| --- | --- |\n| Cell | Cell |" },
-];
-
-/** Applies a toolbar action to the textarea, keeping the user's selection inside the new text. */
-function applyToolbar(area: HTMLTextAreaElement, action: ToolbarAction): void {
-  const { selectionStart: start, selectionEnd: end, value } = area;
-  const selected = value.slice(start, end);
-  let replacement: string;
-  let selectFrom: number;
-  let selectTo: number;
-
-  if (action.kind === "wrap") {
-    const inner = selected || action.placeholder;
-
-    replacement = `${action.before}${inner}${action.after}`;
-    selectFrom = start + action.before.length;
-    selectTo = selectFrom + inner.length;
-  } else if (action.kind === "line") {
-    const lines = (selected || action.placeholder).split("\n");
-
-    replacement = lines.map((line, index) => `${action.numbered ? `${index + 1}. ` : action.prefix}${line}`).join("\n");
-    selectFrom = start;
-    selectTo = start + replacement.length;
-  } else {
-    replacement = action.text;
-    selectFrom = start;
-    selectTo = start + replacement.length;
-  }
-
-  // Block formats need an empty line around them so the story is split into paragraphs correctly.
-  const before = value.slice(0, start);
-  const needsBreakBefore = action.kind !== "wrap" && start > 0 && !before.endsWith("\n\n");
-  const needsBreakAfter = action.kind !== "wrap" && end < value.length && !value.slice(end).startsWith("\n\n");
-  const prefix = needsBreakBefore ? (before.endsWith("\n") ? "\n" : "\n\n") : "";
-  const suffix = needsBreakAfter ? "\n\n" : "";
-
-  area.value = `${before}${prefix}${replacement}${suffix}${value.slice(end)}`;
-  area.focus();
-  area.setSelectionRange(selectFrom + prefix.length, selectTo + prefix.length);
 }
 
 const publishingStatuses = ["Draft", "Pending", "Scheduled", "Published", "Archived"];
@@ -214,7 +156,6 @@ function TagPicker({ suggestions, initial: chosenAtStart }: { suggestions: strin
 
 export function ArticleForm({ resource, record, options }: FormProps & { options: ArticleOptions }) {
   const [state, action, pending] = useActionState(saveRecordAction.bind(null, resource, record?.id ?? null), initialState);
-  const bodyRef = useRef<HTMLTextAreaElement>(null);
   const [titleDraft, setTitleDraft] = useState(record?.title ?? "");
   const [summaryDraft, setSummaryDraft] = useState(record?.summary ?? "");
   const [slugDraft, setSlugDraft] = useState(record?.slug ?? "");
@@ -237,37 +178,7 @@ export function ArticleForm({ resource, record, options }: FormProps & { options
             <Field label="Short Description / Excerpt">
               <TextArea name="summary" defaultValue={record?.summary ?? ""} maxLength={600} onChange={(event) => setSummaryDraft(event.target.value)} placeholder="Brief summary shown in listings..." className="min-h-[82px]" />
             </Field>
-            <div>
-              <span className="mb-2 block text-xs leading-4 font-semibold text-ink">Article Content *</span>
-              <div className="overflow-hidden rounded-md border border-line focus-within:border-ink">
-                <div className="flex flex-wrap gap-x-1 gap-y-1 border-b border-line bg-surface px-3 py-2">
-                  {toolbar.map((entry) => (
-                    <button
-                      key={entry.label}
-                      type="button"
-                      onClick={() => bodyRef.current && applyToolbar(bodyRef.current, entry)}
-                      className="flex items-center gap-1.5 rounded px-2 py-1.5 text-xs leading-4 font-semibold text-ink hover:bg-white"
-                    >
-                      <span aria-hidden="true" className="w-3.5 text-center text-[11px] text-charade">
-                        {entry.glyph}
-                      </span>
-                      {entry.label}
-                    </button>
-                  ))}
-                </div>
-                <label>
-                  <span className="sr-only">Article Content</span>
-                  <textarea
-                    ref={bodyRef}
-                    name="body"
-                    required
-                    defaultValue={record?.body ?? ""}
-                    placeholder="Write your story here. Use the toolbar to format headings, lists, links, quotes, images and tables..."
-                    className="block min-h-[330px] w-full resize-y px-4 py-4 text-[13px] leading-6 text-ink outline-none placeholder:text-muted"
-                  />
-                </label>
-              </div>
-            </div>
+            <ArticleEditor initialBody={record?.body ?? ""} />
           </div>
         </Card>
 
