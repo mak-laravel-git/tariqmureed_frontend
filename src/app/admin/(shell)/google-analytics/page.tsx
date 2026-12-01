@@ -96,7 +96,7 @@ function RightNow({ realtime }: { realtime: NonNullable<GoogleAnalyticsOverview[
     <Card className="mt-6">
       <CardHeader
         title="Right now"
-        description={`${number.format(realtime.visitors)} ${realtime.visitors === 1 ? "visitor" : "visitors"} in the last 30 minutes. Press Refresh for the newest figures.`}
+        description={`${number.format(realtime.visitors)} ${realtime.visitors === 1 ? "visitor" : "visitors"} in the last 30 minutes. Someone who opened several pages is counted on each of them. Press Refresh for the newest figures.`}
       />
       <div className="grid divide-y divide-line lg:grid-cols-2 lg:divide-x lg:divide-y-0">
         {table("Page being read", realtime.pages)}
@@ -112,39 +112,41 @@ function Report({ report, realtime, days }: { report: AnalyticsReading; realtime
   /** The earlier figure, left out when the period before had no visits to take it from. */
   const before = (figure: string): string => (previous.visits > 0 ? ` Before: ${figure}` : "");
 
+  /** Google adds up a day's figures hours after the visits, so an empty "Today" usually means "not yet". */
+  const pending = days === 1 && totals.visits === 0;
+  const figures = [
+    { label: "Visitors", value: number.format(totals.visitors), hint: comparison(totals.visitors, previous.visitors) },
+    { label: "New visitors", value: number.format(totals.newVisitors), hint: comparison(totals.newVisitors, previous.newVisitors) },
+    { label: "Visits", value: number.format(totals.visits), hint: comparison(totals.visits, previous.visits) },
+    { label: "Page views", value: number.format(totals.views), hint: comparison(totals.views, previous.views) },
+    { label: "Pages per visit", value: perVisit, hint: "Page views divided by visits" },
+    {
+      label: "Engagement rate",
+      value: percent(totals.engagementRate),
+      hint: `Visits over 10 seconds or with 2+ pages.${before(percent(previous.engagementRate))}`,
+    },
+    {
+      label: "Time per visitor",
+      value: duration(totals.engagementSeconds),
+      hint: `With the website in front.${before(duration(previous.engagementSeconds))}`,
+    },
+  ];
+  const now = {
+    label: "On the website now",
+    value: realtime ? number.format(realtime.visitors) : "—",
+    hint: "Live: seen in the last 30 minutes",
+  };
+
   return (
     <>
-      {days === 1 && totals.visits === 0 && (
+      {pending && (
         <p className="mb-4 rounded-md border border-line bg-white px-4 py-2.5 text-xs leading-[18px] text-muted">
-          Google has not worked out today&apos;s figures yet, which can take several hours. &quot;Right now&quot; below shows who is on the
-          website at this moment.
+          Google has not added up today&apos;s figures yet, which usually takes some hours. &quot;On the website now&quot; and &quot;Right
+          now&quot; are live. For finished figures choose 7 days or more.
         </p>
       )}
 
-      <Tiles
-        tiles={[
-          { label: "Visitors", value: number.format(totals.visitors), hint: comparison(totals.visitors, previous.visitors) },
-          { label: "New visitors", value: number.format(totals.newVisitors), hint: comparison(totals.newVisitors, previous.newVisitors) },
-          { label: "Visits", value: number.format(totals.visits), hint: comparison(totals.visits, previous.visits) },
-          { label: "Page views", value: number.format(totals.views), hint: comparison(totals.views, previous.views) },
-          { label: "Pages per visit", value: perVisit, hint: "Page views divided by visits" },
-          {
-            label: "Engagement rate",
-            value: percent(totals.engagementRate),
-            hint: `Visits over 10 seconds or with 2+ pages.${before(percent(previous.engagementRate))}`,
-          },
-          {
-            label: "Time per visitor",
-            value: duration(totals.engagementSeconds),
-            hint: `With the website in front.${before(duration(previous.engagementSeconds))}`,
-          },
-          {
-            label: "On the website now",
-            value: realtime ? number.format(realtime.visitors) : "—",
-            hint: "Seen in the last 30 minutes",
-          },
-        ]}
-      />
+      <Tiles tiles={[...(pending ? figures.map(({ label }) => ({ label, value: "—", hint: "Not ready yet" })) : figures), now]} />
 
       {realtime && <RightNow realtime={realtime} />}
 
