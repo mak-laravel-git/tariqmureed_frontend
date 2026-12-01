@@ -113,27 +113,65 @@ export function GoogleTags({ gaMeasurementId, adsenseClientId, mode }: GoogleTag
     }
 
     if (loadAnalytics && !started.current.analytics) {
-      gtag("js", new Date());
-      gtag("config", gaMeasurementId, {
-        send_page_view: false,
+      // "set" reaches every Google event, including the ones the Google tag sends by itself. Its own "config"
+      // settings are ignored where the tag is set to ignore a page's configuration, so what matters is set here.
+      gtag("set", {
+        page_location: `${window.location.origin}${window.location.pathname}`,
+        page_referrer: "",
         allow_google_signals: adsGranted,
         allow_ad_personalization_signals: adsGranted,
       });
+      gtag("js", new Date());
+      gtag("config", gaMeasurementId, { send_page_view: false });
       started.current.analytics = true;
     }
   }, [consent, loadAnalytics, loadAdvertising, googleManaged, gaMeasurementId]);
 
-  // Page views carry origin + path only: query strings (search terms) and the referrer stay out.
+  // The page last counted, and its title.
+  const counted = useRef<{ path: string; title: string } | null>(null);
+
+  // Page views carry origin + path only: query strings (search terms) and the referrer stay out. The Google tag
+  // counts the page it starts on by itself; every page opened after that, inside the website, is counted here.
+  // (Counting of "browser history changes" is switched off in the Analytics stream, or each would count twice.)
   useEffect(() => {
     if (!loadAnalytics || !started.current.analytics) {
       return;
     }
 
-    ensureGtag()("event", "page_view", {
-      page_location: `${window.location.origin}${pathname}`,
-      page_referrer: "",
-      page_title: document.title,
-    });
+    const gtag = ensureGtag();
+    const address = `${window.location.origin}${pathname}`;
+
+    gtag("set", { page_location: address, page_referrer: "" });
+
+    if (counted.current === null || counted.current.path === pathname) {
+      counted.current ??= { path: pathname, title: document.title };
+      return;
+    }
+
+    const previous = counted.current.title;
+    const waitingSince = Date.now();
+    let sent = false;
+
+    const send = () => {
+      sent = true;
+      window.clearInterval(timer);
+      counted.current = { path: pathname, title: document.title };
+      gtag("event", "page_view", { page_location: address, page_referrer: "", page_title: document.title });
+    };
+
+    // The new page's title arrives a moment after its address.
+    const timer = window.setInterval(() => {
+      if ((document.title !== "" && document.title !== previous) || Date.now() - waitingSince > 2000) {
+        send();
+      }
+    }, 100);
+
+    return () => {
+      // Left before the title arrived: the visit still counts.
+      if (!sent) {
+        send();
+      }
+    };
   }, [loadAnalytics, pathname]);
 
   // The AdSense library, which also places Auto ads. Added as a plain tag because AdSense rejects the extra
