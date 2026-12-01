@@ -14,7 +14,7 @@ import {
   deleteMedia,
   deleteRecord,
   deleteRole,
-  disconnectAdsense,
+  disconnectGoogle,
   getEmployeeIdSettings,
   getImageSource,
   getMedia,
@@ -24,7 +24,7 @@ import {
   pageLabels,
   resetPage,
   runSync,
-  saveAdsenseClient,
+  saveGoogleClient,
   saveHomeTeams,
   saveLiveCentreOrder,
   saveSeo,
@@ -34,7 +34,7 @@ import {
   savePermissions,
   saveSettings,
   saveStaff,
-  startAdsenseConnection,
+  startGoogleConnection,
   updatePassword,
   updateProfile,
   uploadMedia,
@@ -42,7 +42,7 @@ import {
 import { isResourceKey, resources } from "@/lib/admin/resources";
 import { getSiteUrl } from "@/lib/seo";
 import { clearAdminToken, getAdminToken, MOCK_TOKEN, mockAccounts, setAdminToken } from "@/lib/admin/session";
-import type { FormState, MediaAsset, RecordInput } from "@/lib/admin/types";
+import type { FormState, GoogleService, MediaAsset, RecordInput } from "@/lib/admin/types";
 
 const text = (formData: FormData, key: string): string => String(formData.get(key) ?? "").trim();
 
@@ -732,10 +732,15 @@ export async function saveSampleAdsAction(_previous: FormState, formData: FormDa
   };
 }
 
-/** Saves the Google Cloud OAuth client on the Google Ads page. */
-export async function saveAdsenseClientAction(_previous: FormState, formData: FormData): Promise<FormState> {
+async function saveGoogleDetails(service: GoogleService, formData: FormData, saved: string): Promise<FormState> {
+  const propertyId = formData.get("propertyId");
+
   try {
-    await saveAdsenseClient(text(formData, "clientId"), text(formData, "clientSecret"));
+    await saveGoogleClient(service, {
+      clientId: text(formData, "clientId"),
+      clientSecret: text(formData, "clientSecret"),
+      ...(propertyId === null ? {} : { propertyId: text(formData, "propertyId") }),
+    });
   } catch (error) {
     unstable_rethrow(error);
 
@@ -744,32 +749,58 @@ export async function saveAdsenseClientAction(_previous: FormState, formData: Fo
 
   refresh();
 
-  return { status: "success", message: "Saved. Now press Connect Google AdSense." };
+  return { status: "success", message: saved };
 }
 
-/** Sends the administrator to Google's sign-in; Google sends them back to /admin/google-ads/callback. */
-export async function connectAdsenseAction(): Promise<void> {
+/** Sends the administrator to Google's sign-in; Google sends them back to the page's "callback" address. */
+async function connectGoogle(service: GoogleService): Promise<void> {
   let target: string;
 
   try {
-    target = await startAdsenseConnection(`${await getSiteUrl()}/admin/google-ads/callback`);
+    target = await startGoogleConnection(service, `${await getSiteUrl()}/admin/${service}/callback`);
   } catch (error) {
     unstable_rethrow(error);
-    target = `/admin/google-ads?error=${encodeURIComponent(failure(error, "The sign-in could not be started.").message ?? "")}`;
+    target = `/admin/${service}?error=${encodeURIComponent(failure(error, "The sign-in could not be started.").message ?? "")}`;
   }
 
   redirect(target);
 }
 
-export async function disconnectAdsenseAction(): Promise<void> {
+async function disconnectFromGoogle(service: GoogleService): Promise<void> {
   try {
-    await disconnectAdsense();
+    await disconnectGoogle(service);
   } catch (error) {
     unstable_rethrow(error);
-    redirect(`/admin/google-ads?error=${encodeURIComponent(failure(error, "The account could not be disconnected.").message ?? "")}`);
+    redirect(`/admin/${service}?error=${encodeURIComponent(failure(error, "The account could not be disconnected.").message ?? "")}`);
   }
 
-  redirect("/admin/google-ads?disconnected=1");
+  redirect(`/admin/${service}?disconnected=1`);
+}
+
+/** Saves the Google Cloud OAuth client on the Google Ads page. */
+export async function saveAdsenseClientAction(_previous: FormState, formData: FormData): Promise<FormState> {
+  return saveGoogleDetails("google-ads", formData, "Saved. Now press Connect Google AdSense.");
+}
+
+export async function connectAdsenseAction(): Promise<void> {
+  await connectGoogle("google-ads");
+}
+
+export async function disconnectAdsenseAction(): Promise<void> {
+  await disconnectFromGoogle("google-ads");
+}
+
+/** Saves the Google Cloud OAuth client and the property on the Google Analytics page. */
+export async function saveAnalyticsClientAction(_previous: FormState, formData: FormData): Promise<FormState> {
+  return saveGoogleDetails("google-analytics", formData, "Saved. If it is not connected yet, press Connect Google Analytics.");
+}
+
+export async function connectAnalyticsAction(): Promise<void> {
+  await connectGoogle("google-analytics");
+}
+
+export async function disconnectAnalyticsAction(): Promise<void> {
+  await disconnectFromGoogle("google-analytics");
 }
 
 export async function syncAction(): Promise<void> {

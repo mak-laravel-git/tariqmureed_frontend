@@ -6,6 +6,7 @@ import type { AdminRecord, AdminUser } from "./types";
  */
 const screens: [path: string, permission: string][] = [
   ["/admin/analytics", "dashboard.view"],
+  ["/admin/google-analytics", "dashboard.view"],
   ["/admin/content", "articles.index"],
   ["/admin/categories", "categories.index"],
   ["/admin/media", "media.index"],
@@ -37,6 +38,11 @@ export function canOpen(user: AdminUser, pathname: string): boolean {
     pathname === "/admin" ? "dashboard.view" : screens.find(([path]) => pathname === path || pathname.startsWith(`${path}/`))?.[1];
 
   return needed === undefined || user.permissions.includes(needed);
+}
+
+/** Whether to offer settings only those who may change the website settings can save. The API decides in the end. */
+export function canEditSettings(user: AdminUser | null): boolean {
+  return !!user && (user.isSuperAdmin || !user.permissions || user.permissions.includes("settings.edit"));
 }
 
 /**

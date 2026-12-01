@@ -3,8 +3,8 @@ import Link from "next/link";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
 
-import { connectAdsenseAction, disconnectAdsenseAction } from "@/app/admin/actions";
-import { AdsenseClientForm, DefaultAdSlotForm, SampleAdsForm } from "@/components/admin/AdsenseClientForm";
+import { connectAdsenseAction, disconnectAdsenseAction, saveAdsenseClientAction } from "@/app/admin/actions";
+import { DefaultAdSlotForm, SampleAdsForm } from "@/components/admin/AdsenseClientForm";
 import {
   Card,
   CardHeader,
@@ -14,6 +14,9 @@ import {
   secondaryButtonClass,
   SecondaryLink,
 } from "@/components/admin/AdminUi";
+import { GoogleClientForm } from "@/components/admin/GoogleClientForm";
+import { number, Problem } from "@/components/admin/ReportParts";
+import { canEditSettings } from "@/lib/admin/access";
 import { type AdCheck, ownSite, runAdChecks, siteStates } from "@/lib/admin/adChecks";
 import { getCurrentAdmin, getGoogleAds } from "@/lib/admin/data";
 import type { AdSenseFigures, AdSenseReading, GoogleAdsOverview } from "@/lib/admin/types";
@@ -26,8 +29,6 @@ export const metadata: Metadata = { title: "Google Ads" };
 
 /** Private, request-time page: allowed to block during navigation. */
 export const instant = false;
-
-const number = new Intl.NumberFormat("en-US");
 
 /** Money in the currency of the AdSense account. */
 function money(value: number, currency: string): string {
@@ -71,14 +72,6 @@ function Table({ headings, children }: { headings: { label: string; right?: bool
         <tbody>{children}</tbody>
       </table>
     </div>
-  );
-}
-
-function Problem({ children }: { children: ReactNode }) {
-  return (
-    <p role="alert" className="mb-4 rounded-md border border-[#f3c4c1] bg-[#fde8e7] px-4 py-2.5 text-xs font-medium text-live">
-      {children}
-    </p>
   );
 }
 
@@ -315,13 +308,13 @@ function Connection({ overview, site, publisher, canEdit }: { overview: GoogleAd
                 <details className="text-[13px]">
                   <summary className="cursor-pointer font-medium text-ink">Change the Google client</summary>
                   <div className="pt-4">
-                    <AdsenseClientForm clientId={link.clientId} hasClientSecret={link.hasClientSecret} />
+                    <GoogleClientForm save={saveAdsenseClientAction} clientId={link.clientId} hasClientSecret={link.hasClientSecret} />
                   </div>
                 </details>
               </>
             ) : (
               <>
-                <AdsenseClientForm clientId={link.clientId} hasClientSecret={link.hasClientSecret} />
+                <GoogleClientForm save={saveAdsenseClientAction} clientId={link.clientId} hasClientSecret={link.hasClientSecret} />
                 {link.clientId && link.hasClientSecret && connectButton}
               </>
             )}
@@ -350,7 +343,7 @@ export default async function GoogleAdsPage(props: PageProps<"/admin/google-ads"
   const failing = judged.filter((check) => check.status === "fail").length;
   const today = google?.earnings.today;
   const month = google?.earnings.thisMonth;
-  const canEdit = !!user && (user.isSuperAdmin || !user.permissions || user.permissions.includes("settings.edit"));
+  const canEdit = canEditSettings(user);
   const error = firstParam(params.error);
 
   const tiles = [

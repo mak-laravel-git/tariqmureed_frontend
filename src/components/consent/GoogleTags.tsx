@@ -46,6 +46,47 @@ function signal(allowed: boolean): "granted" | "denied" {
   return allowed ? "granted" : "denied";
 }
 
+/** The campaign labels a link can carry ("?utm_source=…"), and the names Analytics reads them by. */
+const CAMPAIGN_LABELS = {
+  utm_id: "campaign_id",
+  utm_source: "campaign_source",
+  utm_medium: "campaign_medium",
+  utm_campaign: "campaign_name",
+  utm_term: "campaign_term",
+  utm_content: "campaign_content",
+};
+
+/**
+ * How the visitor arrived, without which Analytics calls every visit "Direct": the other website's name with no page
+ * or query ("https://www.google.com/"), and the campaign labels of the link, sent apart from the page address.
+ * A label that looks like an email address is left out.
+ */
+function arrivalDetails(): Record<string, string> {
+  const details: Record<string, string> = { page_referrer: "" };
+
+  try {
+    const from = new URL(document.referrer);
+
+    if (from.host !== window.location.host) {
+      details.page_referrer = `${from.protocol}//${from.host}/`;
+    }
+  } catch {
+    // No referrer: the visitor came directly.
+  }
+
+  const query = new URLSearchParams(window.location.search);
+
+  for (const [label, name] of Object.entries(CAMPAIGN_LABELS)) {
+    const value = query.get(label);
+
+    if (value && !value.includes("@")) {
+      details[name] = value;
+    }
+  }
+
+  return details;
+}
+
 interface GoogleTagsProps {
   /** GA4 Measurement ID ("G-…") from Website Settings; empty loads no analytics. */
   gaMeasurementId: string;
@@ -113,27 +154,66 @@ export function GoogleTags({ gaMeasurementId, adsenseClientId, mode }: GoogleTag
     }
 
     if (loadAnalytics && !started.current.analytics) {
-      gtag("js", new Date());
-      gtag("config", gaMeasurementId, {
-        send_page_view: false,
+      // "set" reaches every Google event, including the ones the Google tag sends by itself. Its own "config"
+      // settings are ignored where the tag is set to ignore a page's configuration, so what matters is set here.
+      gtag("set", {
+        page_location: `${window.location.origin}${window.location.pathname}`,
+        ...arrivalDetails(),
         allow_google_signals: adsGranted,
         allow_ad_personalization_signals: adsGranted,
       });
+      gtag("js", new Date());
+      gtag("config", gaMeasurementId, { send_page_view: false });
       started.current.analytics = true;
     }
   }, [consent, loadAnalytics, loadAdvertising, googleManaged, gaMeasurementId]);
 
-  // Page views carry origin + path only: query strings (search terms) and the referrer stay out.
+  // The page last counted, and its title.
+  const counted = useRef<{ path: string; title: string } | null>(null);
+
+  // Page addresses carry origin + path only: query strings (search terms) stay out. The Google tag counts the page
+  // it starts on by itself; every page opened after that, inside the website, is counted here.
+  // (Counting of "browser history changes" is switched off in the Analytics stream, or each would count twice.)
   useEffect(() => {
     if (!loadAnalytics || !started.current.analytics) {
       return;
     }
 
-    ensureGtag()("event", "page_view", {
-      page_location: `${window.location.origin}${pathname}`,
-      page_referrer: "",
-      page_title: document.title,
-    });
+    // The first page keeps what the effect above set, including how the visitor arrived.
+    if (counted.current === null || counted.current.path === pathname) {
+      counted.current ??= { path: pathname, title: document.title };
+      return;
+    }
+
+    const gtag = ensureGtag();
+    const address = `${window.location.origin}${pathname}`;
+
+    gtag("set", { page_location: address, page_referrer: "" });
+
+    const previous = counted.current.title;
+    const waitingSince = Date.now();
+    let sent = false;
+
+    const send = () => {
+      sent = true;
+      window.clearInterval(timer);
+      counted.current = { path: pathname, title: document.title };
+      gtag("event", "page_view", { page_location: address, page_referrer: "", page_title: document.title });
+    };
+
+    // The new page's title arrives a moment after its address.
+    const timer = window.setInterval(() => {
+      if ((document.title !== "" && document.title !== previous) || Date.now() - waitingSince > 2000) {
+        send();
+      }
+    }, 100);
+
+    return () => {
+      // Left before the title arrived: the visit still counts.
+      if (!sent) {
+        send();
+      }
+    };
   }, [loadAnalytics, pathname]);
 
   // The AdSense library, which also places Auto ads. Added as a plain tag because AdSense rejects the extra

@@ -23,8 +23,9 @@ import { resources, tabStatuses } from "./resources";
 import { getAdminToken } from "./session";
 import { adPlacements } from "@/lib/ads";
 import type {
-  AdSenseConnection,
   GoogleAdsOverview,
+  GoogleAnalyticsOverview,
+  GoogleService,
   AdminNotification,
   AdminSeo,
   AdminSeoPage,
@@ -384,33 +385,48 @@ export async function getGoogleAds(refresh = false): Promise<GoogleAdsOverview> 
   });
 }
 
-/** Saves the Google Cloud OAuth client used to read AdSense. A blank secret keeps the saved one. */
-export async function saveAdsenseClient(clientId: string, clientSecret: string): Promise<void> {
-  await adminRequest<AdSenseConnection | null>("google-ads/credentials", {
-    method: "PUT",
-    body: { clientId, clientSecret },
-    fallback: () => null,
+/** What Google Analytics reports for today or the last 7, 30, 90 or 365 days. */
+export async function getGoogleAnalytics(days: number, refresh = false): Promise<GoogleAnalyticsOverview> {
+  return adminRequest<GoogleAnalyticsOverview>("google-analytics", {
+    query: { days, refresh: refresh ? 1 : null },
+    // Without an API there is nothing to connect.
+    fallback: () => ({
+      connection: { clientId: "", hasClientSecret: false, connected: false, connectedAt: null, propertyId: "" },
+      measurementId: "",
+      days,
+      report: null,
+      realtime: null,
+      error: null,
+    }),
   });
 }
 
+/** Saves what a Google page signs in with (and, for Analytics, the property). A blank secret keeps the saved one. */
+export async function saveGoogleClient(
+  service: GoogleService,
+  details: { clientId: string; clientSecret: string; propertyId?: string },
+): Promise<void> {
+  await adminRequest<unknown>(`${service}/credentials`, { method: "PUT", body: details, fallback: () => null });
+}
+
 /** The Google sign-in address that starts the connection. */
-export async function startAdsenseConnection(redirectUri: string): Promise<string> {
-  const { url } = await adminRequest<{ url: string }>("google-ads/authorization", {
+export async function startGoogleConnection(service: GoogleService, redirectUri: string): Promise<string> {
+  const { url } = await adminRequest<{ url: string }>(`${service}/authorization`, {
     method: "POST",
     body: { redirectUri },
-    fallback: () => ({ url: `/admin/google-ads?error=${encodeURIComponent("Connecting needs the real API.")}` }),
+    fallback: () => ({ url: `/admin/${service}?error=${encodeURIComponent("Connecting needs the real API.")}` }),
   });
 
   return url;
 }
 
 /** Finishes the connection with what Google sent back. */
-export async function finishAdsenseConnection(code: string, state: string): Promise<void> {
-  await adminRequest<AdSenseConnection | null>("google-ads/connect", { method: "POST", body: { code, state }, fallback: () => null });
+export async function finishGoogleConnection(service: GoogleService, code: string, state: string): Promise<void> {
+  await adminRequest<unknown>(`${service}/connect`, { method: "POST", body: { code, state }, fallback: () => null });
 }
 
-export async function disconnectAdsense(): Promise<void> {
-  await adminRequest<AdSenseConnection | null>("google-ads/connection", { method: "DELETE", fallback: () => null });
+export async function disconnectGoogle(service: GoogleService): Promise<void> {
+  await adminRequest<unknown>(`${service}/connection`, { method: "DELETE", fallback: () => null });
 }
 
 /** Website traffic over today or the last 7, 30 or 90 days. */
