@@ -305,6 +305,8 @@ export interface AdminNotification {
 
 export interface MediaAsset {
   id: string;
+  /** Missing from older answers, which only held images. */
+  type?: "image" | "video";
   title: string;
   /** "JPG · 1.2 MB" */
   meta: string;

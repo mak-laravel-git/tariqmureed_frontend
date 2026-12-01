@@ -261,6 +261,10 @@ export interface NewsPage {
   total: number;
 }
 
+export type MediaAlign = "left" | "center" | "right";
+export type MediaSize = "small" | "medium" | "full";
+export type VideoRatio = "16:9" | "4:3" | "1:1" | "9:16";
+
 export interface ArticleBlock {
   type: "lead" | "paragraph" | "heading" | "quote" | "list" | "image" | "video" | "table";
   text: string;
@@ -269,6 +273,12 @@ export interface ArticleBlock {
   ordered?: boolean;
   /** image and video: the address. */
   src?: string;
+  /** image and video: where it stands, and how wide. Left and right let the text run beside it on wider screens. */
+  align?: MediaAlign;
+  size?: MediaSize;
+  /** video: the shape it is cropped to, and which part stays in view (percentages across and down). */
+  ratio?: VideoRatio;
+  focus?: { x: number; y: number };
   /** table: the rows of cells. */
   rows?: string[][];
 }

@@ -15,7 +15,7 @@ import { CropDialog } from "./CropDialog";
  * Opens the crop window for a picture address. `replace` receives the address that was cropped and the one to use
  * instead. Linked pictures and GIFs cannot be cropped; the reason is returned in `notice`.
  */
-function useImageCrop(replace: (from: string, to: string) => void, preset?: CropRatio) {
+export function useImageCrop(replace: (from: string, to: string) => void, preset?: CropRatio) {
   const [target, setTarget] = useState<{ from: string; asset: MediaAsset & { url: string } } | null>(null);
   const [notice, setNotice] = useState("");
   const [opening, startOpening] = useTransition();

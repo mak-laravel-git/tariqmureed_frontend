@@ -6,6 +6,7 @@ import QRCode from "qrcode";
 
 import { ApiError, apiPost } from "@/lib/api/client";
 import { apiConfig } from "@/lib/api/config";
+import type { ArticleBlock } from "@/lib/api/types";
 import type { CropRect } from "@/lib/admin/crop";
 import {
   createRole,
@@ -16,7 +17,9 @@ import {
   disconnectAdsense,
   getEmployeeIdSettings,
   getImageSource,
+  getMedia,
   getStaffQrToken,
+  previewArticle,
   saveEmployeeIdPrefix,
   pageLabels,
   resetPage,
@@ -653,15 +656,40 @@ export async function cropImageAction(id: string, area: CropRect): Promise<{ ass
   }
 }
 
-export async function deleteMediaAction(id: string): Promise<void> {
+export async function deleteMediaAction(id: string, type: "image" | "video" = "image"): Promise<void> {
+  // The library stays on the tab the file was removed from.
+  const list = type === "video" ? "/admin/media?type=video&" : "/admin/media?";
+
   try {
     await deleteMedia(id);
   } catch {
-    redirect("/admin/media?error=1");
+    redirect(`${list}error=1`);
   }
 
   updateTag("articles");
-  redirect("/admin/media?removed=1");
+  redirect(`${list}removed=1`);
+}
+
+/** The pictures or videos of the media library, newest first, for the editor's media window. */
+export async function listMediaAction(type: "image" | "video"): Promise<{ assets?: MediaAsset[]; error?: string }> {
+  try {
+    return { assets: await getMedia(type) };
+  } catch (error) {
+    unstable_rethrow(error);
+
+    return { error: failure(error, "The Media Library could not be loaded.").message };
+  }
+}
+
+/** The story text as the website will draw it, for the editor's preview. */
+export async function previewArticleAction(body: string): Promise<{ blocks?: ArticleBlock[]; error?: string }> {
+  try {
+    return { blocks: await previewArticle(body) };
+  } catch (error) {
+    unstable_rethrow(error);
+
+    return { error: failure(error, "The preview could not be made.").message };
+  }
 }
 
 /** Saves the AdSense ad unit shown in the places without an ad of their own; a blank one empties those places. */

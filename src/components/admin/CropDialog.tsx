@@ -183,7 +183,7 @@ export function CropDialog({ asset, preset, onDone, onClose }: CropDialogProps) 
               onClick={() => choose(option)}
               aria-pressed={option.key === choice.key}
               disabled={saving}
-              className={secondaryButtonClass(cn("h-8 px-3 text-xs", option.key === choice.key && "border-gold bg-gold hover:border-gold"))}
+              className={(option.key === choice.key ? primaryButtonClass : secondaryButtonClass)("h-8 px-3 text-xs")}
             >
               {option.label}
             </button>
