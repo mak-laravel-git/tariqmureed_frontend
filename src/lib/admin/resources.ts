@@ -128,6 +128,7 @@ export const adminNav: { heading?: string; items: AdminNavItem[] }[] = [
     items: [
       { label: "Dashboard", href: "/admin", icon: "dashboard", match: "/admin" },
       { label: "Analytics", href: "/admin/analytics", icon: "pulse", match: "/admin/analytics" },
+      { label: "Google Analytics", href: "/admin/google-analytics", icon: "globe", match: "/admin/google-analytics" },
     ],
   },
   {

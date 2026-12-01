@@ -136,6 +136,74 @@ export interface TrafficGroup {
   visitors: number;
 }
 
+/** The dashboard pages that connect to a Google product, named as their addresses. */
+export type GoogleService = "google-ads" | "google-analytics";
+
+/** A dashboard page's connection to a Google product. */
+export interface GoogleConnection {
+  clientId: string;
+  hasClientSecret: boolean;
+  connected: boolean;
+  connectedAt: string | null;
+}
+
+/** A name with how many fell under it. */
+export interface CountedName {
+  name: string;
+  count: number;
+}
+
+/** Figures Google Analytics reports for a period. */
+export interface AnalyticsFigures {
+  visitors: number;
+  newVisitors: number;
+  visits: number;
+  views: number;
+  /** Share of visits, 0 to 1, that lasted over 10 seconds, had a key event or opened two or more pages. */
+  engagementRate: number;
+  /** Average time each visitor had the website in front. */
+  engagementSeconds: number;
+  events: number;
+}
+
+export interface AnalyticsVisits {
+  name: string;
+  visits: number;
+  visitors: number;
+}
+
+/** What Google Analytics reports for a period. A part Google refused to answer is null and noted in `problems`. */
+export interface AnalyticsReading {
+  fetchedAt: string;
+  timeZone: string;
+  totals: AnalyticsFigures;
+  previous: AnalyticsFigures;
+  daily: { date: string; visitors: number; views: number; visits: number }[];
+  channels: AnalyticsVisits[];
+  sources: AnalyticsVisits[];
+  pages: { path: string; title: string | null; views: number; visitors: number; seconds: number }[];
+  countries: CountedName[] | null;
+  cities: CountedName[] | null;
+  devices: CountedName[] | null;
+  browsers: CountedName[] | null;
+  systems: CountedName[] | null;
+  events: { name: string; count: number; visitors: number }[] | null;
+  landingPages: { path: string; title: string | null; visits: number; engagementRate: number }[] | null;
+  problems: string[];
+}
+
+/** Everything the admin "Google Analytics" page shows (GET /admin/google-analytics). */
+export interface GoogleAnalyticsOverview {
+  connection: GoogleConnection & { propertyId: string };
+  /** The "G-…" ID of the tag the website loads. */
+  measurementId: string;
+  days: number;
+  report: AnalyticsReading | null;
+  /** Who was on the website in the last 30 minutes. */
+  realtime: { fetchedAt: string; visitors: number; pages: CountedName[]; countries: CountedName[] } | null;
+  error: string | null;
+}
+
 /** Figures AdSense reports for a period. */
 export interface AdSenseFigures {
   earnings: number;
@@ -161,16 +229,9 @@ export interface AdSenseReading {
   problems: string[];
 }
 
-export interface AdSenseConnection {
-  clientId: string;
-  hasClientSecret: boolean;
-  connected: boolean;
-  connectedAt: string | null;
-}
-
 /** Everything the admin "Google Ads" page shows (GET /admin/google-ads). */
 export interface GoogleAdsOverview {
-  connection: AdSenseConnection;
+  connection: GoogleConnection;
   google: AdSenseReading | null;
   googleError: string | null;
   website: {

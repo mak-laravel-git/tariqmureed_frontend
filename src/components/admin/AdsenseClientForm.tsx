@@ -2,8 +2,8 @@
 
 import { useActionState } from "react";
 
-import { saveAdsenseClientAction, saveDefaultAdSlotAction, saveSampleAdsAction } from "@/app/admin/actions";
-import type { AdSenseConnection, AdSenseReading, FormState } from "@/lib/admin/types";
+import { saveDefaultAdSlotAction, saveSampleAdsAction } from "@/app/admin/actions";
+import type { AdSenseReading, FormState } from "@/lib/admin/types";
 
 import { Field, FormMessage, secondaryButtonClass, TextInput } from "./AdminUi";
 
@@ -60,34 +60,6 @@ export function SampleAdsForm({ show }: { show: boolean }) {
       <FormMessage status={state.status} message={state.message} />
       <button type="submit" disabled={pending} className={secondaryButtonClass("self-start")}>
         {pending ? "Saving…" : "Save"}
-      </button>
-    </form>
-  );
-}
-
-/** The Google Cloud OAuth client the dashboard signs in with. The saved secret is never sent back to the browser. */
-export function AdsenseClientForm({ clientId, hasClientSecret }: Pick<AdSenseConnection, "clientId" | "hasClientSecret">) {
-  const [state, action, pending] = useActionState(saveAdsenseClientAction, initial);
-
-  return (
-    <form action={action} aria-busy={pending} className="flex flex-col gap-4">
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Field label="Client ID">
-          <TextInput name="clientId" defaultValue={clientId} required autoComplete="off" placeholder="…apps.googleusercontent.com" />
-        </Field>
-        <Field label="Client secret">
-          <TextInput
-            name="clientSecret"
-            type="password"
-            required={!hasClientSecret}
-            autoComplete="new-password"
-            placeholder={hasClientSecret ? "Saved. Leave blank to keep it." : ""}
-          />
-        </Field>
-      </div>
-      <FormMessage status={state.status} message={state.message} />
-      <button type="submit" disabled={pending} className={secondaryButtonClass("self-start")}>
-        {pending ? "Saving…" : "Save client"}
       </button>
     </form>
   );
