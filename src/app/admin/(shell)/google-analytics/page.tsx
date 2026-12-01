@@ -109,9 +109,18 @@ function RightNow({ realtime }: { realtime: NonNullable<GoogleAnalyticsOverview[
 function Report({ report, realtime, days }: { report: AnalyticsReading; realtime: GoogleAnalyticsOverview["realtime"]; days: number }) {
   const { totals, previous } = report;
   const perVisit = totals.visits > 0 ? (totals.views / totals.visits).toFixed(1) : "—";
+  /** The earlier figure, left out when the period before had no visits to take it from. */
+  const before = (figure: string): string => (previous.visits > 0 ? ` Before: ${figure}` : "");
 
   return (
     <>
+      {days === 1 && totals.visits === 0 && (
+        <p className="mb-4 rounded-md border border-line bg-white px-4 py-2.5 text-xs leading-[18px] text-muted">
+          Google has not worked out today&apos;s figures yet, which can take several hours. &quot;Right now&quot; below shows who is on the
+          website at this moment.
+        </p>
+      )}
+
       <Tiles
         tiles={[
           { label: "Visitors", value: number.format(totals.visitors), hint: comparison(totals.visitors, previous.visitors) },
@@ -122,12 +131,12 @@ function Report({ report, realtime, days }: { report: AnalyticsReading; realtime
           {
             label: "Engagement rate",
             value: percent(totals.engagementRate),
-            hint: `Visits over 10 seconds or with 2+ pages. Before: ${percent(previous.engagementRate)}`,
+            hint: `Visits over 10 seconds or with 2+ pages.${before(percent(previous.engagementRate))}`,
           },
           {
             label: "Time per visitor",
             value: duration(totals.engagementSeconds),
-            hint: `With the website in front. Before: ${duration(previous.engagementSeconds)}`,
+            hint: `With the website in front.${before(duration(previous.engagementSeconds))}`,
           },
           {
             label: "On the website now",
