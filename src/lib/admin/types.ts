@@ -13,7 +13,8 @@ export type ResourceKey =
   | "advertisements"
   | "staff"
   | "authors"
-  | "activity";
+  | "activity"
+  | "subscribers";
 
 export type StatusTab = "all" | "active" | "pending" | "archived";
 

@@ -1,6 +1,9 @@
 import { listRecords } from "@/lib/admin/data";
 import { isResourceKey, resources } from "@/lib/admin/resources";
 
+/** An upper limit on the pages read for one download. */
+const MAX_PAGES = 1000;
+
 function csvCell(value: string): string {
   // Quote every cell and neutralise spreadsheet formula injection.
   const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
@@ -15,11 +18,22 @@ export async function GET(_request: Request, context: RouteContext<"/admin/expor
     return new Response("Not found", { status: 404 });
   }
 
-  const { records } = await listRecords(resource, { tab: "all", page: 1 });
+  // Every page of the list, not only the first one.
+  const first = await listRecords(resource, { tab: "all", page: 1 });
+  const records = [...first.records];
+
+  for (let page = 2; records.length < first.total && page <= MAX_PAGES; page++) {
+    const next = await listRecords(resource, { tab: "all", page });
+
+    if (next.records.length === 0) {
+      break;
+    }
+
+    records.push(...next.records);
+  }
+
   const staff = resource === "staff";
-  const header = staff
-    ? ["Name", "Employee ID", "Email", "Phone", "Role", "Status", "Updated"]
-    : ["Name / Title", "Category / Email", "Owner / Scope", "Status", "Updated"];
+  const header = resources[resource].columns ?? ["Name / Title", "Category / Email", "Owner / Scope", "Status", "Updated"];
   const lines = [
     header,
     ...records.map((record) =>

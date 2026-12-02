@@ -263,6 +263,10 @@ function seed(): Store {
         record("5", "Priya Nair", "Live Match Editor", "301 articles", "Active", "4 days ago"),
         record("6", "Tom Whitfield", "Australia & Ashes Correspondent", "269 articles", "Active", "5 days ago"),
       ],
+      subscribers: [
+        record("1", "fan@example.com", "Daily briefing", "Website form", "Active", "1 Dec 2026, 09:12"),
+        record("2", "reader@example.org", "Daily briefing", "Website form", "Active", "30 Nov 2026, 18:40"),
+      ],
       activity: activity.map((entry, index) =>
         record(String(index + 1), `${entry.actor} ${entry.action}`, entry.target, entry.actor, "Active", entry.absolute),
       ),

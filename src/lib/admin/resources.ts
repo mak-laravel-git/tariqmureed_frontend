@@ -87,6 +87,16 @@ export const resources: Record<ResourceKey, ResourceConfig> = {
     apiPath: "activity-logs",
     readOnly: true,
   },
+  subscribers: {
+    key: "subscribers",
+    label: "Newsletter Subscribers",
+    singular: "subscriber",
+    description: "Email addresses signed up for the daily briefing on the website.",
+    form: "generic",
+    apiPath: "newsletter-subscribers",
+    readOnly: true,
+    columns: ["Email", "List", "Source", "Status", "Subscribed"],
+  },
 };
 
 export function isResourceKey(value: string): value is ResourceKey {
@@ -161,6 +171,7 @@ export const adminNav: { heading?: string; items: AdminNavItem[] }[] = [
       { label: "SEO", href: "/admin/seo", icon: "search", match: "/admin/seo" },
       { label: "Legal Pages", href: "/admin/pages", icon: "article", match: "/admin/pages" },
       { label: "Website Settings", href: "/admin/settings", icon: "sliders", match: "/admin/settings" },
+      { label: "Subscribers", href: "/admin/subscribers", icon: "user", match: "/admin/subscribers" },
     ],
   },
   {

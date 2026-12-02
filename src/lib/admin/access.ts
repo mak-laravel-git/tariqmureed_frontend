@@ -20,6 +20,7 @@ const screens: [path: string, permission: string][] = [
   ["/admin/seo", "settings.view"],
   ["/admin/pages", "pages.view"],
   ["/admin/settings", "settings.view"],
+  ["/admin/subscribers", "settings.view"],
   ["/admin/staff", "users.index"],
   ["/admin/roles", "roles.view"],
   ["/admin/activity", "activity.index"],
