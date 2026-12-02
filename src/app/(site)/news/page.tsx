@@ -67,7 +67,7 @@ async function NewsBody({ searchParams }: { searchParams: Promise<SearchParams> 
           <AdSlot placement="news-sidebar" />
 
           <section className="rounded-lg bg-[#f4f4f5] p-6">
-            <h2 className={cn(headingBar, "text-lg leading-7 font-black text-[#09090b]")}>Get the daily briefing</h2>
+            <h2 className={cn(headingBar, "text-lg leading-7 font-black text-[#09090b]")}>Get Daily Briefing</h2>
             <p className="mt-2 text-sm leading-6 text-[#71717b]">The essential stories, delivered every morning.</p>
             <NewsletterForm />
           </section>

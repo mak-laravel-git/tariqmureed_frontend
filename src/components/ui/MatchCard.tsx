@@ -42,42 +42,28 @@ function SideRow({
   startsAt: string;
   className?: string;
 }) {
-  const subline = showProgress
-    ? side.score
-      ? `${side.score}${side.overs ? ` (${side.overs})` : ""}`
-      : side.note
-    : null;
+  const subline = showProgress && !side.score ? side.note : null;
 
   return (
     <div className={cn("flex items-center gap-3", className)}>
-      <TeamBadge team={side.team} />
+      <TeamBadge team={side.team} rectangularFlag />
 
       <div className="min-w-0 flex-1">
         <p className="line-clamp-2 text-[15px] leading-5 font-bold break-words text-ink sm:leading-[22.5px]">
           {side.team.name}
         </p>
-        {subline && (
-          // On phones the score column already says this, and the line would only be cut off.
-          <p className={`truncate text-xs leading-[18px] text-muted ${side.score ? "hidden sm:block" : ""}`}>
-            {subline}
-          </p>
-        )}
+        {subline && <p className="truncate text-xs leading-[18px] text-muted">{subline}</p>}
       </div>
 
       {side.score ? (
-        <div className="flex min-w-[60px] shrink-0 flex-col items-end gap-1">
-          <p className="flex items-center gap-1.5 text-right text-[15px] leading-[19px] font-extrabold text-ink sm:text-[17px] sm:leading-[17px]">
-            <span>
-              <ScoreText score={side.score} />
-            </span>
-            {side.isBatting && <LiveDot size={6} />}
-          </p>
-          {showProgress && side.overs && (
-            <p className="text-[11px] leading-[16.5px] text-muted">
-              {side.overs}
-            </p>
-          )}
-        </div>
+        // The overs of the innings stand beside the score, in live matches and in finished ones alike.
+        <p className="flex shrink-0 items-baseline justify-end gap-1.5 text-right text-[15px] leading-[19px] font-extrabold whitespace-nowrap text-ink sm:text-[17px] sm:leading-[22px]">
+          <span>
+            <ScoreText score={side.score} />
+          </span>
+          {side.overs && <span className="text-xs leading-[18px] font-semibold text-muted">({side.overs})</span>}
+          {side.isBatting && <LiveDot size={6} />}
+        </p>
       ) : side.startTime ? (
         <p className="shrink-0 text-[13px] leading-[19.5px] font-bold text-muted">
           <MatchTime iso={startsAt} show="time" />

@@ -4,7 +4,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getBattingLeaders, getMostRead } from "@/lib/api/endpoints";
 
 import { LeadersTable } from "./LeadersTable";
-import { AsideHeading, HeadlineItem } from "./LatestNews";
+import { AsideHeading, HeadlineItem, asideListOffset } from "./LatestNews";
 
 export async function StatsSection() {
   const [leaders, mostRead] = await Promise.all([getBattingLeaders(), getMostRead()]);
@@ -31,8 +31,8 @@ export async function StatsSection() {
 
         <aside aria-label="Most read" className="flex min-w-0 flex-col gap-6">
           <div>
-            <AsideHeading display>Most Read</AsideHeading>
-            <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-1">
+            <AsideHeading>Most Read</AsideHeading>
+            <div className={`${asideListOffset} grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-1`}>
               {mostRead.map((article) => (
                 <HeadlineItem key={article.id} article={article} titleSize="lg" />
               ))}

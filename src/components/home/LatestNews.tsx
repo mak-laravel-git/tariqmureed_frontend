@@ -61,20 +61,40 @@ function NewsCard({ article }: { article: Article }) {
   );
 }
 
-function AsideHeading({ children, display }: { children: ReactNode; display?: boolean }) {
+/** A sidebar title in the style of the section headings, with a rule under it. */
+function AsideHeading({ children }: { children: ReactNode }) {
   return (
-    <div className="flex items-center gap-2 border-b-2 border-ink pb-2.5">
-      <span aria-hidden="true" className="h-4 w-1 rounded-full bg-gold" />
-      <h2
-        className={
-          display
-            ? "font-display text-lg leading-6 font-bold tracking-[0.5px] text-ink uppercase"
-            : "text-lg leading-6 font-bold tracking-[-0.5px] text-ink capitalize"
-        }
-      >
-        {children}
-      </h2>
+    <div className="flex items-center gap-2.5 border-b-2 border-ink pb-2.5">
+      <span aria-hidden="true" className="h-6 w-1.5 shrink-0 rounded-full bg-brand" />
+      <h2 className="text-[22px] leading-[26px] font-bold tracking-[-1px] text-coal normal-case sm:text-[26px]">{children}</h2>
     </div>
+  );
+}
+
+/**
+ * Space between a sidebar title and its first story. On wide screens it makes the first story start level with the
+ * first card of the column beside it, which has a title, a description and a gap above it.
+ */
+export const asideListOffset = "mt-4 lg:mt-9";
+
+/** A headline with a small square thumbnail. Only the headline is a link. */
+function HeadlineRow({ article }: { article: Article }) {
+  return (
+    <article className="flex min-w-0 items-start gap-3 border-b border-line pb-4 last:border-b-0 last:pb-0">
+      <span aria-hidden="true" className="relative block size-16 shrink-0 overflow-hidden rounded-[4px] bg-chip">
+        <Photo src={article.image} alt="" sizes="64px" />
+      </span>
+      <div className="min-w-0">
+        <p className="text-[10px] leading-[15px] font-bold tracking-[1.2px] text-muted uppercase">
+          {article.category} · <TimeAgo iso={article.publishedAt} />
+        </p>
+        <h3 className="mt-0.5 text-[15px] leading-[21px] font-bold text-ink">
+          <Link href={`/news/${article.slug}`} className="hover:underline">
+            {article.title}
+          </Link>
+        </h3>
+      </div>
+    </article>
   );
 }
 
@@ -152,9 +172,9 @@ export async function LatestNews() {
         <aside aria-label="Headlines and statistics" className="flex min-w-0 flex-col gap-8">
           <section aria-label="Top headlines">
             <AsideHeading>Top Headlines</AsideHeading>
-            <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-1">
+            <div className={`${asideListOffset} flex flex-col gap-4`}>
               {headlines.map((article) => (
-                <HeadlineItem key={article.id} article={article} />
+                <HeadlineRow key={article.id} article={article} />
               ))}
             </div>
           </section>

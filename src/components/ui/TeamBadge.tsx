@@ -5,24 +5,27 @@ interface TeamBadgeProps {
   team: Pick<TeamSummary, "shortName" | "colors" | "name" | "image">;
   /** Diameter in px (design uses 38 for score cards, 48 for the team profile). */
   size?: number;
+  /** Shows a national flag in its own rectangular proportions (3:2) instead of in a circle. */
+  rectangularFlag?: boolean;
 }
 
 /**
  * Circular team crest. A national team shows its country's flag; any other team shows its own logo from the data
  * feed, and when it has none it is drawn from its team colours and short code.
  */
-export function TeamBadge({ team, size = 38 }: TeamBadgeProps) {
+export function TeamBadge({ team, size = 38, rectangularFlag = false }: TeamBadgeProps) {
   const flag = teamCountryCode(team.name);
 
   if (flag) {
     const [single, double] = size >= 64 ? ([160, 160] as const) : size >= 40 ? ([80, 160] as const) : ([40, 80] as const);
+    const height = rectangularFlag ? Math.round((size * 2) / 3) : size;
 
     return (
       <span
         role="img"
         aria-label={team.name}
-        className="relative inline-flex shrink-0 overflow-hidden rounded-full bg-surface shadow-[0_0_0_1px_rgba(0,0,0,0.12)]"
-        style={{ width: size, height: size }}
+        className={`relative inline-flex shrink-0 overflow-hidden bg-surface shadow-[0_0_0_1px_rgba(0,0,0,0.12)] ${rectangularFlag ? "rounded-[3px]" : "rounded-full"}`}
+        style={{ width: size, height }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- tiny flag from the flag CDN */}
         <img
@@ -31,7 +34,7 @@ export function TeamBadge({ team, size = 38 }: TeamBadgeProps) {
           alt={`${team.name} flag`}
           title={team.name}
           width={size}
-          height={size}
+          height={height}
           loading="lazy"
           className="size-full object-cover"
         />
