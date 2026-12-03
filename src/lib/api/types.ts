@@ -28,10 +28,13 @@ export interface TeamSummary {
 
 export interface TeamProfile extends TeamSummary {
   membership: string;
-  captain: string;
-  coach: string;
-  homeGround: string;
-  titles: string;
+  /** Facts the data feed does not have for a team come as null and are left out of the profile card. */
+  captain: string | null;
+  coach: string | null;
+  homeGround: string | null;
+  titles: string | null;
+  /** e.g. "30 played · 18 won". */
+  record?: string | null;
 }
 
 export interface CompetitionRef {

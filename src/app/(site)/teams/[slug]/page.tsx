@@ -8,7 +8,7 @@ import { AdSlot } from "@/components/ui/AdSlot";
 import { Container } from "@/components/ui/Container";
 import Link from "@/components/ui/Link";
 import { LoadError } from "@/components/ui/LoadError";
-import { Photo } from "@/components/ui/Photo";
+import { PlayerThumb } from "@/components/ui/PlayerPhoto";
 import { TeamBadge } from "@/components/ui/TeamBadge";
 import { headingBar } from "@/components/ui/headingBar";
 import { getTeamPage } from "@/lib/api/endpoints";
@@ -114,24 +114,17 @@ async function TeamView({ params, searchParams }: { params: Promise<{ slug: stri
             <div className="pt-10">
               <SectionTitle>Featured players</SectionTitle>
               {team.players.length > 0 ? (
-                <ul className="grid grid-cols-1 gap-4 pt-6 sm:grid-cols-2 md:grid-cols-3">
+                <ul className="grid grid-cols-1 gap-3 pt-6 sm:grid-cols-2 md:grid-cols-3">
                   {team.players.map((player) => (
                     <li key={player.slug}>
                       <Link
                         href={`/players/${player.slug}`}
-                        className="group block overflow-hidden rounded-[4px] border border-[#e4e4e7] bg-white"
+                        className="group flex items-center gap-3 rounded-[4px] border border-[#e4e4e7] bg-white p-3 transition-colors hover:border-[#d4d4d8] hover:bg-surface"
                       >
-                        <span className="relative block aspect-[307/321] overflow-hidden">
-                          <Photo
-                            src={player.image}
-                            alt={player.name}
-                            sizes="(min-width: 1320px) 300px, (min-width: 768px) 30vw, 100vw"
-                            className="transition-transform duration-300 group-hover:scale-[1.03]"
-                          />
-                        </span>
-                        <span className="block p-4">
-                          <span className="block text-base leading-6 font-bold text-[#09090b]">{player.name}</span>
-                          <span className="block pt-1 text-xs leading-4 text-[#71717b]">{player.role}</span>
+                        <PlayerThumb src={player.image} alt={player.name} size="lg" />
+                        <span className="min-w-0">
+                          <span className="block truncate text-base leading-6 font-bold text-[#09090b] group-hover:underline">{player.name}</span>
+                          <span className="block truncate pt-0.5 text-xs leading-4 text-[#71717b]">{player.role}</span>
                         </span>
                       </Link>
                     </li>

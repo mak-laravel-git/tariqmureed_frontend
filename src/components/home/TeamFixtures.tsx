@@ -14,8 +14,9 @@ function TeamProfileCard({ team }: { team: TeamProfile }) {
     { label: "Captain", value: team.captain },
     { label: "Coach", value: team.coach },
     { label: "Home ground", value: team.homeGround },
+    { label: "Record", value: team.record },
     { label: "Titles", value: team.titles },
-  ];
+  ].filter((row): row is { label: string; value: string } => !!row.value && row.value !== "—");
 
   return (
     <aside aria-label={`${team.name} profile`} className="rounded-lg border border-line bg-white p-4">
@@ -27,14 +28,16 @@ function TeamProfileCard({ team }: { team: TeamProfile }) {
         </div>
       </div>
 
-      <dl className="mt-3 flex flex-col">
-        {rows.map((row) => (
-          <div key={row.label} className="flex items-start justify-between gap-4 border-t border-line py-2 first:border-t-0">
-            <dt className="max-w-[72px] text-xs leading-[18px] text-muted">{row.label}</dt>
-            <dd className="text-right text-xs leading-[18px] font-bold text-ink">{row.value}</dd>
-          </div>
-        ))}
-      </dl>
+      {rows.length > 0 && (
+        <dl className="mt-3 flex flex-col">
+          {rows.map((row) => (
+            <div key={row.label} className="flex items-start justify-between gap-4 border-t border-line py-2 first:border-t-0">
+              <dt className="max-w-[72px] text-xs leading-[18px] text-muted">{row.label}</dt>
+              <dd className="text-right text-xs leading-[18px] font-bold text-ink">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
       <Link
         href={`/teams/${team.slug}`}

@@ -1,6 +1,6 @@
 import { FilterTabs } from "@/components/ui/FilterTabs";
 import Link from "@/components/ui/Link";
-import { Photo } from "@/components/ui/Photo";
+import { PlayerThumb } from "@/components/ui/PlayerPhoto";
 import { headingBar } from "@/components/ui/headingBar";
 import type { PlayerRankings as PlayerRankingsData, RankedBatter, RankedBowler } from "@/lib/api/types";
 import { firstParam, pageHref, type SearchParams } from "@/lib/url";
@@ -22,9 +22,7 @@ function PlayerCell({ player }: { player: RankedBatter | RankedBowler }) {
   return (
     <th scope="row" className="px-3 py-3 font-normal">
       <Link href={`/players/${player.slug}`} className="flex items-center gap-3 hover:underline">
-        <span className="relative size-10 shrink-0 overflow-hidden rounded-full bg-surface">
-          <Photo src={player.image} alt={player.name} sizes="40px" />
-        </span>
+        <PlayerThumb src={player.image} alt={player.name} size="sm" />
         <span className="min-w-0">
           <span className="block truncate text-base leading-6 font-bold text-[#09090b]">{player.name}</span>
           <span className="block truncate text-xs leading-4 text-[#71717b]">{player.role}</span>

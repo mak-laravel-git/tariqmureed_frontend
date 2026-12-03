@@ -54,8 +54,9 @@ export const mockTeamProfiles: Record<string, Omit<TeamProfile, keyof TeamSummar
 
 export const emptyTeamProfile: Omit<TeamProfile, keyof TeamSummary> = {
   membership: "—",
-  captain: "—",
-  coach: "—",
-  homeGround: "—",
-  titles: "—",
+  captain: null,
+  coach: null,
+  homeGround: null,
+  titles: null,
+  record: null,
 };
