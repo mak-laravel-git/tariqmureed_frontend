@@ -18,6 +18,8 @@ export interface ResourceConfig {
   imageLabel?: string;
   /** Shape selected when that picture is cropped. */
   imageRatio?: CropRatio;
+  /** The editor offers a switch to list the record in the website footer (categories). */
+  footerOption?: boolean;
   /** Column heading overrides: [title, subtitle, owner, status, updated], plus any columns the list adds. */
   columns?: string[];
 }
@@ -40,6 +42,7 @@ export const resources: Record<ResourceKey, ResourceConfig> = {
     apiPath: "categories",
     imageLabel: "Category image",
     imageRatio: cropRatios.category,
+    footerOption: true,
   },
   series: {
     key: "series",

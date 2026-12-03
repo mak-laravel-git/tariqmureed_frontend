@@ -195,6 +195,7 @@ export async function saveRecordAction(
     isFeatured: formData.has("isFeatured") ? "1" : "0",
     isBreaking: formData.has("isBreaking") ? "1" : "0",
     noindex: formData.has("noindex") ? "1" : "0",
+    showInFooter: formData.has("showInFooter") ? "1" : "0",
   };
 
   if (!input.title) {

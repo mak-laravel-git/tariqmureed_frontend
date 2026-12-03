@@ -43,6 +43,7 @@ import type {
   Article,
   Directory,
   LegalPage,
+  NewsCategory,
   PlayerList,
   PlayerPage,
   PublicSettings,
@@ -137,6 +138,23 @@ export async function getTicker(): Promise<TickerItem[]> {
   cacheTag("ticker");
 
   return apiGet<TickerItem[]>("ticker", { fallback: () => mockTicker });
+}
+
+/**
+ * The categories listed in the website footer, as chosen in the admin dashboard (Categories). Empty when none is
+ * chosen or the API cannot be reached, so the footer never breaks a page.
+ */
+export async function getFooterCategories(): Promise<NewsCategory[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("articles");
+
+  return apiGet<NewsCategory[]>("categories/footer", {
+    fallback: () => [
+      { slug: "analysis", name: "Analysis" },
+      { slug: "international", name: "International" },
+    ],
+  }).catch((): NewsCategory[] => []);
 }
 
 export async function getFeaturedSeries(): Promise<CompetitionRef[]> {

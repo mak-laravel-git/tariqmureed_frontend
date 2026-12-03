@@ -51,6 +51,8 @@ export interface AdminRecord {
   seoDescription?: string | null;
   isFeatured?: boolean;
   isBreaking?: boolean;
+  /** Category editor only: list the category in the website footer. */
+  showInFooter?: boolean;
   /** Article editor only: keep the story out of search results. */
   noindex?: boolean;
   /** Advertisement editor only. */
@@ -297,6 +299,7 @@ export interface RecordInput {
   isFeatured?: string;
   isBreaking?: string;
   noindex?: string;
+  showInFooter?: string;
 }
 
 export interface RecordList {

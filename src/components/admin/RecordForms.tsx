@@ -40,7 +40,8 @@ export function GenericRecordForm({
   imageLabel,
   imageRatio,
   media = [],
-}: FormProps & { imageLabel?: string; imageRatio?: CropRatio; media?: MediaAsset[] }) {
+  footerOption,
+}: FormProps & { imageLabel?: string; imageRatio?: CropRatio; media?: MediaAsset[]; footerOption?: boolean }) {
   const [state, action, pending] = useActionState(saveRecordAction.bind(null, resource, record?.id ?? null), initialState);
 
   return (
@@ -63,6 +64,14 @@ export function GenericRecordForm({
           </SelectInput>
         </Field>
         {imageLabel && <ImageField name="image" label={imageLabel} initial={record?.image} media={media} cropRatio={imageRatio} hint="Upload a picture, choose one from the Media Library, or paste an image address." />}
+        {footerOption && (
+          <div className="flex flex-col gap-1.5">
+            <Toggle name="showInFooter" label="Show in the website footer" defaultChecked={record?.showInFooter ?? false} />
+            <p className="text-[11px] leading-4 text-muted">
+              Lists this category under “Categories” in the footer of every page. Only active categories are listed.
+            </p>
+          </div>
+        )}
         <Field label="Internal notes">
           <TextArea name="notes" defaultValue={record?.notes ?? ""} placeholder="Add optional notes for administrators." className="min-h-[120px]" />
         </Field>

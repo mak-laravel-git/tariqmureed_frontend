@@ -5,7 +5,7 @@ import { PrivacySettingsButton } from "@/components/consent/PrivacySettingsButto
 import { siteWidth } from "@/components/ui/Container";
 import Link from "@/components/ui/Link";
 import { TikTokIcon } from "@/components/ui/icons";
-import { getPublicSettings } from "@/lib/api/endpoints";
+import { getFooterCategories, getPublicSettings } from "@/lib/api/endpoints";
 import { footerColumns, legalLinks, visibleSocialLinks } from "@/lib/site";
 
 /** "View all" links shown at the end of a footer column, keyed by column title. */
@@ -34,6 +34,35 @@ async function SocialList() {
         </li>
       ))}
     </ul>
+  );
+}
+
+const columnHeading = "mb-3 text-[11px] leading-[16.5px] font-bold tracking-[1.98px] text-gold uppercase";
+
+/** The footer's "Categories" column: the categories the administrators chose; left out when there are none. */
+async function CategoriesNav() {
+  const categories = await getFooterCategories();
+
+  if (categories.length === 0) {
+    return null;
+  }
+
+  return (
+    <nav aria-label="Categories" className="lg:col-span-2">
+      <h2 className={columnHeading}>Categories</h2>
+      <ul className="flex flex-col gap-2">
+        {categories.map((category) => (
+          <li key={category.slug} className="pt-[2.5px] pb-[0.5px]">
+            <Link
+              href={`/news?category=${encodeURIComponent(category.slug)}`}
+              className="block text-[13.5px] leading-[20.25px] text-white/65 transition-colors hover:text-white"
+            >
+              {category.name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 
@@ -66,14 +95,20 @@ export function Footer() {
             </div>
 
             {footerColumns.map((column) => {
+              if (column.title === "Categories") {
+                return (
+                  <Suspense key={column.title} fallback={<div className="lg:col-span-2" />}>
+                    <CategoriesNav />
+                  </Suspense>
+                );
+              }
+
               const compact = column.title === "Teams";
               const allLink = allLinks[column.title];
 
               return (
                 <nav key={column.title} aria-label={column.title} className="lg:col-span-2">
-                  <h2 className="mb-3 text-[11px] leading-[16.5px] font-bold tracking-[1.98px] text-gold uppercase">
-                    {column.title}
-                  </h2>
+                  <h2 className={columnHeading}>{column.title}</h2>
                   <ul className={`flex flex-col ${compact ? "gap-1.5" : "gap-2"}`}>
                     {column.links.map((link) => (
                       <li key={link.href + link.label} className={compact ? "pt-[3px] pb-px" : "pt-[2.5px] pb-[0.5px]"}>

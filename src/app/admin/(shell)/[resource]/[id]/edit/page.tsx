@@ -67,6 +67,7 @@ export default async function EditRecordPage(props: PageProps<"/admin/[resource]
           cancelHref={`/admin/${resource}/${id}`}
           imageLabel={config.imageLabel}
           imageRatio={config.imageRatio}
+          footerOption={config.footerOption}
           media={config.imageLabel ? await getMedia() : undefined}
         />
       )}

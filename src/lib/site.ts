@@ -52,17 +52,9 @@ export const footerColumns: { title: string; links: NavItem[] }[] = [
     links: mainNav.filter((item) => item.href !== "/"),
   },
   {
+    // Filled from the categories chosen in the admin dashboard (see Footer).
     title: "Categories",
-    links: [
-      { label: "IPL 2026", href: "/news?category=ipl-2026" },
-      { label: "PSL 2026", href: "/news?category=psl-2026" },
-      { label: "BPL 2026", href: "/news?category=bpl-2026" },
-      { label: "International", href: "/news?category=international" },
-      { label: "Analysis", href: "/news?category=analysis" },
-      { label: "Women's Cricket", href: "/news?category=womens-cricket" },
-      { label: "T20 World Cup", href: "/news?category=t20-world-cup" },
-      { label: "World Test Championship", href: "/news?category=wtc" },
-    ],
+    links: [],
   },
   {
     title: "Series",

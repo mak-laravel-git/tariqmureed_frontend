@@ -198,7 +198,7 @@ export async function saveRecord(resource: ResourceKey, id: string | null, input
       const existing = id ? list.find((entry) => entry.id === id) : undefined;
 
       if (existing) {
-        Object.assign(existing, input, { isFeatured: input.isFeatured === "1", isBreaking: input.isBreaking === "1", noindex: input.noindex === "1", updatedAt: "Just now" });
+        Object.assign(existing, input, { isFeatured: input.isFeatured === "1", isBreaking: input.isBreaking === "1", noindex: input.noindex === "1", showInFooter: input.showInFooter === "1", updatedAt: "Just now" });
         return existing;
       }
 
@@ -209,6 +209,7 @@ export async function saveRecord(resource: ResourceKey, id: string | null, input
         isFeatured: input.isFeatured === "1",
         isBreaking: input.isBreaking === "1",
         noindex: input.noindex === "1",
+        showInFooter: input.showInFooter === "1",
         updatedAt: "Just now",
       };
       list.unshift(created);
