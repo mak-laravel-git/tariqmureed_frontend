@@ -43,12 +43,14 @@ export function TeamBadge({ team, size = 38, rectangularFlag = true }: TeamBadge
   }
 
   if (team.image) {
+    const height = rectangularFlag ? Math.round((size * 2) / 3) : size;
+
     return (
       <span
         role="img"
         aria-label={team.name}
-        className="relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.12)]"
-        style={{ width: size, height: size }}
+        className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.12)] ${rectangularFlag ? "rounded-[3px]" : "rounded-full"}`}
+        style={{ width: size, height }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- small team logo from the data feed CDN */}
         <img
@@ -56,10 +58,10 @@ export function TeamBadge({ team, size = 38, rectangularFlag = true }: TeamBadge
           alt={`${team.name} logo`}
           title={team.name}
           width={size}
-          height={size}
+          height={height}
           loading="lazy"
           className="object-contain"
-          style={{ width: size * 0.86, height: size * 0.86 }}
+          style={{ width: height * 0.94, height: height * 0.94 }}
         />
       </span>
     );
