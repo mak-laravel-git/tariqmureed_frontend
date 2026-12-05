@@ -21,6 +21,7 @@ import {
 } from "./AdminUi";
 import { ArticleEditor } from "./ArticleEditor";
 import { GalleryField, ImageField } from "./ImageField";
+import { LocalDateTimeInput } from "./LocalDateTimeInput";
 import { LengthMeter, SEO_DESCRIPTION, SEO_TITLE, SerpPreview } from "./SeoTools";
 
 const initialState: FormState = { status: "idle", message: "" };
@@ -265,8 +266,11 @@ export function ArticleForm({ resource, record, options }: FormProps & { options
               ))}
             </SelectInput>
           </Field>
-          <Field label="Publication Date" hint="Leave empty to publish right away. Times are in Bangladesh time (Asia/Dhaka).">
-            <TextInput name="publishAt" type="datetime-local" defaultValue={record?.publishAt ?? ""} />
+          <Field
+            label="Publication Date"
+            hint="Leave empty to publish right now. If you set a time, it uses your computer’s local timezone (same moment worldwide)."
+          >
+            <LocalDateTimeInput name="publishAt" defaultIso={record?.publishAt} />
           </Field>
           <div>
             <span className="mb-2 block text-xs leading-4 font-semibold text-ink">Tags</span>
@@ -385,11 +389,14 @@ export function AdvertisementForm({ resource, record, cancelHref, options }: For
           </Field>
         )}
 
-        <Field label="Start date" hint="Leave empty to start right away. Times are in Bangladesh time (Asia/Dhaka).">
-          <TextInput name="startsAt" type="datetime-local" defaultValue={record?.startsAt ?? ""} />
+        <Field
+          label="Start date"
+          hint="Leave empty to start right now. If you set a time, it uses your computer’s local timezone."
+        >
+          <LocalDateTimeInput name="startsAt" defaultIso={record?.startsAt} />
         </Field>
-        <Field label="End date" hint="Leave empty to run until you stop it.">
-          <TextInput name="endsAt" type="datetime-local" defaultValue={record?.endsAt ?? ""} />
+        <Field label="End date" hint="Leave empty to run until you stop it. Times use your computer’s local timezone.">
+          <LocalDateTimeInput name="endsAt" defaultIso={record?.endsAt} />
         </Field>
         <Field label="Internal notes">
           <TextArea name="notes" defaultValue={record?.notes ?? ""} placeholder="Add optional notes for administrators." className="min-h-[120px]" />

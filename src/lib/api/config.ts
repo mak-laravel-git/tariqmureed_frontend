@@ -1,5 +1,7 @@
 import "server-only";
 
+import { siteTimezone } from "@/lib/site-timezone";
+
 const rawBaseUrl = (process.env.API_URL ?? "").trim().replace(/\/+$/, "");
 
 /**
@@ -17,5 +19,5 @@ export const apiConfig = {
   timeoutMs: Number(process.env.API_TIMEOUT_MS) || 8000,
   /** The admin dashboard waits longer: a slow answer is better there than a failed page or an unsaved change. */
   adminTimeoutMs: Math.max(30_000, Number(process.env.API_TIMEOUT_MS) || 0),
-  timezone: process.env.SITE_TIMEZONE?.trim() || "Asia/Dhaka",
+  timezone: siteTimezone,
 } as const;

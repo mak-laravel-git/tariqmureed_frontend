@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 
+import { siteTimezone } from "@/lib/site-timezone";
+
 interface TimeAgoProps {
   /** ISO 8601 timestamp. */
   iso: string;
@@ -9,30 +11,37 @@ interface TimeAgoProps {
 }
 
 const MINUTE = 60_000;
+const HOUR = 60;
 
-function relativeLabel(iso: string): string {
+/** Absolute calendar date in the site editorial timezone, e.g. "5 Dec 2026". */
+function absoluteLabel(iso: string): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: siteTimezone,
+  }).format(new Date(iso));
+}
+
+/**
+ * Hybrid label: relative under 24 hours, absolute Bangladesh date afterwards.
+ */
+function hybridLabel(iso: string): string {
   const minutes = Math.floor((Date.now() - new Date(iso).getTime()) / MINUTE);
 
   if (minutes < 2) {
     return "just now";
   }
-  if (minutes < 60) {
+  if (minutes < HOUR) {
     return `${minutes}m ago`;
   }
 
-  const hours = Math.floor(minutes / 60);
+  const hours = Math.floor(minutes / HOUR);
   if (hours < 24) {
     return `${hours}h ago`;
   }
 
-  return `${Math.floor(hours / 24)}d ago`;
-}
-
-/** Stable label used for server rendering and the first client render. */
-function staticLabel(iso: string): string {
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(
-    new Date(iso),
-  );
+  return absoluteLabel(iso);
 }
 
 function subscribe(onChange: () => void): () => void {
@@ -41,14 +50,15 @@ function subscribe(onChange: () => void): () => void {
 }
 
 /**
- * Relative timestamp ("4h ago") that stays correct after the page was cached:
- * the server renders a static date and the browser upgrades it to a live label.
+ * Hybrid timestamp that stays correct after the page was cached:
+ * the server renders a stable absolute date; the browser upgrades recent
+ * times to a live relative label ("4h ago") and older ones keep the absolute date.
  */
 export function TimeAgo({ iso, className }: TimeAgoProps) {
   const label = useSyncExternalStore(
     subscribe,
-    () => relativeLabel(iso),
-    () => staticLabel(iso),
+    () => hybridLabel(iso),
+    () => absoluteLabel(iso),
   );
 
   return (
