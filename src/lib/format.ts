@@ -1,5 +1,5 @@
-import { apiConfig } from "@/lib/api/config";
 import { formatMoment } from "@/lib/moment";
+import { siteTimezone } from "@/lib/site-timezone";
 
 // Match times are shown in the visitor's own time zone: use <MatchTime> for those.
 
@@ -22,12 +22,12 @@ export function formatMatchDay(iso: string): string {
     : new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(day);
 }
 
-/** "18 June 2026" */
+/** "18 June 2026" in the site editorial timezone. */
 export function formatPublishedDate(iso: string): string {
   return new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "long",
     year: "numeric",
-    timeZone: apiConfig.timezone,
+    timeZone: siteTimezone,
   }).format(new Date(iso));
 }
