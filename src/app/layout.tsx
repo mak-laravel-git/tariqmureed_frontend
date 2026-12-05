@@ -55,10 +55,21 @@ export const viewport: Viewport = {
   themeColor: "#fed402",
 };
 
+/**
+ * Next 16 + React 19 can park streamed Suspense reveals on requestAnimationFrame. In a hidden or occluded
+ * document that frame never runs, so fallbacks stay forever while real HTML sits in hidden #S:* slots.
+ * Seed $RT when hidden (so $RC uses setTimeout) and flush $RB when the tab becomes visible again.
+ * @see https://github.com/vercel/next.js/issues/95588
+ */
+const suspenseRevealFix = `(function(){function flush(){try{if(typeof window.$RV==="function"&&Array.isArray(window.$RB)&&window.$RB.length)window.$RV(window.$RB)}catch(e){}}if(document.visibilityState==="hidden")window.$RT=performance.now();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"&&typeof window.$RT!=="number")window.$RT=performance.now();if(document.visibilityState==="visible")flush()});window.addEventListener("load",flush)})();`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${barlowCondensed.variable} h-full`}>
-      <body suppressHydrationWarning className="flex min-h-full flex-col font-sans text-ink">{children}</body>
+      <body suppressHydrationWarning className="flex min-h-full flex-col font-sans text-ink">
+        <script dangerouslySetInnerHTML={{ __html: suspenseRevealFix }} />
+        {children}
+      </body>
     </html>
   );
 }

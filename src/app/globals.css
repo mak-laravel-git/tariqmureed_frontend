@@ -45,6 +45,7 @@ body {
     transform: scale(1);
     opacity: 0.7;
   }
+
   75%,
   100% {
     transform: scale(2.4);
@@ -57,33 +58,43 @@ body {
 }
 
 /*
- * A Google ad place takes no room until Google fills it, so a place Google leaves empty shows no blank box. The unit
- * itself stays in the page until Google answers: it needs its width to choose an ad.
+ * A Google ad place takes no room until Google fills it, so a place Google leaves empty (or never answers) shows no
+ * blank box. The unit stays in the page for width so AdSense can choose a size, but height is collapsed until filled.
  */
 .google-ad:not(:has(ins[data-ad-status="filled"])) {
   margin-block: 0;
   padding-block: 0;
+  height: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: none;
 }
 
-.google-ad:not(:has(ins[data-ad-status="filled"])) > p,
+.google-ad:not(:has(ins[data-ad-status="filled"])) ins {
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+}
+
+.google-ad:not(:has(ins[data-ad-status="filled"]))>p,
 .google-ad:has(ins[data-ad-status="unfilled"]),
 .ad-band:not(:has(.ad-sample)):has(.google-ad ins[data-ad-status="unfilled"]) {
   display: none;
 }
 
-.ad-band:has(.google-ad):not(:has(.ad-sample)):not(:has(ins[data-ad-status="filled"])) > * {
+.ad-band:has(.google-ad):not(:has(.ad-sample)):not(:has(ins[data-ad-status="filled"]))>* {
   padding-block: 0;
 }
 
 /* While a sample ad stands in, the Google unit waits out of sight, as wide as the place, and then takes over. */
-.ad-place:not(:has(ins[data-ad-status="filled"])) > .google-ad {
+.ad-place:not(:has(ins[data-ad-status="filled"]))>.google-ad {
   position: absolute;
   inset-inline: 0;
   top: 0;
   visibility: hidden;
 }
 
-.ad-place:has(ins[data-ad-status="filled"]) > .ad-sample {
+.ad-place:has(ins[data-ad-status="filled"])>.ad-sample {
   display: none;
 }
 
@@ -92,6 +103,7 @@ body {
   from {
     transform: translateX(0);
   }
+
   to {
     transform: translateX(-50%);
   }
@@ -106,6 +118,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .live-ping,
   .ticker-track {
     animation: none;
@@ -131,7 +144,7 @@ body {
   overflow-wrap: break-word;
 }
 
-.story-editor > * + * {
+.story-editor>*+* {
   margin-top: 1rem;
 }
 
@@ -190,7 +203,7 @@ body {
 
 /* The wrapper the editor puts around a table. */
 .story-editor .tableWrapper,
-.story-editor > table {
+.story-editor>table {
   clear: both;
   overflow-x: auto;
 }
