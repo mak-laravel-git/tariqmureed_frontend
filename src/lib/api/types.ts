@@ -276,6 +276,9 @@ export interface ArticleBlock {
   ordered?: boolean;
   /** image and video: the address. */
   src?: string;
+  /** image and video: the photo or video credit, and for a video its caption (a picture's caption is its text). */
+  caption?: string;
+  credit?: string;
   /** image and video: where it stands, and how wide. Left and right let the text run beside it on wider screens. */
   align?: MediaAlign;
   size?: MediaSize;
