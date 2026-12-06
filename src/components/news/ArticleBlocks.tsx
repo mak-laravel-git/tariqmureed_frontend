@@ -59,6 +59,20 @@ export function VideoPlayer({ block }: { block: ArticleBlock }) {
   );
 }
 
+/** The words under a picture or video: the caption, then the credit in a lighter colour. */
+export function MediaCaption({ caption, credit }: { caption?: string; credit?: string }) {
+  if (!caption && !credit) {
+    return null;
+  }
+
+  return (
+    <figcaption className="text-sm text-[#71717b]">
+      {caption}
+      {credit && <span className={caption ? "pl-1 text-[#a1a1aa]" : undefined}>{credit}</span>}
+    </figcaption>
+  );
+}
+
 function Block({ block, title }: { block: ArticleBlock; title: string }) {
   switch (block.type) {
     case "lead":
@@ -91,7 +105,7 @@ function Block({ block, title }: { block: ArticleBlock; title: string }) {
         <figure className={cn("flex flex-col gap-2", placement(block))}>
           {/* eslint-disable-next-line @next/next/no-img-element -- editors may link any image host */}
           <img src={block.src} alt={block.text || title} title={block.text || title} className="h-auto w-full rounded-lg" loading="lazy" />
-          {block.text && <figcaption className="text-sm text-[#71717b]">{block.text}</figcaption>}
+          <MediaCaption caption={block.text} credit={block.credit} />
         </figure>
       ) : null;
     case "video": {
@@ -100,8 +114,9 @@ function Block({ block, title }: { block: ArticleBlock; title: string }) {
       }
 
       return videoEmbedUrl(block.src) || isVideoFile(block.src) ? (
-        <figure className={placement(block)}>
+        <figure className={cn("flex flex-col gap-2", placement(block))}>
           <VideoPlayer block={block} />
+          <MediaCaption caption={block.caption} credit={block.credit} />
         </figure>
       ) : (
         <a href={block.src} title="Watch the video" className="block font-semibold underline decoration-[#facc15] underline-offset-4">

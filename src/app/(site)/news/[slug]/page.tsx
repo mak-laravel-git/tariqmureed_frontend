@@ -129,7 +129,12 @@ async function ArticleContent({ params }: { params: Promise<{ slug: string }> })
             sizes="(min-width: 1320px) 1320px, 100vw"
           />
         </div>
-        {article.caption && <figcaption className="text-xs leading-4 text-[#71717b]">{article.caption}</figcaption>}
+        {(article.caption || article.credit) && (
+          <figcaption className="text-xs leading-4 text-[#71717b]">
+            {article.caption}
+            {article.credit && <span className={article.caption ? "pl-1 text-[#a1a1aa]" : undefined}>{article.credit}</span>}
+          </figcaption>
+        )}
       </figure>
 
       <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_240px]">

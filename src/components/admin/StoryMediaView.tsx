@@ -3,7 +3,7 @@
 import { type NodeViewProps, NodeViewWrapper } from "@tiptap/react";
 import { createContext, type MouseEvent, useContext } from "react";
 
-import { isVideoFile, placement, VideoPlayer } from "@/components/news/ArticleBlocks";
+import { isVideoFile, MediaCaption, placement, VideoPlayer } from "@/components/news/ArticleBlocks";
 import { videoEmbedUrl } from "@/components/news/RichText";
 import type { StoryMedia } from "@/lib/admin/article-media";
 import type { MediaAlign, MediaSize } from "@/lib/api/types";
@@ -118,7 +118,7 @@ export function StoryMediaView({ node, selected, updateAttributes, deleteNode, g
         ) : (
           <div className="rounded-lg border border-line bg-surface px-3 py-6 text-center text-xs break-all text-muted">Video link: {media.src}</div>
         )}
-        {image && media.alt && <figcaption className="text-sm text-[#71717b]">{media.alt}</figcaption>}
+        <MediaCaption caption={media.alt} credit={media.credit} />
       </figure>
     </NodeViewWrapper>
   );

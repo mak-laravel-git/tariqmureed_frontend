@@ -155,7 +155,9 @@ export function MediaDialog({ media, onSave, onClose }: MediaDialogProps) {
 
   const block: ArticleBlock = {
     type: item.kind,
-    text: item.alt,
+    text: image ? item.alt : "Video",
+    caption: image ? undefined : item.alt,
+    credit: item.credit || undefined,
     src: item.src,
     align: item.align,
     size: item.size,
@@ -260,12 +262,14 @@ export function MediaDialog({ media, onSave, onClose }: MediaDialogProps) {
             <>
               <div className="grid gap-5 md:grid-cols-[280px_minmax(0,1fr)]">
                 <div className="flex flex-col gap-4">
-                  {image && (
-                    <label className="block">
-                      <span className="mb-2 block text-xs leading-4 font-semibold text-ink">Description (shown under the picture)</span>
-                      <TextInput value={item.alt} maxLength={250} onChange={(event) => setItem((current) => ({ ...current, alt: event.target.value }))} onKeyDown={(event) => event.key === "Enter" && event.preventDefault()} placeholder="What is in the picture?" />
-                    </label>
-                  )}
+                  <label className="block">
+                    <span className="mb-2 block text-xs leading-4 font-semibold text-ink">Caption (shown under the {image ? "picture" : "video"})</span>
+                    <TextInput value={item.alt} maxLength={250} onChange={(event) => setItem((current) => ({ ...current, alt: event.target.value }))} onKeyDown={(event) => event.key === "Enter" && event.preventDefault()} placeholder={image ? "What is in the picture?" : "What is in the video?"} />
+                  </label>
+                  <label className="block">
+                    <span className="mb-2 block text-xs leading-4 font-semibold text-ink">Credit (optional)</span>
+                    <TextInput value={item.credit} maxLength={150} onChange={(event) => setItem((current) => ({ ...current, credit: event.target.value }))} onKeyDown={(event) => event.key === "Enter" && event.preventDefault()} placeholder={image ? "Photo: ..." : "Video: ..."} />
+                  </label>
 
                   <Choices label="Position" options={positions} value={item.align} onChange={align} />
                   <Choices label="Size" options={sizes} value={item.size} onChange={(size) => setItem((current) => ({ ...current, size }))} disabled={item.align === "center" ? [] : ["full"]} />
