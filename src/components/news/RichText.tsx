@@ -27,27 +27,3 @@ function draw(nodes: InlineNode[]): ReactNode[] {
 export function renderInline(text: string): ReactNode[] {
   return draw(parseInline(text));
 }
-
-/** YouTube and Vimeo watch links turned into embeddable players; anything else is shown as a plain link. */
-export function videoEmbedUrl(address: string): string | null {
-  try {
-    const url = new URL(address);
-    const host = url.hostname.replace(/^www\./, "");
-
-    if (host === "youtu.be") {
-      return `https://www.youtube-nocookie.com/embed/${url.pathname.slice(1)}`;
-    }
-
-    if (host === "youtube.com" && url.searchParams.get("v")) {
-      return `https://www.youtube-nocookie.com/embed/${url.searchParams.get("v")}`;
-    }
-
-    if (host === "vimeo.com" && /^\/\d+$/.test(url.pathname)) {
-      return `https://player.vimeo.com/video${url.pathname}`;
-    }
-  } catch {
-    return null;
-  }
-
-  return null;
-}

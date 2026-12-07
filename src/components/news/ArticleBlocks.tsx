@@ -1,17 +1,14 @@
-import { renderInline, videoEmbedUrl } from "@/components/news/RichText";
+import { PostFrame } from "@/components/news/PostFrame";
+import { renderInline } from "@/components/news/RichText";
 import { headingBar } from "@/components/ui/headingBar";
 import type { ArticleBlock } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
+import { isFrameable, isVideoFile, videoEmbed } from "@/lib/video";
 
 /*
  * The story text of an article, as the website and the editor's preview draw it. Nothing here runs on the server
  * only, so the preview can use it in the browser.
  */
-
-/** A video file the browser can play itself, as opposed to a page such as a YouTube link. */
-export function isVideoFile(address: string): boolean {
-  return /\.(mp4|webm)(\?.*)?$/i.test(address);
-}
 
 /**
  * Where a picture or video stands. Phones always give it the full width; from tablets up, a small or medium one on
@@ -29,17 +26,44 @@ export function placement({ align = "center", size = "full" }: Pick<ArticleBlock
   return cn("w-full", align === "left" ? "sm:float-left sm:mr-6 sm:mb-2" : "sm:float-right sm:mb-2 sm:ml-6", size === "small" ? "sm:w-1/3" : "sm:w-1/2");
 }
 
-/** The video player for a block: an uploaded file, or a YouTube or Vimeo address. Null for any other address. */
+/** Whether the story can show this video itself rather than only link to it. */
+export function isPlayable(block: Pick<ArticleBlock, "src" | "embed">): boolean {
+  const source = block.src ?? "";
+
+  return block.embed ? isFrameable(source) : videoEmbed(source) !== null || isVideoFile(source);
+}
+
+/** A player of another website. An upright one is kept narrow, or it would be taller than the screen. */
+function Frame({ src, ratio, foreign }: { src: string; ratio: string; foreign?: boolean }) {
+  return (
+    <div className={cn("relative mx-auto w-full overflow-hidden rounded-lg bg-black", ratio === "9:16" && "max-w-[360px]")} style={{ aspectRatio: ratio.replace(":", " / ") }}>
+      <iframe
+        src={src}
+        title="Video"
+        allowFullScreen
+        allow="accelerometer; autoplay; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share"
+        referrerPolicy="strict-origin-when-cross-origin"
+        // A player from an unknown site may run, but may not move or take over the page around it.
+        sandbox={foreign ? "allow-scripts allow-same-origin allow-presentation allow-popups" : undefined}
+        loading="lazy"
+        className="absolute inset-0 size-full"
+      />
+    </div>
+  );
+}
+
+/** The video player for a block: a file, a video site's link or another site's embed. Null for any other address. */
 export function VideoPlayer({ block }: { block: ArticleBlock }) {
   const source = block.src ?? "";
-  const embed = videoEmbedUrl(source);
+
+  if (block.embed) {
+    return isFrameable(source) ? <Frame src={source} ratio={block.ratio ?? "16:9"} foreign /> : null;
+  }
+
+  const embed = videoEmbed(source);
 
   if (embed) {
-    return (
-      <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
-        <iframe src={embed} title="Video" allowFullScreen loading="lazy" className="absolute inset-0 size-full" />
-      </div>
-    );
+    return embed.post ? <PostFrame key={embed.src} src={embed.src} post={embed.post} /> : <Frame src={embed.src} ratio={block.ratio ?? embed.ratio} />;
   }
 
   if (!isVideoFile(source)) {
@@ -113,7 +137,7 @@ function Block({ block, title }: { block: ArticleBlock; title: string }) {
         return null;
       }
 
-      return videoEmbedUrl(block.src) || isVideoFile(block.src) ? (
+      return isPlayable(block) ? (
         <figure className={cn("flex flex-col gap-2", placement(block))}>
           <VideoPlayer block={block} />
           <MediaCaption caption={block.caption} credit={block.credit} />

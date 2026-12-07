@@ -60,9 +60,9 @@ export function VideoUpload({ onUploaded }: { onUploaded: (asset: MediaAsset) =>
       <button type="button" onClick={() => input.current?.click()} disabled={progress !== null} className={primaryButtonClass("h-9 px-3 text-xs")}>
         {progress === null ? "Upload video" : progress < 100 ? `Uploading… ${progress}%` : "Saving…"}
       </button>
-      <input ref={input} type="file" accept="video/mp4,video/webm" onChange={upload} className="sr-only" tabIndex={-1} aria-label="Upload a video file" />
+      <input ref={input} type="file" accept="video/mp4,video/webm,video/quicktime,video/x-m4v,.mov,.m4v" onChange={upload} className="sr-only" tabIndex={-1} aria-label="Upload a video file" />
       {progress !== null && <progress value={progress} max={100} aria-label="Upload progress" className="h-1.5 w-48 accent-[#fed402]" />}
-      <p className="text-[11px] leading-4 text-muted">MP4 or WebM, 100 MB at most.</p>
+      <p className="text-[11px] leading-4 text-muted">MP4, WebM, MOV or M4V, 100 MB at most.</p>
       {error && (
         <p role="alert" className="text-xs text-live">
           {error}

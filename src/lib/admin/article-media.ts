@@ -16,6 +16,8 @@ export interface StoryMedia {
   credit: string;
   align: MediaAlign;
   size: MediaSize;
+  /** Videos only: the address is another site's player, taken from its embed code. */
+  embed: boolean;
   /** Videos only; null keeps the video's own shape. */
   ratio: VideoRatio | null;
   focus: { x: number; y: number };
@@ -28,6 +30,7 @@ export const emptyMedia = (kind: MediaKind): StoryMedia => ({
   credit: "",
   align: "center",
   size: "full",
+  embed: false,
   ratio: null,
   focus: { x: 50, y: 50 },
 });
@@ -56,6 +59,7 @@ export function parseMediaLine(line: string): StoryMedia | null {
     credit: (values.credit ?? "").trim(),
     align: oneOf(values.align, ["left", "center", "right"] as const) ?? "center",
     size: oneOf(values.size, ["small", "medium", "full"] as const) ?? "full",
+    embed: Boolean(video) && values.embed === "yes",
     ratio: oneOf(values.ratio, ["16:9", "4:3", "1:1", "9:16"] as const) ?? null,
     focus: point ? { x: Math.min(Number(point[1]), 100), y: Math.min(Number(point[2]), 100) } : { x: 50, y: 50 },
   };
@@ -73,6 +77,7 @@ export function writeMedia(media: StoryMedia): string {
   const quoted = (value: string) => `"${value.replace(/["{}\r\n<>]+/g, " ").trim()}"`;
   const credit = media.credit.replace(/["{}\r\n<>]+/g, " ").trim();
   const options = [
+    ...(media.kind === "video" && media.embed ? ["embed=yes"] : []),
     ...(media.align !== "center" || media.size !== "full" ? [`align=${media.align}`, `size=${media.size}`] : []),
     ...(media.kind === "video" && media.ratio ? [`ratio=${media.ratio}`, `focus=${media.focus.x},${media.focus.y}`] : []),
     ...(media.kind === "video" && description ? [`caption=${quoted(description)}`] : []),

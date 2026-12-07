@@ -3,12 +3,12 @@
 import { type ChangeEvent, useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 
-import { listMediaAction, uploadImageAction } from "@/app/admin/actions";
-import { ArticleBlocks, isVideoFile } from "@/components/news/ArticleBlocks";
-import { videoEmbedUrl } from "@/components/news/RichText";
+import { listMediaAction, resolveVideoLinkAction, uploadImageAction } from "@/app/admin/actions";
+import { ArticleBlocks } from "@/components/news/ArticleBlocks";
 import type { StoryMedia } from "@/lib/admin/article-media";
 import type { MediaAsset } from "@/lib/admin/types";
 import type { ArticleBlock, MediaAlign, MediaSize, VideoRatio } from "@/lib/api/types";
+import { isShortVideoLink, isVideoFile, readVideoInput, videoEmbed, type VideoInput } from "@/lib/video";
 
 import { primaryButtonClass, secondaryButtonClass, SelectInput, TextInput } from "./AdminUi";
 import { useImageCrop } from "./ImageField";
@@ -105,8 +105,8 @@ export function MediaDialog({ media, onSave, onClose }: MediaDialogProps) {
     };
   }, [media.kind]);
 
-  const choose = (src: string, description = "") => {
-    setItem((current) => ({ ...current, src, alt: current.alt || description, ratio: null, focus: { x: 50, y: 50 } }));
+  const choose = (src: string, { embed = false, ratio = null }: Partial<Omit<VideoInput, "src">> = {}) => {
+    setItem((current) => ({ ...current, src, embed, ratio, focus: { x: 50, y: 50 } }));
     setPicking(false);
     setError("");
     crop.clearNotice();
@@ -114,15 +114,44 @@ export function MediaDialog({ media, onSave, onClose }: MediaDialogProps) {
 
   const applyLink = () => {
     const address = link.trim();
-    const usable = image ? /^(https?:\/\/|\/)\S+$/i.test(address) : Boolean(videoEmbedUrl(address)) || (/^(https?:\/\/|\/)\S+$/i.test(address) && isVideoFile(address));
 
-    if (!usable) {
-      setError(image ? "Paste an address that starts with https://" : "Paste a YouTube or Vimeo link, or the address of an MP4 or WebM file.");
+    if (image) {
+      if (/^(https?:\/\/|\/)\S+$/i.test(address)) {
+        choose(address);
+      } else {
+        setError("Paste an address that starts with https://");
+      }
 
       return;
     }
 
-    choose(address);
+    const video = readVideoInput(address, window.location.hostname);
+
+    if (!video) {
+      setError("This cannot be played here. Paste a link from YouTube, Vimeo, Facebook, Instagram, TikTok, X, Dailymotion, Streamable or Google Drive, the address of a video file, or another site's embed code (<iframe …>).");
+
+      return;
+    }
+
+    if (!isShortVideoLink(video.src)) {
+      choose(video.src, video);
+
+      return;
+    }
+
+    setError("");
+
+    // The players cannot open a short link, so the server finds the full address first.
+    startUpload(async () => {
+      const result = await resolveVideoLinkAction(video.src);
+      const full = result.url ? readVideoInput(result.url) : null;
+
+      if (full && !isShortVideoLink(full.src)) {
+        choose(full.src, full);
+      } else {
+        setError(result.error ?? "That link could not be opened. Open it in your browser, then copy the full address from there.");
+      }
+    });
   };
 
   const uploadImage = (event: ChangeEvent<HTMLInputElement>) => {
@@ -161,11 +190,13 @@ export function MediaDialog({ media, onSave, onClose }: MediaDialogProps) {
     src: item.src,
     align: item.align,
     size: item.size,
+    embed: item.embed,
     ratio: item.ratio ?? undefined,
     focus: item.focus,
   };
   const usable = (assets ?? []).filter((asset) => asset.url);
-  const uploadedVideo = !image && isVideoFile(item.src) && !videoEmbedUrl(item.src);
+  const player = image || item.embed ? null : videoEmbed(item.src);
+  const uploadedVideo = !image && !item.embed && !player && isVideoFile(item.src);
 
   return createPortal(
     <>
@@ -209,16 +240,16 @@ export function MediaDialog({ media, onSave, onClose }: MediaDialogProps) {
                 )}
                 <div className="flex min-w-[240px] flex-1 gap-2">
                   <TextInput
-                    type="url"
-                    aria-label={image ? "Image address" : "Video link"}
+                    type={image ? "url" : "text"}
+                    aria-label={image ? "Image address" : "Video link or embed code"}
                     value={link}
                     onChange={(event) => setLink(event.target.value)}
                     onKeyDown={(event) => event.key === "Enter" && (event.preventDefault(), applyLink())}
-                    placeholder={image ? "…or paste an image address (https://…)" : "…or paste a YouTube or Vimeo link"}
+                    placeholder={image ? "…or paste an image address (https://…)" : "…or paste a video link or embed code"}
                     className="h-9"
                   />
-                  <button type="button" onClick={applyLink} disabled={!link.trim()} className={secondaryButtonClass("h-9 shrink-0 px-3 text-xs disabled:cursor-not-allowed disabled:opacity-40")}>
-                    Use link
+                  <button type="button" onClick={applyLink} disabled={!link.trim() || uploading} className={secondaryButtonClass("h-9 shrink-0 px-3 text-xs disabled:cursor-not-allowed disabled:opacity-40")}>
+                    {uploading && !image ? "Checking…" : "Use link"}
                   </button>
                 </div>
               </div>
@@ -315,8 +346,20 @@ export function MediaDialog({ media, onSave, onClose }: MediaDialogProps) {
                         ))}
                       {item.ratio && <p className="text-[11px] leading-4 text-muted">Only what is shown changes; the video file stays as it is.</p>}
                     </div>
+                  ) : player?.post ? (
+                    <p className="text-[11px] leading-4 text-muted">The post is shown with its own height.</p>
                   ) : (
-                    <p className="text-[11px] leading-4 text-muted">Cropping is possible for uploaded videos, not for YouTube or Vimeo.</p>
+                    <label className="block">
+                      <span className="mb-2 block text-xs leading-4 font-semibold text-ink">Player shape</span>
+                      <SelectInput value={item.ratio ?? ""} onChange={(event) => setItem((current) => ({ ...current, ratio: (event.target.value || null) as VideoRatio | null }))}>
+                        <option value="">Automatic ({player?.ratio ?? "16:9"})</option>
+                        {ratios.map((ratio) => (
+                          <option key={ratio} value={ratio}>
+                            {ratio}
+                          </option>
+                        ))}
+                      </SelectInput>
+                    </label>
                   )}
                 </div>
 

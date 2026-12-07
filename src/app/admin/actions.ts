@@ -19,7 +19,7 @@ import {
   getImageSource,
   getMedia,
   getStaffQrToken,
-  previewArticle,
+  previewArticle, resolveVideoLink,
   saveEmployeeIdPrefix,
   pageLabels,
   resetPage,
@@ -679,6 +679,17 @@ export async function listMediaAction(type: "image" | "video"): Promise<{ assets
     unstable_rethrow(error);
 
     return { error: failure(error, "The Media Library could not be loaded.").message };
+  }
+}
+
+/** The full address behind a Facebook or TikTok short link. */
+export async function resolveVideoLinkAction(link: string): Promise<{ url?: string; error?: string }> {
+  try {
+    return await resolveVideoLink(link);
+  } catch (error) {
+    unstable_rethrow(error);
+
+    return { error: failure(error, "That link could not be opened.").message };
   }
 }
 
