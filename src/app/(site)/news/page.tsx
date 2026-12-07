@@ -14,14 +14,24 @@ import { firstParam, pageHref, type SearchParams } from "@/lib/url";
 import { pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/cn";
 
-export function generateMetadata(): Promise<Metadata> {
+const PAGE_SIZE = 8;
+
+export async function generateMetadata(props: PageProps<"/news">): Promise<Metadata> {
+  const category = firstParam((await props.searchParams).category);
+  // A category with nothing in it yet is an empty page: search engines are asked to leave it until it has a story.
+  const empty = category
+    ? await getNewsPage(category, PAGE_SIZE).then(
+        (page) => !page.featured && page.articles.length === 0,
+        () => false,
+      )
+    : false;
+
   return pageMetadata("/news", {
     title: "Latest Cricket News and Analysis",
     description: "Latest cricket news from TMN Sport: breaking stories, match reports, sharp analysis and original reporting from across the world of cricket.",
+    noindex: empty,
   });
 }
-
-const PAGE_SIZE = 8;
 
 async function NewsBody({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const params = await searchParams;
@@ -32,6 +42,7 @@ async function NewsBody({ searchParams }: { searchParams: Promise<SearchParams> 
 
   const page = await getNewsPage(category, limit);
   const hasMore = page.total > page.articles.length;
+  const hasStories = page.featured !== null || page.articles.length > 0;
 
   return (
     <Container className="pt-6 pb-10 md:pb-[74px]">
@@ -45,7 +56,7 @@ async function NewsBody({ searchParams }: { searchParams: Promise<SearchParams> 
             ))}
           </div>
 
-          {!page.featured && page.articles.length === 0 && (
+          {!hasStories && (
             <p className="rounded-[4px] border border-line bg-white px-5 py-14 text-center text-sm text-muted">
               {category ? "No stories in this category yet." : "No stories yet."}
             </p>
@@ -64,7 +75,8 @@ async function NewsBody({ searchParams }: { searchParams: Promise<SearchParams> 
         </div>
 
         <aside aria-label="Sidebar" className="flex flex-col gap-6 lg:self-start">
-          <AdSlot placement="news-sidebar" />
+          {/* AdSense does not allow advertisements on a page without content. */}
+          {hasStories && <AdSlot placement="news-sidebar" />}
 
           <section className="rounded-lg bg-[#f4f4f5] p-6">
             <h2 className={cn(headingBar, "text-lg leading-7 font-black text-[#09090b]")}>Get Daily Briefing</h2>

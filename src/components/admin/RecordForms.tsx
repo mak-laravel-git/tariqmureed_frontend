@@ -69,7 +69,7 @@ export function GenericRecordForm({
           <div className="flex flex-col gap-1.5">
             <Toggle name="showInFooter" label="Show in the website footer" defaultChecked={record?.showInFooter ?? false} />
             <p className="text-[11px] leading-4 text-muted">
-              Lists this category under “Categories” in the footer of every page. Only active categories are listed.
+              Lists this category under “Categories” in the footer of every page, once it is active and has a published story.
             </p>
           </div>
         )}
