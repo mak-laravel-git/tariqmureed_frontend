@@ -3,11 +3,11 @@
 import { type NodeViewProps, NodeViewWrapper } from "@tiptap/react";
 import { createContext, type MouseEvent, useContext } from "react";
 
-import { isVideoFile, MediaCaption, placement, VideoPlayer } from "@/components/news/ArticleBlocks";
-import { videoEmbedUrl } from "@/components/news/RichText";
+import { isPlayable, MediaCaption, placement, VideoPlayer } from "@/components/news/ArticleBlocks";
 import type { StoryMedia } from "@/lib/admin/article-media";
 import type { MediaAlign, MediaSize } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
+import { isVideoFile, videoEmbed } from "@/lib/video";
 
 /** What the editor does for a chosen picture or video. */
 export interface MediaActions {
@@ -57,8 +57,8 @@ export function StoryMediaView({ node, selected, updateAttributes, deleteNode, g
   const actions = useContext(MediaActionsContext) as MediaActions;
   const media = node.attrs as StoryMedia;
   const image = media.kind === "image";
-  const playable = Boolean(videoEmbedUrl(media.src)) || isVideoFile(media.src);
-  const uploadedVideo = !image && isVideoFile(media.src) && !videoEmbedUrl(media.src);
+  const playable = isPlayable(media);
+  const uploadedVideo = !image && !media.embed && !videoEmbed(media.src) && isVideoFile(media.src);
 
   const chosen = selected && actions.engaged;
   const position = () => getPos() ?? 0;
@@ -113,7 +113,7 @@ export function StoryMediaView({ node, selected, updateAttributes, deleteNode, g
         ) : playable ? (
           // A click chooses the video here; it is played in the preview and on the website.
           <div className="pointer-events-none">
-            <VideoPlayer block={{ type: "video", text: "", src: media.src, ratio: media.ratio ?? undefined, focus: media.focus }} />
+            <VideoPlayer block={{ type: "video", text: "", src: media.src, embed: media.embed, ratio: media.ratio ?? undefined, focus: media.focus }} />
           </div>
         ) : (
           <div className="rounded-lg border border-line bg-surface px-3 py-6 text-center text-xs break-all text-muted">Video link: {media.src}</div>

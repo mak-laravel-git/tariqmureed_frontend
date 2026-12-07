@@ -319,6 +319,11 @@ export async function previewArticle(body: string): Promise<ArticleBlock[]> {
   });
 }
 
+/** The full address behind a short video link (POST /admin/articles/video-link). */
+export async function resolveVideoLink(url: string): Promise<{ url: string }> {
+  return adminRequest<{ url: string }>("articles/video-link", { method: "POST", body: { url }, fallback: () => ({ url }) });
+}
+
 export async function deleteMedia(id: string): Promise<void> {
   await adminRequest<null>(`media/${encodeURIComponent(id)}`, {
     method: "DELETE",
