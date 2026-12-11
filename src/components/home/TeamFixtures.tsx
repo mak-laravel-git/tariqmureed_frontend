@@ -128,7 +128,7 @@ export async function TeamFixtures({ searchParams }: TeamFixturesProps) {
             return (
               <Link
                 key={team.slug}
-                href={pageHref(params, { team: active ? null : team.slug }, "team-fixtures")}
+                href={pageHref(params, { team: team.slug }, "team-fixtures")}
                 replace
                 scroll={false}
                 aria-current={active ? "true" : undefined}
@@ -143,6 +143,16 @@ export async function TeamFixtures({ searchParams }: TeamFixturesProps) {
               </Link>
             );
           })}
+          {activeSlug && (
+            <Link
+              href={pageHref(params, { team: null }, "team-fixtures")}
+              replace
+              scroll={false}
+              className="shrink-0 rounded-[4px] border border-line bg-white px-4 py-2 text-[13px] leading-[19.5px] font-semibold whitespace-nowrap text-ink transition-colors hover:border-ink"
+            >
+              Clear filter
+            </Link>
+          )}
           <Link
             href="/teams"
             className="shrink-0 rounded-[4px] border border-ink bg-gold px-4 py-2 text-[13px] leading-[19.5px] font-bold whitespace-nowrap text-ink transition-colors hover:bg-ink hover:text-white"
