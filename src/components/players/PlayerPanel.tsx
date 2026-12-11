@@ -4,8 +4,8 @@ import Link from "@/components/ui/Link";
 import { PlayerAvatar } from "@/components/ui/PlayerPhoto";
 import { cn } from "@/lib/cn";
 
-/** A pale wash of the brand yellow behind head shots, on the cards and the profile header. */
-export const playerBackdrop = "bg-gradient-to-b from-[#ffef9e] to-[#fffcee]";
+/** Section gray behind head shots, on the cards and the profile header. */
+export const playerBackdrop = "bg-surface";
 
 interface PlayerPanelProps {
   slug: string;
@@ -41,7 +41,7 @@ export function PlayerPanel({ slug, name, image, role, heading: Heading, compact
       {tag && <span className="absolute top-3 right-3">{tag}</span>}
 
       <div className="flex w-full flex-col items-center">
-        <p className="text-[11px] leading-4 font-bold tracking-[0.8px] text-[#7a5a00] uppercase">{role}</p>
+        <p className="text-[11px] leading-4 font-bold tracking-[0.8px] text-muted uppercase">{role}</p>
         <Heading className="max-w-full text-base leading-6 font-bold break-words text-ink group-hover:underline sm:text-lg">
           {name}
         </Heading>

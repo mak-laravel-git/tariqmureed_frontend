@@ -1,91 +1,139 @@
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Container } from "@/components/ui/Container";
 import Link from "@/components/ui/Link";
+import { LiveDot } from "@/components/ui/LiveDot";
 import { ScoreText } from "@/components/ui/ScoreText";
 import { TeamBadge } from "@/components/ui/TeamBadge";
-import { TimeAgo } from "@/components/ui/TimeAgo";
-import { headingBar } from "@/components/ui/headingBar";
-import type { MatchDetail, MatchSide } from "@/lib/api/types";
+import type { MatchDetail, MatchSide, MatchState } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { formatMatchDay } from "@/lib/format";
 
-function ScorePanel({ side }: { side: MatchSide }) {
-  const hasScore = Boolean(side.score);
+function statusLabel(state: MatchState): string {
+  switch (state) {
+    case "live":
+      return "In progress";
+    case "break":
+      return "Break";
+    case "result":
+      return "Result";
+    case "upcoming":
+      return "Upcoming";
+  }
+}
+
+function StatusBadge({ state }: { state: MatchState }) {
+  const live = state === "live" || state === "break";
 
   return (
-    <div className="flex min-w-0 items-center justify-between gap-3 rounded-[4px] bg-chip p-4 sm:gap-4 sm:p-5">
-      <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
-        <TeamBadge team={side.team} size={48} />
-        <p className="line-clamp-2 text-base leading-6 font-bold break-words text-ink">{side.team.name}</p>
-      </div>
-      <div className="shrink-0 text-right">
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-[10px] leading-[15px] font-black tracking-[1.2px] uppercase",
+        live
+          ? "bg-live text-white"
+          : state === "result"
+            ? "bg-win/12 text-win"
+            : "bg-ink text-white",
+      )}
+    >
+      {live && <LiveDot tone="white" pulse={false} size={5} />}
+      {statusLabel(state)}
+    </span>
+  );
+}
+
+function BatCue() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 shrink-0 text-ink" fill="currentColor">
+      <path d="M13.6 1.1a1.4 1.4 0 0 1 2 2l-7.4 7.4-2.3.3.3-2.3 7.4-7.4ZM1 14.5l2.2-3.8 1.9 1.9L1 14.5Z" />
+    </svg>
+  );
+}
+
+function SideBlock({ side, align }: { side: MatchSide; align: "home" | "away" }) {
+  const hasScore = Boolean(side.score);
+  const isHome = align === "home";
+
+  const score = (
+    <div className={cn("min-w-0", isHome ? "text-left" : "text-right")}>
+      <p className="flex items-center gap-1.5 text-2xl leading-8 font-black text-ink sm:text-[34px] sm:leading-9">
+        {side.isBatting && <BatCue />}
         {hasScore ? (
+          <ScoreText score={side.score ?? ""} inlineFrom="xl" />
+        ) : (
+          <span className="text-lg font-bold sm:text-2xl">{side.note ?? "Yet to bat"}</span>
+        )}
+      </p>
+      {side.overs && <p className="text-[11px] leading-4 text-muted">{side.overs} overs</p>}
+    </div>
+  );
+
+  const flag = <TeamBadge team={side.team} size={72} rectangularFlag />;
+
+  return (
+    <div className={cn("flex min-w-0 flex-col gap-2", isHome ? "items-start" : "items-end")}>
+      {/* Home: flag → score. Away: score → flag (mirrored), matching the Match Centre reference. */}
+      <div className="flex items-center gap-3 sm:gap-4">
+        {isHome ? (
           <>
-            <p className="text-xl leading-7 font-bold text-ink sm:text-[30px] sm:leading-9">
-              <ScoreText score={side.score ?? ""} inlineFrom="xl" />
-            </p>
-            {side.overs && <p className="text-xs leading-4 text-[#9f9fa9]">{side.overs} overs</p>}
+            {flag}
+            {score}
           </>
         ) : (
-          <p className="text-base leading-6 font-bold text-ink sm:text-[30px] sm:leading-9">{side.note ?? "Yet to bat"}</p>
+          <>
+            {score}
+            {flag}
+          </>
         )}
       </div>
+      <p
+        className={cn(
+          "max-w-full truncate font-display text-[12px] leading-4 font-bold tracking-[0.6px] text-ink uppercase italic sm:text-[13px]",
+          isHome ? "text-left" : "text-right",
+        )}
+      >
+        {side.team.name}
+      </p>
     </div>
   );
 }
 
-/** Grey match banner: breadcrumb, status, scoreboard and toss note. */
+/** Match Centre banner: title, meta, three-column scoreboard and summary. */
 export function MatchHeader({ match }: { match: MatchDetail }) {
-  const live = match.state === "live" || match.state === "break";
+  const meta = [match.competition.name, match.subtitle || match.venue].filter(Boolean).join(" · ");
+  const footer = match.summary ?? match.tossNote;
 
   return (
     <section className="bg-surface">
       <Container className="py-8">
-        <Breadcrumbs
-          items={[
-            { label: "Live Scores", href: "/live-scores" },
-            { label: match.competition.name },
-          ]}
-          className="text-xs leading-4 font-normal text-body"
-        />
-
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-6">
-          <div>
-            <span
-              className={cn(
-                "inline-flex items-center rounded-[4px] px-2.5 py-1 text-[10px] leading-[15px] font-black tracking-[1.5px] uppercase",
-                live
-                  ? "bg-[#e7000b] text-line"
-                  : match.state === "result"
-                    ? "bg-win/12 text-win"
-                    : "bg-black text-white",
-              )}
-            >
-              {live ? "Live" : match.state === "result" ? "Result" : "Upcoming"}
-            </span>
-            <h1 className={cn(headingBar, "mt-3 text-xl leading-7 font-black text-ink")}>
-              {match.title}
-              {/* Tells this meeting from the sides' other matches, for screen readers and search engines. */}
-              <span className="sr-only">, {formatMatchDay(match.startsAt)}</span>
-            </h1>
-            <p className="pt-1 text-xs leading-4 text-[#9f9fa9]">{match.subtitle}</p>
-          </div>
-          <p className="text-xs leading-4 text-tuna">
-            Last updated <TimeAgo iso={match.updatedAt} />
+        <div className="flex flex-col items-center text-center">
+          <p className="font-display text-2xl leading-7 font-black tracking-[1.5px] text-ink uppercase italic sm:text-[28px] sm:leading-8">
+            Match Centre
           </p>
+          <p className="mt-2 max-w-3xl text-xs leading-4 text-muted sm:text-[13px] sm:leading-5">{meta}</p>
+          {/* Distinguishes this meeting for screen readers and search engines. */}
+          <h1 className="sr-only">
+            {match.title}
+            <span>, {formatMatchDay(match.startsAt)}</span>
+          </h1>
         </div>
 
-        <div className="grid grid-cols-1 items-center gap-4 pt-8 md:grid-cols-[1fr_auto_1fr]">
-          <ScorePanel side={match.home} />
-          <span aria-hidden="true" className="text-center text-base leading-6 font-bold text-[#c8a802]">
-            VS
-          </span>
-          <ScorePanel side={match.away} />
+        <div className="mt-8 grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-6">
+          <SideBlock side={match.home} align="home" />
+
+          <div className="flex flex-col items-center gap-2 px-1">
+            {match.competition.format && (
+              <span className="rounded-[3px] bg-chip px-1.5 py-0.5 text-[9px] leading-[12px] font-semibold tracking-[0.4px] text-muted uppercase">
+                {match.competition.format}
+              </span>
+            )}
+            <StatusBadge state={match.state} />
+          </div>
+
+          <SideBlock side={match.away} align="away" />
         </div>
 
-        {(match.tossNote ?? match.summary) && (
-          <p className="mt-5 border-l-4 border-brand pl-4 text-sm leading-5 font-bold text-ink">
-            {match.tossNote ?? match.summary}
+        {footer && (
+          <p className="mx-auto mt-6 max-w-3xl text-center text-sm leading-5 font-bold text-ink sm:text-[15px]">
+            {footer}
           </p>
         )}
 

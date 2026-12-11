@@ -4,10 +4,11 @@ import { MatchCard } from "@/components/ui/MatchCard";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { TeamBadge } from "@/components/ui/TeamBadge";
-import { getHomeTeams, getTeamFixtures } from "@/lib/api/endpoints";
-import type { TeamProfile } from "@/lib/api/types";
+import { getHomeTeams, getMatchday, getTeamFixtures } from "@/lib/api/endpoints";
+import type { Match, TeamProfile } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { firstParam, pageHref, type SearchParams } from "@/lib/url";
+import { visitorTimezone } from "@/lib/visitor-timezone";
 
 function TeamProfileCard({ team }: { team: TeamProfile }) {
   const rows = [
@@ -49,6 +50,50 @@ function TeamProfileCard({ team }: { team: TeamProfile }) {
   );
 }
 
+/** Today then tomorrow, with duplicate ids dropped. */
+async function getTodayTomorrowMatches(): Promise<Match[]> {
+  const timezone = await visitorTimezone();
+  const [today, tomorrow] = await Promise.all([
+    getMatchday("today", undefined, timezone).catch(() => null),
+    getMatchday("tomorrow", undefined, timezone).catch(() => null),
+  ]);
+
+  const seen = new Set<string | number>();
+  const matches: Match[] = [];
+
+  for (const day of [today, tomorrow]) {
+    if (!day) {
+      continue;
+    }
+
+    for (const group of day.groups) {
+      for (const match of group.matches) {
+        if (seen.has(match.id)) {
+          continue;
+        }
+        seen.add(match.id);
+        matches.push(match);
+      }
+    }
+  }
+
+  return matches;
+}
+
+function MatchGrid({ matches, empty }: { matches: Match[]; empty: string }) {
+  return (
+    <div className="grid min-w-0 grid-cols-1 content-start items-start gap-[18px] md:grid-cols-2">
+      {matches.length > 0 ? (
+        matches.map((match) => <MatchCard key={match.id} match={match} />)
+      ) : (
+        <p className="rounded-lg border border-line bg-white px-4 py-10 text-center text-sm text-muted md:col-span-2">
+          {empty}
+        </p>
+      )}
+    </div>
+  );
+}
+
 interface TeamFixturesProps {
   searchParams: Promise<SearchParams>;
 }
@@ -58,8 +103,10 @@ export async function TeamFixtures({ searchParams }: TeamFixturesProps) {
   const teams = await getHomeTeams();
 
   const requested = firstParam(params.team);
-  const activeSlug = teams.find((team) => team.slug === requested)?.slug ?? teams[0]?.slug;
+  const activeSlug = teams.find((team) => team.slug === requested)?.slug;
+
   const fixtures = activeSlug ? await getTeamFixtures(activeSlug) : null;
+  const dayMatches = activeSlug ? null : await getTodayTomorrowMatches();
 
   return (
     <Section id="team-fixtures" tone="surface" aria-labelledby="team-fixtures-title">
@@ -67,7 +114,7 @@ export async function TeamFixtures({ searchParams }: TeamFixturesProps) {
         <SectionHeading
           id="team-fixtures-title"
           title="Team Fixtures"
-          description="Select a team to see its matches, results and squad links."
+          description="Today and tomorrow's fixtures. Select a team to see its matches, results and squad links."
           action={{ href: "/schedule", label: "View all" }}
         />
 
@@ -81,7 +128,7 @@ export async function TeamFixtures({ searchParams }: TeamFixturesProps) {
             return (
               <Link
                 key={team.slug}
-                href={pageHref(params, { team: team.slug === teams[0]?.slug ? null : team.slug }, "team-fixtures")}
+                href={pageHref(params, { team: active ? null : team.slug }, "team-fixtures")}
                 replace
                 scroll={false}
                 aria-current={active ? "true" : undefined}
@@ -104,27 +151,33 @@ export async function TeamFixtures({ searchParams }: TeamFixturesProps) {
           </Link>
         </nav>
 
-        {fixtures ? (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-            <div className="grid min-w-0 grid-cols-1 content-start items-start gap-[18px] md:grid-cols-2">
-              {fixtures.matches.length > 0 ? (
-                fixtures.matches.map((match) => <MatchCard key={match.id} match={match} />)
-              ) : (
-                <p className="rounded-lg border border-line bg-white px-4 py-10 text-center text-sm text-muted md:col-span-2">
-                  No fixtures scheduled for {fixtures.team.name} yet.
-                </p>
-              )}
+        {activeSlug ? (
+          fixtures ? (
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+              <MatchGrid
+                matches={fixtures.matches}
+                empty={`No fixtures scheduled for ${fixtures.team.name} yet.`}
+              />
+              <div className="flex min-w-0 flex-col gap-3.5">
+                <TeamProfileCard team={fixtures.team} />
+                <AdSlot placement="home-team" />
+              </div>
             </div>
-
+          ) : (
+            <p className="rounded-lg border border-line bg-white px-4 py-10 text-center text-sm text-muted">
+              Fixtures are not available right now.
+            </p>
+          )
+        ) : (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+            <MatchGrid
+              matches={dayMatches ?? []}
+              empty="No fixtures for today or tomorrow."
+            />
             <div className="flex min-w-0 flex-col gap-3.5">
-              <TeamProfileCard team={fixtures.team} />
               <AdSlot placement="home-team" />
             </div>
           </div>
-        ) : (
-          <p className="rounded-lg border border-line bg-white px-4 py-10 text-center text-sm text-muted">
-            Fixtures are not available right now.
-          </p>
         )}
       </div>
     </Section>

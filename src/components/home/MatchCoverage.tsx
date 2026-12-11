@@ -5,7 +5,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getMatches } from "@/lib/api/endpoints";
 
 export async function MatchCoverage() {
-  const matches = await getMatches("upcoming", 3);
+  const matches = await getMatches("upcoming", 5);
 
   return (
     <Section tone="surface" aria-labelledby="match-coverage-title">
@@ -17,7 +17,7 @@ export async function MatchCoverage() {
           action={{ href: "/schedule", label: "View all" }}
         />
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {matches.map((match) => (
             <MatchCard key={match.id} match={match} />
           ))}
