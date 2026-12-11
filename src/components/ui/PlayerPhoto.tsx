@@ -33,7 +33,7 @@ export function PlayerAvatar({ src, alt, size = "card", priority }: PlayerAvatar
   const image = src || PLACEHOLDER_IMAGE;
 
   return (
-    <span className={cn("relative block shrink-0 overflow-hidden rounded-full bg-white ring-4 ring-gold", sizes[size])}>
+    <span className={cn("relative block shrink-0 overflow-hidden rounded-full bg-white ring-4 ring-line", sizes[size])}>
       <Image
         src={image}
         alt={alt}

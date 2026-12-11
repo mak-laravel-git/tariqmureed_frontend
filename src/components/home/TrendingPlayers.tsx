@@ -22,7 +22,7 @@ function PlayerCard({ player }: { player: TrendingPlayer }) {
         role={player.role}
         heading="h3"
         tag={
-          <Tag tone="gold" className="px-2 py-1 text-[11px] tracking-[0.3px]">
+          <Tag tone="muted" className="px-2 py-1 text-[11px] tracking-[0.3px]">
             {player.rankLabel}
           </Tag>
         }
