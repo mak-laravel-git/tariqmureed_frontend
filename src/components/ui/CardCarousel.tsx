@@ -13,7 +13,7 @@ const buttonClass =
   "flex size-9 cursor-pointer items-center justify-center rounded-[4px] border border-tuna bg-white text-base font-bold text-ink transition-colors hover:border-ink disabled:cursor-default disabled:border-line disabled:text-muted disabled:opacity-50";
 
 /**
- * Cards in one row that scrolls sideways: three in view on desktop, two on tablets, and one plus the edge
+ * Cards in one row that scrolls sideways: five in view on desktop, two on tablets, and one plus the edge
  * of the next on phones. The arrows move one card at a time; swiping and trackpads work as usual.
  */
 export function CardCarousel({ label, children }: CardCarouselProps) {
@@ -75,10 +75,10 @@ export function CardCarousel({ label, children }: CardCarouselProps) {
         ref={track}
         aria-label={label}
         onScroll={measure}
-        className="-m-1 flex snap-x snap-mandatory scroll-px-1 [scrollbar-width:none] gap-4 overflow-x-auto scroll-smooth p-1 motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden"
+        className="-m-1 flex snap-x snap-mandatory scroll-px-1 [scrollbar-width:none] gap-3 overflow-x-auto scroll-smooth p-1 motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden"
       >
         {Children.map(children, (child) => (
-          <li className="w-[85%] shrink-0 snap-start md:w-[calc((100%-16px)/2)] lg:w-[calc((100%-32px)/3)]">
+          <li className="w-[85%] shrink-0 snap-start md:w-[calc((100%-12px)/2)] lg:w-[calc((100%-48px)/5)]">
             {child}
           </li>
         ))}
