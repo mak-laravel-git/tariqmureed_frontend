@@ -24,7 +24,7 @@ export const matchTabs = [
 export type MatchTabKey = (typeof matchTabs)[number]["key"];
 
 export function resolveMatchTab(value: string | undefined): MatchTabKey {
-  return matchTabs.find((tab) => tab.key === value)?.key ?? "overview";
+  return matchTabs.find((tab) => tab.key === value)?.key ?? "scorecard";
 }
 
 /** Underlined tab strip below the match banner. */
@@ -35,7 +35,7 @@ export function MatchTabBar({ slug, active }: { slug: string; active: MatchTabKe
       tabs={matchTabs.map((tab) => ({
         label: tab.label,
         active: tab.key === active,
-        href: tab.key === "overview" ? `/matches/${slug}` : `/matches/${slug}?tab=${tab.key}`,
+        href: tab.key === "scorecard" ? `/matches/${slug}` : `/matches/${slug}?tab=${tab.key}`,
       }))}
     />
   );
