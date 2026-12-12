@@ -19,6 +19,7 @@ export default function SchedulePage(props: PageProps<"/schedule">) {
       defaultView="today"
       searchParams={props.searchParams}
       teamFilter
+      matchCards
       tabs={[
         { key: "yesterday", label: "Yesterday" },
         { key: "today", label: "Today" },

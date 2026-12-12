@@ -1,9 +1,15 @@
 @import "tailwindcss";
+@import "./dark-theme.css";
 
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-barlow), "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
 
+  --container-site: 1320px;
+}
+
+/* Not "inline": the utilities read these variables, so the dark theme below can swap them. */
+@theme {
   --color-brand: #fed402;
   --color-gold: #fed402;
   --color-ink: #111111;
@@ -18,8 +24,6 @@
   --color-chip: #eceef2;
   --color-card-header: #edf0f3;
   --color-win: #0f8a4b;
-
-  --container-site: 1320px;
 }
 
 :root {
@@ -37,6 +41,89 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * Dark theme: `html.dark` is set by the toggle in the top bar (and by the visitor's system setting on a first visit).
+ * Ink and coal are the text colours of the light theme, so they turn light here; surfaces that use them as a
+ * background (`bg-ink`, `bg-coal`) are kept dark below. The yellow brand colour keeps its dark text.
+ */
+:root.dark {
+  color-scheme: dark;
+  --background: #0d0e10;
+  --foreground: #f2f3f5;
+
+  --color-ink: #f2f3f5;
+  --color-coal: #f2f3f5;
+  --color-charade: #d5d9e0;
+  --color-tuna: #565d69;
+  --color-body: #d4d8de;
+  --color-live: #ff5a52;
+  --color-muted: #9aa1ad;
+  --color-line: #2a2e35;
+  --color-surface: #14161a;
+  --color-chip: #23262c;
+  --color-card-header: #1f2228;
+  --color-win: #3ecf8e;
+}
+
+html.dark .bg-white,
+html.dark .hover\:bg-white:hover {
+  background-color: #181a1e;
+}
+
+html.dark .bg-ink,
+html.dark .hover\:bg-ink:hover {
+  background-color: #111214;
+}
+
+/* Dark overlays on pictures (play button, video length) and the red "Live" badge keep their light-theme look. */
+html.dark .bg-ink\/80,
+html.dark .bg-ink\/85 {
+  background-color: rgb(17 18 20 / 0.85);
+}
+
+html.dark .bg-live {
+  background-color: #e2231a;
+}
+
+html.dark .bg-coal,
+html.dark .hover\:bg-coal:hover {
+  background-color: #0a0b0c;
+}
+
+/* Small grey notes read with the muted tone; the dark tuna is only meant for borders. */
+html.dark .text-tuna {
+  color: var(--color-muted);
+}
+
+html.dark .border-black {
+  border-color: #f4f4f5;
+}
+
+html.dark .from-white {
+  --tw-gradient-from: #1f2228;
+}
+
+/* A white button on a dark banner stays white, with its dark text. */
+html.dark .bg-white.text-black {
+  background-color: #ffffff;
+}
+
+html.dark .text-black:not(.bg-brand, .bg-gold, .bg-white, .bg-\[\#fed402\], .bg-\[\#f5c400\]) {
+  color: #f4f4f5;
+}
+
+/* Yellow surfaces keep the light theme's dark text and borders. */
+html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]) {
+  --color-ink: #111111;
+  --color-coal: #151617;
+  --color-charade: #2b3038;
+  --color-tuna: #2f343d;
+  --color-body: #2d2d2d;
+  --color-muted: #707782;
+  --color-live: #e2231a;
+  --color-win: #0f8a4b;
 }
 
 /* Pulsing "live" indicator used next to LIVE labels and scores. */

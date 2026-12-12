@@ -86,7 +86,7 @@ function SideBlock({ side, align }: { side: MatchSide; align: "home" | "away" })
       </div>
       <p
         className={cn(
-          "max-w-full truncate font-display text-[12px] leading-4 font-bold tracking-[0.6px] text-ink uppercase italic sm:text-[13px]",
+          "max-w-full truncate text-[13px] leading-5 font-bold text-ink sm:text-[15px]",
           isHome ? "text-left" : "text-right",
         )}
       >
@@ -98,14 +98,17 @@ function SideBlock({ side, align }: { side: MatchSide; align: "home" | "away" })
 
 /** Match Centre banner: title, meta, three-column scoreboard and summary. */
 export function MatchHeader({ match }: { match: MatchDetail }) {
-  const meta = [match.competition.name, match.subtitle || match.venue].filter(Boolean).join(" · ");
+  // The sub-title often repeats the competition's name; say it once.
+  const meta = [match.competition.name, match.subtitle || match.venue]
+    .filter((part, index, parts): part is string => Boolean(part) && parts.indexOf(part) === index)
+    .join(" · ");
   const footer = match.summary ?? match.tossNote;
 
   return (
     <section className="bg-surface">
       <Container className="py-8">
         <div className="flex flex-col items-center text-center">
-          <p className="font-display text-2xl leading-7 font-black tracking-[1.5px] text-ink uppercase italic sm:text-[28px] sm:leading-8">
+          <p className="text-[22px] leading-[26px] font-bold tracking-[-1px] text-ink sm:text-[26px]">
             Match Centre
           </p>
           <p className="mt-2 max-w-3xl text-xs leading-4 text-muted sm:text-[13px] sm:leading-5">{meta}</p>
