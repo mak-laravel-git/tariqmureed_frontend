@@ -16,6 +16,8 @@ interface PlayerPanelProps {
   heading: "h2" | "h3";
   /** Smaller head shot for cards that sit two to a row on a phone. */
   compact?: boolean;
+  /** Smallest head shot and text, for cards six to a row on wide screens. */
+  mini?: boolean;
   /** Label in the top right corner. */
   tag?: ReactNode;
   /** Team or country under the name. */
@@ -23,7 +25,7 @@ interface PlayerPanelProps {
 }
 
 /** The upper part of a player card: round head shot, role, name and team or country. */
-export function PlayerPanel({ slug, name, image, role, heading: Heading, compact, tag, children }: PlayerPanelProps) {
+export function PlayerPanel({ slug, name, image, role, heading: Heading, compact, mini, tag, children }: PlayerPanelProps) {
   return (
     // Not prefetched: a page of cards would ask the API for every profile at once.
     <Link
@@ -31,21 +33,27 @@ export function PlayerPanel({ slug, name, image, role, heading: Heading, compact
       prefetch={false}
       className={cn(
         // flex-1: fills a card that is a column, leaving room for anything under it.
-        "group relative flex flex-1 flex-col items-center gap-4 px-3 pb-5 text-center",
+        "group relative flex flex-1 flex-col items-center px-3 text-center",
+        mini ? "gap-3 pb-4" : "gap-4 pb-5",
         playerBackdrop,
-        tag ? "pt-12" : "pt-6",
+        tag ? (mini ? "pt-10" : "pt-12") : "pt-6",
       )}
     >
-      <PlayerAvatar src={image} alt={name} size={compact ? "compact" : "card"} />
+      <PlayerAvatar src={image} alt={name} size={mini ? "mini" : compact ? "compact" : "card"} />
 
       {tag && <span className="absolute top-3 right-3">{tag}</span>}
 
       <div className="flex w-full flex-col items-center">
         <p className="text-[11px] leading-4 font-bold tracking-[0.8px] text-muted uppercase">{role}</p>
-        <Heading className="max-w-full text-base leading-6 font-bold break-words text-ink group-hover:underline sm:text-lg">
+        <Heading
+          className={cn(
+            "max-w-full font-bold break-words text-ink group-hover:underline",
+            mini ? "text-[15px] leading-5" : "text-base leading-6 sm:text-lg",
+          )}
+        >
           {name}
         </Heading>
-        <p className="text-[13px] leading-[19.5px] text-charade/75">{children}</p>
+        <p className={cn("text-charade/75", mini ? "text-xs leading-[18px]" : "text-[13px] leading-[19.5px]")}>{children}</p>
       </div>
     </Link>
   );

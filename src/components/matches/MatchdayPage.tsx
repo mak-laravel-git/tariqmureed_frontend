@@ -7,6 +7,7 @@ import { Container } from "@/components/ui/Container";
 import { FilterSelect } from "@/components/ui/FilterSelect";
 import { FilterTabs } from "@/components/ui/FilterTabs";
 import { FixtureCard } from "@/components/ui/FixtureCard";
+import { MatchCard } from "@/components/ui/MatchCard";
 import { LiveRefresh } from "@/components/ui/LiveRefresh";
 import { PageIntro } from "@/components/ui/PageIntro";
 import { headingBar } from "@/components/ui/headingBar";
@@ -35,9 +36,21 @@ interface MatchdayPageProps {
   searchParams: Promise<SearchParams>;
   /** Adds the "All teams" drop-down. */
   teamFilter?: boolean;
+  /** Draws the matches as the Live Match Center's cards instead of the larger fixture tiles. */
+  matchCards?: boolean;
 }
 
-function FixtureGrid({ matches }: { matches: Match[] }) {
+function FixtureGrid({ matches, matchCards }: { matches: Match[]; matchCards?: boolean }) {
+  if (matchCards) {
+    return (
+      <div className="grid grid-cols-1 items-stretch gap-3 pt-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {matches.map((match) => (
+          <MatchCard key={match.id} match={match} fill />
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div className="grid grid-cols-1 gap-4 pt-6 md:grid-cols-2 lg:grid-cols-3">
       {matches.map((match) => (
@@ -53,6 +66,7 @@ async function MatchdayBody({
   defaultView,
   searchParams,
   teamFilter,
+  matchCards,
 }: Omit<MatchdayPageProps, "title" | "description">) {
   const params = await searchParams;
   const requested = firstParam(params.view);
@@ -115,7 +129,7 @@ async function MatchdayBody({
                   )}
                 </h2>
               </div>
-              <FixtureGrid matches={entry.matches} />
+              <FixtureGrid matches={entry.matches} matchCards={matchCards} />
             </section>
           ))}
 
@@ -154,7 +168,7 @@ async function MatchdayBody({
               </h2>
             </div>
 
-            <FixtureGrid matches={group.matches} />
+            <FixtureGrid matches={group.matches} matchCards={matchCards} />
           </section>
         ))
       )}

@@ -19,7 +19,7 @@ export function NewsCard({ article, compact = false }: { article: Article; compa
       <Link
         href={`/news/${article.slug}`}
         aria-label={article.title}
-        className={`relative block overflow-hidden rounded-[4px] bg-[#e4e4e7] ${compact ? "size-20 shrink-0 lg:aspect-[240/84] lg:size-auto" : "aspect-[419/270]"}`}
+        className={`relative block overflow-hidden rounded-[4px] bg-[#e4e4e7] ${compact ? "size-20 shrink-0 lg:aspect-[3/2] lg:size-auto" : "aspect-[419/270]"}`}
       >
         <Photo
           src={article.image}

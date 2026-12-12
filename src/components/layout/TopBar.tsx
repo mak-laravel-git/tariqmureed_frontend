@@ -5,6 +5,7 @@ import { getPublicSettings } from "@/lib/api/endpoints";
 import { cn } from "@/lib/cn";
 import { visibleSocialLinks, type SocialKey } from "@/lib/site";
 
+import { ThemeToggle } from "./ThemeToggle";
 import { TodayDate } from "./TodayDate";
 
 /** The icons the narrow bar has room for. */
@@ -47,9 +48,12 @@ export function TopBar() {
       <div className={cn(siteWidth, "flex h-9 items-center justify-between gap-6")}>
         <TodayDate className="text-xs leading-[18px] text-white/50" />
 
-        <Suspense fallback={null}>
-          <SocialNav />
-        </Suspense>
+        <div className="flex items-center gap-4">
+          <Suspense fallback={null}>
+            <SocialNav />
+          </Suspense>
+          <ThemeToggle className="flex size-6 cursor-pointer items-center justify-center rounded-full text-white/60 transition-colors hover:text-white" />
+        </div>
       </div>
     </div>
   );

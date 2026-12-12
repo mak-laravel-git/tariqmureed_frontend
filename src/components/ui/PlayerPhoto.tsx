@@ -13,6 +13,7 @@ export function hasPlayerPhoto(image: string): boolean {
 }
 
 const sizes = {
+  mini: "size-20 xl:size-24",
   compact: "size-24 sm:size-32",
   card: "size-32",
   profile: "size-36 md:size-44",

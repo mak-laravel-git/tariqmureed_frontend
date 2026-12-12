@@ -7,12 +7,13 @@ import { getTicker } from "@/lib/api/endpoints";
 function TickerEntry({ children, href }: { children: ReactNode; href?: string | null }) {
   const content = (
     <>
+      {/* Equal space on both sides (entry gap, list gap), so the dot sits midway between two stories. */}
       <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-[#fffbea]/60" />
       <span>{children}</span>
     </>
   );
 
-  const className = "flex items-center gap-2 text-[13px] leading-[19.5px] font-semibold whitespace-nowrap text-line";
+  const className = "flex items-center gap-5 text-[13px] leading-[19.5px] font-semibold whitespace-nowrap text-[#e3e6ec]";
 
   return href ? (
     <Link href={href} className={`${className} hover:text-white`}>
@@ -45,7 +46,7 @@ export async function AlertTicker() {
             <ul
               key={copy}
               aria-hidden={copy === 1 ? "true" : undefined}
-              className="flex shrink-0 items-center gap-8 pr-8"
+              className="flex shrink-0 items-center gap-5 pr-5"
             >
               {items.map((item) => (
                 <li key={item.id}>

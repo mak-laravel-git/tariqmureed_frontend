@@ -1,0 +1,73 @@
+/* Generated from the hard-coded hex colours of the site's components; see globals.css for the theme tokens. */
+html.dark .bg-\[\#c7ccd4\] { background-color: #3a3f48; }
+html.dark .border-\[\#e4e4e7\] { border-color: #2a2e35; }
+html.dark .text-\[\#09090b\] { color: #f4f4f5; }
+html.dark .text-\[\#71717b\] { color: #a1a1aa; }
+html.dark .text-\[\#111827\] { color: #f4f4f5; }
+html.dark .hover\:text-\[\#b45309\]:hover { color: #fbbf24; }
+html.dark .text-\[\#6b7280\] { color: #9ca3af; }
+html.dark .text-\[\#374151\] { color: #d1d5db; }
+html.dark .first-letter\:text-\[\#111827\]::first-letter { color: #f4f4f5; }
+html.dark .bg-\[\#f4f4f5\] { background-color: #23262c; }
+html.dark .bg-\[\#fefce8\] { background-color: #2a2610; }
+html.dark .text-\[\#52525c\] { color: #c4c4cc; }
+html.dark .border-\[\#f4f4f5\] { border-color: #23262c; }
+html.dark .text-\[\#9f9fa9\] { color: #8b8b95; }
+html.dark .text-\[\#18181b\] { color: #f4f4f5; }
+html.dark .text-\[\#3f3f46\] { color: #d4d4d8; }
+html.dark .bg-\[\#e4e4e7\] { background-color: #2a2e35; }
+html.dark .border-\[\#d4d4d8\] { border-color: #3a3f48; }
+html.dark .hover\:bg-\[\#fef9c3\]:hover { background-color: #3a3410; }
+html.dark .border-\[\#09090b\] { border-color: #f4f4f5; }
+html.dark .hover\:border-\[\#09090b\]:hover { border-color: #f4f4f5; }
+html.dark .hover\:text-\[\#09090b\]:hover { color: #f4f4f5; }
+html.dark .text-\[\#d08700\] { color: #f5b400; }
+html.dark .bg-\[\#f8fafc\] { background-color: #1b1d22; }
+html.dark .text-\[\#1e293b\] { color: #e2e8f0; }
+html.dark .border-\[\#f1f5f9\] { border-color: #23262c; }
+html.dark .text-\[\#475569\] { color: #cbd5e1; }
+html.dark .text-\[\#64748b\] { color: #94a3b8; }
+html.dark .border-\[\#e2e8f0\] { border-color: #2a2e35; }
+html.dark .bg-\[\#f8fafc\]\/60 { background-color: rgb(27 29 34 / 0.6); }
+html.dark .text-\[\#0f172a\] { color: #f1f5f9; }
+html.dark .hover\:text-\[\#0f172a\]:hover { color: #f1f5f9; }
+html.dark .bg-\[\#f8fafc\]\/80 { background-color: rgb(27 29 34 / 0.8); }
+html.dark .border-\[\#cbd5e1\] { border-color: #3a3f48; }
+html.dark .bg-\[\#f8fafc\]\/50 { background-color: rgb(27 29 34 / 0.5); }
+html.dark .bg-\[\#f8fafc\]\/40 { background-color: rgb(27 29 34 / 0.4); }
+html.dark .text-\[\#334155\] { color: #cbd5e1; }
+html.dark .border-\[\#e2e8f0\]\/90 { border-color: rgb(42 46 53 / 0.9); }
+html.dark .bg-\[\#f8fafc\]\/70 { background-color: rgb(27 29 34 / 0.7); }
+html.dark .text-\[\#151617\] { color: #f4f4f5; }
+html.dark .text-\[\#111111\] { color: #f4f4f5; }
+html.dark .text-\[\#2f343d\] { color: #c9ced6; }
+html.dark .focus-visible\:border-\[\#09090b\]:focus-visible { border-color: #f4f4f5; }
+html.dark .to-\[\#eceef2\] { --tw-gradient-to: #1b1d22; }
+html.dark .text-\[\#7a5a00\] { color: #fbbf24; }
+html.dark .bg-\[\#dcfce7\] { background-color: #12301f; }
+html.dark .text-\[\#15803d\] { color: #4ade80; }
+html.dark .bg-\[\#fee2e2\] { background-color: #3b1618; }
+html.dark .text-\[\#b91c1c\] { color: #f87171; }
+html.dark .hover\:border-\[\#d4d4d8\]:hover { border-color: #3a3f48; }
+/* Text on the yellow brand colour stays dark. */
+html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]) .text-\[\#09090b\], html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]).text-\[\#09090b\] { color: #09090b; }
+html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]) .text-\[\#71717b\], html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]).text-\[\#71717b\] { color: #71717b; }
+html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]) .text-\[\#111827\], html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]).text-\[\#111827\] { color: #111827; }
+html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]) .text-\[\#6b7280\], html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]).text-\[\#6b7280\] { color: #6b7280; }
+html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]) .text-\[\#374151\], html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]).text-\[\#374151\] { color: #374151; }
+html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]) .text-\[\#52525c\], html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]).text-\[\#52525c\] { color: #52525c; }
+html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]) .text-\[\#9f9fa9\], html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]).text-\[\#9f9fa9\] { color: #9f9fa9; }
+html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]) .text-\[\#18181b\], html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]).text-\[\#18181b\] { color: #18181b; }
+html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]) .text-\[\#3f3f46\], html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]).text-\[\#3f3f46\] { color: #3f3f46; }
+html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]) .text-\[\#d08700\], html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]).text-\[\#d08700\] { color: #d08700; }
+html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]) .text-\[\#1e293b\], html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]).text-\[\#1e293b\] { color: #1e293b; }
+html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]) .text-\[\#475569\], html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]).text-\[\#475569\] { color: #475569; }
+html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]) .text-\[\#64748b\], html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]).text-\[\#64748b\] { color: #64748b; }
+html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]) .text-\[\#0f172a\], html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]).text-\[\#0f172a\] { color: #0f172a; }
+html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]) .text-\[\#334155\], html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]).text-\[\#334155\] { color: #334155; }
+html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]) .text-\[\#151617\], html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]).text-\[\#151617\] { color: #151617; }
+html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]) .text-\[\#111111\], html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]).text-\[\#111111\] { color: #111111; }
+html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]) .text-\[\#2f343d\], html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]).text-\[\#2f343d\] { color: #2f343d; }
+html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]) .text-\[\#7a5a00\], html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]).text-\[\#7a5a00\] { color: #7a5a00; }
+html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]) .text-\[\#15803d\], html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]).text-\[\#15803d\] { color: #15803d; }
+html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]) .text-\[\#b91c1c\], html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]).text-\[\#b91c1c\] { color: #b91c1c; }

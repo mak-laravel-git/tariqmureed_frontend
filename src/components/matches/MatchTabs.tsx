@@ -129,7 +129,7 @@ function Overview({ match }: { match: MatchDetail }) {
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="flex min-w-0 flex-col gap-6">
         <div className="border-b border-[#e4e4e7] pb-4">
-          <h2 className={cn(headingBar, "text-[30px] leading-9 font-bold text-[#09090b]")}>Match summary</h2>
+          <h2 className={cn(headingBar, "text-[22px] leading-[26px] font-bold tracking-[-1px] text-[#09090b] sm:text-[26px] sm:leading-8")}>Match summary</h2>
         </div>
 
         {overview.result && (
@@ -224,7 +224,7 @@ function Overview({ match }: { match: MatchDetail }) {
 function TabHeading({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div className="border-b border-[#e4e4e7] pb-4">
-      <h2 className={cn(headingBar, "text-[30px] leading-9 font-bold text-[#09090b]", className)}>{children}</h2>
+      <h2 className={cn(headingBar, "text-[22px] leading-[26px] font-bold tracking-[-1px] text-[#09090b] sm:text-[26px] sm:leading-8", className)}>{children}</h2>
     </div>
   );
 }
@@ -249,11 +249,16 @@ function InningsScorecard({ innings }: { innings: Innings }) {
       <TabHeading>{inningsName(innings)}</TabHeading>
 
       <div className="overflow-x-auto pt-6">
-        <table className={cn(tableClass, "min-w-[700px]")}>
+        <table className={cn(tableClass, "sm:min-w-[700px]")}>
           <thead>
             <tr className={tableHeadClass}>
               {["Batter", "Dismissal", "R", "B", "4s", "6s", "SR"].map((heading) => (
-                <th key={heading} scope="col" className="px-4 py-[14.4px] font-bold">
+                <th
+                  key={heading}
+                  scope="col"
+                  // On a phone the dismissal moves under the batter's name, which leaves room for every figure.
+                  className={cn("px-2 py-[14.4px] font-bold sm:px-4", heading === "Dismissal" && "hidden sm:table-cell")}
+                >
                   {heading}
                 </th>
               ))}
@@ -262,15 +267,16 @@ function InningsScorecard({ innings }: { innings: Innings }) {
           <tbody>
             {innings.rows.map((row) => (
               <tr key={row.batter} className="border-b border-[#e4e4e7] text-[#09090b] last:border-b-0">
-                <th scope="row" className="px-4 py-4 font-bold">
+                <th scope="row" className="px-2 py-4 font-bold sm:px-4">
                   {row.batter}
+                  <span className="block text-xs leading-4 font-normal text-[#71717b] sm:hidden">{row.dismissal}</span>
                 </th>
-                <td className="px-4 py-4 font-normal">{row.dismissal}</td>
-                <td className="px-4 py-4 font-normal">{row.runs}</td>
-                <td className="px-4 py-4 font-normal">{row.balls}</td>
-                <td className="px-4 py-4 font-normal">{row.fours}</td>
-                <td className="px-4 py-4 font-normal">{row.sixes}</td>
-                <td className="px-4 py-4 font-normal">{row.strikeRate}</td>
+                <td className="hidden px-4 py-4 font-normal sm:table-cell">{row.dismissal}</td>
+                <td className="px-2 py-4 font-normal sm:px-4">{row.runs}</td>
+                <td className="px-2 py-4 font-normal sm:px-4">{row.balls}</td>
+                <td className="px-2 py-4 font-normal sm:px-4">{row.fours}</td>
+                <td className="px-2 py-4 font-normal sm:px-4">{row.sixes}</td>
+                <td className="px-2 py-4 font-normal sm:px-4">{row.strikeRate}</td>
               </tr>
             ))}
           </tbody>
@@ -324,11 +330,11 @@ function InningsScorecard({ innings }: { innings: Innings }) {
 
       {bowling.length > 0 && (
         <div className="overflow-x-auto pt-5">
-          <table className={cn(tableClass, "min-w-[600px]")}>
+          <table className={cn(tableClass, "sm:min-w-[600px]")}>
             <thead>
               <tr className={tableHeadClass}>
                 {["Bowler", "O", "M", "R", "W", "Econ", "Wd", "Nb"].map((heading) => (
-                  <th key={heading} scope="col" className="px-4 py-[14.4px] font-bold">
+                  <th key={heading} scope="col" className="px-2 py-[14.4px] font-bold sm:px-4">
                     {heading}
                   </th>
                 ))}
@@ -337,16 +343,16 @@ function InningsScorecard({ innings }: { innings: Innings }) {
             <tbody>
               {bowling.map((row) => (
                 <tr key={row.bowler} className="border-b border-[#e4e4e7] text-[#09090b] last:border-b-0">
-                  <th scope="row" className="px-4 py-4 font-bold">
+                  <th scope="row" className="px-2 py-4 font-bold sm:px-4">
                     {row.bowler}
                   </th>
-                  <td className="px-4 py-4">{row.overs}</td>
-                  <td className="px-4 py-4">{row.maidens}</td>
-                  <td className="px-4 py-4">{row.runs}</td>
-                  <td className="px-4 py-4 font-bold">{row.wickets}</td>
-                  <td className="px-4 py-4">{row.economy}</td>
-                  <td className="px-4 py-4">{row.wides}</td>
-                  <td className="px-4 py-4">{row.noBalls}</td>
+                  <td className="px-2 py-4 sm:px-4">{row.overs}</td>
+                  <td className="px-2 py-4 sm:px-4">{row.maidens}</td>
+                  <td className="px-2 py-4 sm:px-4">{row.runs}</td>
+                  <td className="px-2 py-4 font-bold sm:px-4">{row.wickets}</td>
+                  <td className="px-2 py-4 sm:px-4">{row.economy}</td>
+                  <td className="px-2 py-4 sm:px-4">{row.wides}</td>
+                  <td className="px-2 py-4 sm:px-4">{row.noBalls}</td>
                 </tr>
               ))}
             </tbody>

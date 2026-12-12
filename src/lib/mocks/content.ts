@@ -228,6 +228,32 @@ export const mockTrendingPlayers: TrendingPlayer[] = [
     runs: 682,
     average: 30.9,
   },
+  {
+    id: 5,
+    slug: "najmul-hossain-shanto",
+    name: "Najmul Hossain Shanto",
+    image: "/images/players/najmul-hossain-shanto.jpg",
+    role: "Top-order batter",
+    team: "Rangpur Riders",
+    country: "Bangladesh",
+    rankLabel: "T20I #21",
+    matches: 64,
+    runs: 1612,
+    average: 28.3,
+  },
+  {
+    id: 6,
+    slug: "suryakumar-yadav",
+    name: "Suryakumar Yadav",
+    image: "",
+    role: "Middle-order batter",
+    team: "Mumbai Indians",
+    country: "India",
+    rankLabel: "T20I #3",
+    matches: 71,
+    runs: 2432,
+    average: 38.2,
+  },
 ];
 
 export function buildMockVideos(): Video[] {

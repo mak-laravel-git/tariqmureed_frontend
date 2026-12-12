@@ -3,6 +3,7 @@ import { Barlow_Condensed, Inter } from "next/font/google";
 
 import { getPublicSettings, getSeo } from "@/lib/api/endpoints";
 import { keywords, resolveSiteUrl, sharingMetadata } from "@/lib/seo";
+import { themeInitScript } from "@/lib/theme";
 
 import "./globals.css";
 
@@ -65,8 +66,9 @@ const suspenseRevealFix = `(function(){function flush(){try{if(typeof window.$RV
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${barlowCondensed.variable} h-full`}>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`${inter.variable} ${barlowCondensed.variable} h-full`}>
       <body suppressHydrationWarning className="flex min-h-full flex-col font-sans text-ink">
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script dangerouslySetInnerHTML={{ __html: suspenseRevealFix }} />
         {children}
       </body>

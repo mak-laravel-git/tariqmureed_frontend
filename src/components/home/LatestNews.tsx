@@ -85,10 +85,10 @@ function HeadlineRow({ article }: { article: Article }) {
         <Photo src={article.image} alt="" sizes="64px" />
       </span>
       <div className="min-w-0">
-        <p className="text-[10px] leading-[15px] font-bold tracking-[1.2px] text-muted uppercase">
+        <p className="text-[10px] leading-[15px] font-semibold tracking-[1.2px] text-muted uppercase">
           {article.category} · <TimeAgo iso={article.publishedAt} />
         </p>
-        <h3 className="mt-0.5 text-[15px] leading-[21px] font-bold text-ink">
+        <h3 className="mt-0.5 text-[13px] leading-[19px] font-normal text-ink">
           <Link href={`/news/${article.slug}`} className="hover:underline">
             {article.title}
           </Link>
