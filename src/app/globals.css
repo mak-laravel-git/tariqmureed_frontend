@@ -77,24 +77,9 @@ html.dark .hover\:bg-ink:hover {
   background-color: #111214;
 }
 
-/* Dark overlays on pictures (play button, video length) and the red "Live" badge keep their light-theme look. */
-html.dark .bg-ink\/80,
-html.dark .bg-ink\/85 {
-  background-color: rgb(17 18 20 / 0.85);
-}
-
-html.dark .bg-live {
-  background-color: #e2231a;
-}
-
 html.dark .bg-coal,
 html.dark .hover\:bg-coal:hover {
   background-color: #0a0b0c;
-}
-
-/* Small grey notes read with the muted tone; the dark tuna is only meant for borders. */
-html.dark .text-tuna {
-  color: var(--color-muted);
 }
 
 html.dark .border-black {
