@@ -18,6 +18,10 @@
   --color-tuna: #2f343d;
   --color-body: #2d2d2d;
   --color-live: #e2231a;
+  /* Interval / stump — cool indigo so it never reads as live red. */
+  --color-break: #4338ca;
+  /* Scheduled / not started — teal, clear from live, break and result. */
+  --color-upcoming: #0f766e;
   --color-muted: #707782;
   --color-line: #e3e6ec;
   --color-surface: #f5f6f8;
@@ -59,6 +63,8 @@ body {
   --color-tuna: #565d69;
   --color-body: #d4d8de;
   --color-live: #ff5a52;
+  --color-break: #818cf8;
+  --color-upcoming: #2dd4bf;
   --color-muted: #9aa1ad;
   --color-line: #2a2e35;
   --color-surface: #14161a;
@@ -108,6 +114,8 @@ html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]) {
   --color-body: #2d2d2d;
   --color-muted: #707782;
   --color-live: #e2231a;
+  --color-break: #4338ca;
+  --color-upcoming: #0f766e;
   --color-win: #0f8a4b;
 }
 
@@ -127,6 +135,147 @@ html.dark :is(.bg-brand, .bg-gold, .bg-\[\#fed402\], .bg-\[\#f5c400\]) {
 
 .live-ping {
   animation: live-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Match Centre hero: brand gold wash + soft motion (CSS-only, respects reduced motion). */
+@keyframes match-centre-drift {
+
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  50% {
+    transform: translate3d(2%, -3%, 0) scale(1.06);
+  }
+}
+
+@keyframes match-centre-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.match-centre-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 0%, rgb(254 212 2 / 0.48), transparent 58%),
+    radial-gradient(ellipse 70% 60% at 8% 70%, rgb(254 212 2 / 0.24), transparent 55%),
+    radial-gradient(ellipse 65% 55% at 92% 75%, rgb(254 212 2 / 0.2), transparent 50%),
+    linear-gradient(145deg,
+      rgb(254 212 2 / 0.28) 0%,
+      rgb(28 24 16 / 0.72) 34%,
+      rgb(32 28 18 / 0.7) 66%,
+      rgb(254 212 2 / 0.22) 100%);
+}
+
+/* Soft dark edge so white copy stays readable on the yellow glow. */
+.match-centre-copy {
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 0.55),
+    0 0 18px rgb(0 0 0 / 0.35);
+}
+
+.match-centre-hero::before,
+.match-centre-hero::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  filter: blur(40px);
+  will-change: transform;
+  animation: match-centre-drift 14s ease-in-out infinite;
+}
+
+.match-centre-hero::before {
+  inset: -12% auto auto -8%;
+  width: min(52vw, 420px);
+  height: min(52vw, 420px);
+  background: rgb(254 212 2 / 0.32);
+}
+
+.match-centre-hero::after {
+  inset: auto -10% -18% auto;
+  width: min(48vw, 380px);
+  height: min(48vw, 380px);
+  background: rgb(254 212 2 / 0.24);
+  animation-delay: -7s;
+}
+
+.match-centre-hero>* {
+  position: relative;
+  z-index: 1;
+}
+
+.match-centre-rise {
+  animation: match-centre-rise 0.55s ease-out both;
+}
+
+.match-centre-rise-delay {
+  animation-delay: 0.08s;
+}
+
+.match-centre-rise-delay-2 {
+  animation-delay: 0.16s;
+}
+
+@keyframes match-centre-live-pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    text-shadow: 0 0 0 transparent;
+  }
+
+  50% {
+    opacity: 0.72;
+    transform: scale(1.06);
+    text-shadow: 0 0 18px rgb(226 35 26 / 0.85);
+  }
+}
+
+.match-centre-live-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #fff;
+  font-weight: 900;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  animation: match-centre-live-pulse 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .match-centre-hero::before,
+  .match-centre-hero::after,
+  .match-centre-rise,
+  .match-centre-rise-delay,
+  .match-centre-rise-delay-2,
+  .match-centre-live-word {
+    animation: none;
+  }
+}
+
+html.dark .match-centre-hero {
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 0%, rgb(254 212 2 / 0.38), transparent 58%),
+    radial-gradient(ellipse 70% 60% at 8% 70%, rgb(254 212 2 / 0.18), transparent 55%),
+    radial-gradient(ellipse 65% 55% at 92% 75%, rgb(254 212 2 / 0.14), transparent 50%),
+    linear-gradient(145deg,
+      rgb(254 212 2 / 0.18) 0%,
+      rgb(16 14 10 / 0.78) 40%,
+      rgb(254 212 2 / 0.14) 100%);
 }
 
 /*

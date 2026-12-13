@@ -19,14 +19,14 @@ function StateTag({ state }: { state: MatchState }) {
       );
     case "break":
       return (
-        <Tag tone="live" className="px-1.5 py-0.5 text-[10px] tracking-[0.8px]">
+        <Tag tone="break" className="px-1.5 py-0.5 text-[10px] tracking-[0.8px]">
           <LiveDot tone="white" pulse={false} size={5} />
           Break
         </Tag>
       );
     case "upcoming":
       return (
-        <Tag tone="muted" className="px-1.5 py-0.5 text-[10px] tracking-[0.8px]">
+        <Tag tone="upcoming" className="px-1.5 py-0.5 text-[10px] tracking-[0.8px]">
           Upcoming
         </Tag>
       );
