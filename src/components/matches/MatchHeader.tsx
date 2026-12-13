@@ -165,6 +165,7 @@ export function MatchHeader({ match }: { match: MatchDetail }) {
           <p className="match-centre-copy mt-2 max-w-3xl text-[11px] leading-4 font-semibold text-white sm:mt-3 sm:text-[13px] sm:leading-5">
             {meta}
           </p>
+          {/* Distinguishes this meeting for screen readers and search engines. */}
           <h1 className="sr-only">
             {match.title}
             <span>, {formatMatchDay(match.startsAt)}</span>
