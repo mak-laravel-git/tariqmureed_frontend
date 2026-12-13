@@ -1,6 +1,6 @@
 import { AdSlot } from "@/components/ui/AdSlot";
 import Link from "@/components/ui/Link";
-import { MatchCard } from "@/components/ui/MatchCard";
+import { MatchCardGrid } from "@/components/ui/MatchCardGrid";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { TeamBadge } from "@/components/ui/TeamBadge";
@@ -81,17 +81,15 @@ async function getTodayTomorrowMatches(): Promise<Match[]> {
 }
 
 function MatchGrid({ matches, empty }: { matches: Match[]; empty: string }) {
-  return (
-    <div className="grid min-w-0 auto-rows-fr grid-cols-1 content-start gap-[18px] sm:grid-cols-2 xl:grid-cols-3">
-      {matches.length > 0 ? (
-        matches.map((match) => <MatchCard key={match.id} match={match} fill />)
-      ) : (
-        <p className="rounded-lg border border-line bg-white px-4 py-10 text-center text-sm text-muted sm:col-span-2 xl:col-span-3">
-          {empty}
-        </p>
-      )}
-    </div>
-  );
+  if (matches.length === 0) {
+    return (
+      <p className="rounded-lg border border-line bg-white px-4 py-10 text-center text-sm text-muted">
+        {empty}
+      </p>
+    );
+  }
+
+  return <MatchCardGrid matches={matches} className="min-w-0 content-start" />;
 }
 
 interface TeamFixturesProps {

@@ -18,6 +18,7 @@ export default function LiveScoresPage(props: PageProps<"/live-scores">) {
       basePath="/live-scores"
       defaultView="live"
       searchParams={props.searchParams}
+      matchCards
       tabs={[
         { key: "live", label: "Live" },
         { key: "upcoming", label: "Upcoming" },

@@ -7,8 +7,8 @@ import type { MatchDetail, MatchSide, MatchState } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { formatMatchDay } from "@/lib/format";
 
-const FLAG_SIZE_MOBILE = 64;
-const FLAG_SIZE_DESKTOP = 140;
+const FLAG_SIZE_MOBILE = 56;
+const FLAG_SIZE_DESKTOP = 100;
 
 function statusLabel(state: MatchState): string {
   switch (state) {
@@ -45,7 +45,7 @@ function StatusBadge({ state }: { state: MatchState }) {
 
 function MidColumn({ state, format }: { state: MatchState; format?: string }) {
   return (
-    <div className="flex w-full flex-col items-center gap-1.5 py-1 sm:w-auto sm:min-w-[13rem] sm:gap-2.5 sm:px-2 sm:py-0">
+    <div className="flex w-full flex-col items-center gap-1 py-0.5 sm:w-auto sm:min-w-[10rem] sm:gap-1.5 sm:px-2 sm:py-0">
       {format && (
         <span className="rounded-sm bg-ink/60 px-2.5 py-0.5 text-[9px] leading-[12px] font-bold tracking-[0.8px] text-white uppercase shadow-sm">
           {format}
@@ -59,7 +59,7 @@ function MidColumn({ state, format }: { state: MatchState; format?: string }) {
         aria-hidden="true"
         width={340}
         height={204}
-        className="h-16 w-auto max-w-[42vw] object-contain mix-blend-screen sm:h-40 sm:max-w-none lg:h-44"
+        className="h-14 w-auto max-w-[38vw] object-contain mix-blend-screen sm:h-28 sm:max-w-none lg:h-32"
       />
 
       {state === "live" ? (
@@ -123,7 +123,7 @@ function SideBlock({ side, align }: { side: MatchSide; align: "home" | "away" })
 
         <div
           className={cn(
-            "match-centre-copy mt-1 flex min-w-0 flex-col gap-0.5 text-[22px] leading-7 font-black tracking-tight text-white sm:mt-1.5 sm:flex-row sm:items-center sm:gap-1.5 sm:text-[40px] sm:leading-10",
+            "match-centre-copy mt-0.5 flex min-w-0 flex-col gap-0.5 text-[20px] leading-6 font-black tracking-tight text-white sm:mt-1 sm:flex-row sm:items-center sm:gap-1.5 sm:text-[32px] sm:leading-9",
             isHome ? "items-start" : "items-end sm:justify-end",
           )}
         >
@@ -133,7 +133,7 @@ function SideBlock({ side, align }: { side: MatchSide; align: "home" | "away" })
               <ScoreText score={side.score ?? ""} inlineFrom="xl" />
             </span>
           ) : (
-            <span className="text-base font-bold text-white sm:text-2xl">{side.note ?? "Yet to bat"}</span>
+            <span className="text-sm font-bold text-white sm:text-xl">{side.note ?? "Yet to bat"}</span>
           )}
           {isHome && side.isBatting && <BatCue />}
         </div>
@@ -157,12 +157,12 @@ export function MatchHeader({ match }: { match: MatchDetail }) {
 
   return (
     <section className="match-centre-hero overflow-x-hidden">
-      <Container className="py-8 sm:py-16 lg:py-[4.5rem]">
+      <Container className="py-5 sm:py-8 lg:py-10">
         <div className="match-centre-rise flex flex-col items-center px-1 text-center">
-          <p className="match-centre-copy font-display text-[22px] leading-none font-bold tracking-[0.04em] text-white uppercase italic sm:text-[32px]">
+          <p className="match-centre-copy font-display text-[20px] leading-none font-bold tracking-[0.04em] text-white uppercase italic sm:text-[26px]">
             Match Centre
           </p>
-          <p className="match-centre-copy mt-2 max-w-3xl text-[11px] leading-4 font-semibold text-white sm:mt-3 sm:text-[13px] sm:leading-5">
+          <p className="match-centre-copy mt-1.5 max-w-3xl text-[11px] leading-4 font-semibold text-white sm:mt-2 sm:text-[13px] sm:leading-5">
             {meta}
           </p>
           {/* Distinguishes this meeting for screen readers and search engines. */}
@@ -172,16 +172,16 @@ export function MatchHeader({ match }: { match: MatchDetail }) {
           </h1>
         </div>
 
-        <div className="match-centre-rise match-centre-rise-delay mt-6 sm:mt-14">
+        <div className="match-centre-rise match-centre-rise-delay mt-4 sm:mt-7">
           {/* Phone: stacked home → VS → away. Desktop: 3-column scoreboard. */}
-          <div className="flex flex-col items-stretch gap-4 sm:grid sm:min-h-[9rem] sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-8">
+          <div className="flex flex-col items-stretch gap-3 sm:grid sm:min-h-0 sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-6">
             <SideBlock side={match.home} align="home" />
             <MidColumn state={match.state} format={match.competition.format} />
             <SideBlock side={match.away} align="away" />
           </div>
 
           {footer && (
-            <p className="match-centre-copy mx-auto mt-6 max-w-3xl px-1 text-center text-[13px] leading-5 font-semibold text-white sm:mt-12 sm:text-[15px]">
+            <p className="match-centre-copy mx-auto mt-4 max-w-3xl px-1 text-center text-[12px] leading-5 font-semibold text-white sm:mt-6 sm:text-[14px]">
               {footer}
             </p>
           )}
