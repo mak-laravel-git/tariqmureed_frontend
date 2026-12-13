@@ -26,6 +26,7 @@ const standalone: Record<string, string> = {
   "/admin/media/upload": "Upload Media",
   "/admin/integrations": "SportMonks API Integration",
   "/admin/settings": "Website Settings",
+  "/admin/email": "Email / SMTP",
   "/admin/seo": "SEO Management",
   "/admin/series/arrange": "Arrange Series Strip",
   "/admin/analytics": "Analytics",

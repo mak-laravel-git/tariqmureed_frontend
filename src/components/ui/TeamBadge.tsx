@@ -7,14 +7,17 @@ interface TeamBadgeProps {
   size?: number;
   /** Shows a national flag in its own rectangular proportions (3:2, as in the match centre); false puts it in a circle. */
   rectangularFlag?: boolean;
+  /** Drops the thin outline — used on the Match Centre hero where flags sit on a dark panel. */
+  borderless?: boolean;
 }
 
 /**
  * Team crest. A national team shows its country's flag in its own proportions; any other team shows its own logo from the data
  * feed, and when it has none it is drawn from its team colours and short code.
  */
-export function TeamBadge({ team, size = 38, rectangularFlag = true }: TeamBadgeProps) {
+export function TeamBadge({ team, size = 38, rectangularFlag = true, borderless = false }: TeamBadgeProps) {
   const flag = teamCountryCode(team.name);
+  const frame = borderless ? "" : "shadow-[0_0_0_1px_rgba(0,0,0,0.12)]";
 
   if (flag) {
     const [single, double] = size >= 64 ? ([160, 160] as const) : size >= 40 ? ([80, 160] as const) : ([40, 80] as const);
@@ -24,7 +27,7 @@ export function TeamBadge({ team, size = 38, rectangularFlag = true }: TeamBadge
       <span
         role="img"
         aria-label={team.name}
-        className={`relative inline-flex shrink-0 overflow-hidden bg-surface shadow-[0_0_0_1px_rgba(0,0,0,0.12)] ${rectangularFlag ? "rounded-[3px]" : "rounded-full"}`}
+        className={`relative inline-flex shrink-0 overflow-hidden bg-surface ${frame} ${rectangularFlag ? "rounded-[3px]" : "rounded-full"}`}
         style={{ width: size, height }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- tiny flag from the flag CDN */}
@@ -49,7 +52,7 @@ export function TeamBadge({ team, size = 38, rectangularFlag = true }: TeamBadge
       <span
         role="img"
         aria-label={team.name}
-        className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.12)] ${rectangularFlag ? "rounded-[3px]" : "rounded-full"}`}
+        className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden bg-white ${frame} ${rectangularFlag ? "rounded-[3px]" : "rounded-full"}`}
         style={{ width: size, height }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- small team logo from the data feed CDN */}
@@ -73,7 +76,7 @@ export function TeamBadge({ team, size = 38, rectangularFlag = true }: TeamBadge
     <span
       role="img"
       aria-label={team.name}
-      className={`inline-flex shrink-0 items-center justify-center rounded-full text-white shadow-[0_0_0_1px_rgba(0,0,0,0.1)_inset] ${size >= 64 ? "font-black" : "font-bold"}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full text-white ${borderless ? "" : "shadow-[0_0_0_1px_rgba(0,0,0,0.1)_inset]"} ${size >= 64 ? "font-black" : "font-bold"}`}
       style={{
         width: size,
         height: size,

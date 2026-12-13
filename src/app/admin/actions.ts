@@ -27,6 +27,7 @@ import {
   saveGoogleClient,
   saveHomeTeams,
   saveLiveCentreOrder,
+  saveMailSettings,
   saveSeo,
   saveSeriesArrangement,
   savePage,
@@ -34,6 +35,7 @@ import {
   savePermissions,
   saveSettings,
   saveStaff,
+  sendTestMail,
   startGoogleConnection,
   updatePassword,
   updateProfile,
@@ -824,4 +826,43 @@ export async function syncAction(): Promise<void> {
   }
 
   redirect("/admin/integrations?synced=1");
+}
+
+/** Saves SMTP credentials from Admin → Email / SMTP. Blank password keeps the saved one. */
+export async function saveMailSettingsAction(_previous: FormState, formData: FormData): Promise<FormState> {
+  try {
+    await saveMailSettings({
+      mailer: text(formData, "mailer") === "log" ? "log" : "smtp",
+      host: text(formData, "host"),
+      port: text(formData, "port"),
+      username: text(formData, "username"),
+      password: String(formData.get("password") ?? ""),
+      scheme: text(formData, "scheme"),
+      fromAddress: text(formData, "fromAddress"),
+      fromName: text(formData, "fromName"),
+    });
+  } catch (error) {
+    unstable_rethrow(error);
+    return failure(error);
+  }
+
+  refresh();
+  return { status: "success", message: "Saved. Outgoing mail will use these credentials." };
+}
+
+/** Sends a test message using the saved (or env) mail settings. */
+export async function testMailAction(_previous: FormState, formData: FormData): Promise<FormState> {
+  const to = text(formData, "to");
+
+  if (!to) {
+    return { status: "error", message: "Enter an email address to send the test to." };
+  }
+
+  try {
+    const result = await sendTestMail(to);
+    return { status: "success", message: result.message };
+  } catch (error) {
+    unstable_rethrow(error);
+    return failure(error, "The test email could not be sent.");
+  }
 }

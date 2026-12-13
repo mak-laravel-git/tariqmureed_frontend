@@ -12,22 +12,30 @@ function StatusPill({ match }: { match: Match }) {
 
   if (live) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#e7000b] px-2.5 py-1 text-[10px] leading-[15px] font-black tracking-[1.5px] text-white uppercase">
+      <span
+        className={cn(
+          "inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-[10px] leading-[15px] font-black tracking-[1.5px] text-white uppercase",
+          match.state === "break" ? "bg-break" : "bg-live",
+        )}
+      >
         <span aria-hidden="true" className="size-1.5 rounded-full bg-white/50" />
         {match.state === "break" ? "Break" : "Live"}
       </span>
     );
   }
 
-  const label = match.state === "result" ? "Result" : match.isToday ? "Today" : "Upcoming";
+  if (match.state === "result") {
+    return (
+      <span className="inline-flex rounded-[4px] bg-win/12 px-2.5 py-1 text-[10px] leading-[15px] font-black tracking-[1.5px] text-win uppercase">
+        Result
+      </span>
+    );
+  }
+
+  const label = match.isToday ? "Today" : "Upcoming";
 
   return (
-    <span
-      className={cn(
-        "inline-flex rounded-[4px] px-2.5 py-1 text-[10px] leading-[15px] font-black tracking-[1.5px] uppercase",
-        match.state === "result" ? "bg-win/12 text-win" : "bg-black text-white",
-      )}
-    >
+    <span className="inline-flex rounded-[4px] bg-upcoming px-2.5 py-1 text-[10px] leading-[15px] font-black tracking-[1.5px] text-white uppercase">
       {label}
     </span>
   );
