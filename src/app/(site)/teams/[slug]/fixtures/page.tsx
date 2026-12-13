@@ -6,7 +6,7 @@ import { Container } from "@/components/ui/Container";
 import { FilterTabs } from "@/components/ui/FilterTabs";
 import Link from "@/components/ui/Link";
 import { LiveRefresh } from "@/components/ui/LiveRefresh";
-import { MatchCard } from "@/components/ui/MatchCard";
+import { MatchCardGrid } from "@/components/ui/MatchCardGrid";
 import { PageIntro } from "@/components/ui/PageIntro";
 import { getTeamSchedule } from "@/lib/api/endpoints";
 import { profileMetadata } from "@/lib/seo";
@@ -87,11 +87,7 @@ async function ScheduleView({ params, searchParams }: { params: Promise<{ slug: 
         />
 
         {view.matches.length > 0 ? (
-          <div className="grid auto-rows-fr grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {view.matches.map((match) => (
-              <MatchCard key={match.id} match={match} fill />
-            ))}
-          </div>
+          <MatchCardGrid matches={view.matches} />
         ) : (
           <Message>{view.empty}</Message>
         )}

@@ -136,18 +136,21 @@ export function MatchCard({ match, fill }: MatchCardProps) {
             <SideRow side={match.home} showProgress={inPlay} startsAt={match.startsAt} className={rowClass} />
             <SideRow side={match.away} showProgress={inPlay} startsAt={match.startsAt} className={rowClass} />
 
-            <footer className={cn("flex flex-col gap-1 border-t border-line pt-2", fill && "flex-1")}>
-              {match.summary && (
-                <p
-                  className={cn(
-                    "text-[11px] leading-4 font-medium",
-                    match.summaryTone === "live" ? "text-live" : "text-charade",
-                  )}
-                >
-                  {match.summary}
-                </p>
-              )}
-              <p className={cn("flex flex-wrap items-center gap-x-1.5 text-[10px] leading-[14px] text-muted", fill && "mt-auto")}>
+            <footer className={cn("flex flex-col gap-1 border-t border-line pt-2", fill && "mt-auto flex-1")}>
+              {/* Fixed two-line summary so filled cards in a row stay the same height. */}
+              <p
+                className={cn(
+                  "line-clamp-2 min-h-[32px] text-[11px] leading-4 font-medium",
+                  match.summary
+                    ? match.summaryTone === "live"
+                      ? "text-live"
+                      : "text-charade"
+                    : "text-transparent",
+                )}
+              >
+                {match.summary || "—"}
+              </p>
+              <p className="flex flex-wrap items-center gap-x-1.5 text-[10px] leading-[14px] text-muted">
                 <MatchTime iso={match.startsAt} show="date" />
                 <span aria-hidden="true">·</span>
                 <MatchTime iso={match.startsAt} show="timeZone" />

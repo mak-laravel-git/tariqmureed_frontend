@@ -5,8 +5,8 @@ import { Suspense } from "react";
 
 import { TimezoneSync } from "@/components/matches/TimezoneSync";
 import { Container } from "@/components/ui/Container";
-import { FixtureCard } from "@/components/ui/FixtureCard";
 import Link from "@/components/ui/Link";
+import { MatchCardGrid } from "@/components/ui/MatchCardGrid";
 import { LiveRefresh } from "@/components/ui/LiveRefresh";
 import { PageIntro } from "@/components/ui/PageIntro";
 import { headingBar } from "@/components/ui/headingBar";
@@ -109,11 +109,7 @@ async function ScheduleView({ params }: { params: Promise<{ slug: string }> }) {
                   )}
                 </h2>
               </div>
-              <div className="grid grid-cols-1 gap-4 pt-6 md:grid-cols-2 lg:grid-cols-3">
-                {onDay.map((match) => (
-                  <FixtureCard key={match.id} match={match} />
-                ))}
-              </div>
+              <MatchCardGrid matches={onDay} className="pt-6" />
             </section>
           ))
         ) : (
