@@ -395,6 +395,21 @@ export interface IntegrationStatus {
   jobs: SyncJob[];
 }
 
+/** Admin Email / SMTP page (GET /admin/mail). Password is never returned. */
+export interface MailSettings {
+  mailer: "smtp" | "log";
+  host: string;
+  port: string;
+  username: string;
+  /** Empty, "smtp", or "smtps" (TLS). */
+  scheme: string;
+  fromAddress: string;
+  fromName: string;
+  hasPassword: boolean;
+  isConfigured: boolean;
+  usingEnvFallback: boolean;
+}
+
 export interface SiteSettings extends SocialSettings {
   websiteName: string;
   contactEmail: string;

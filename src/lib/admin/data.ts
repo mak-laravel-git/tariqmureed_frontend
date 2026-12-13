@@ -45,6 +45,7 @@ import type {
   StaffRole,
   EmployeeIdSettings,
   IntegrationStatus,
+  MailSettings,
   MediaAsset,
   PermissionMatrix,
   RecordInput,
@@ -531,6 +532,48 @@ export async function saveSettings(input: Partial<SiteSettings>): Promise<void> 
     method: "PUT",
     body: input,
     fallback: () => Object.assign(mockStore().settings, input),
+  });
+}
+
+function mockMailSettings(): MailSettings {
+  return {
+    mailer: "log",
+    host: "smtp.example.com",
+    port: "587",
+    username: "",
+    scheme: "smtp",
+    fromAddress: "hello@example.com",
+    fromName: "TMN Sport",
+    hasPassword: false,
+    isConfigured: true,
+    usingEnvFallback: true,
+  };
+}
+
+export async function getMailSettings(): Promise<MailSettings> {
+  return adminRequest<MailSettings>("mail", { fallback: mockMailSettings });
+}
+
+export async function saveMailSettings(input: Partial<MailSettings> & { password?: string }): Promise<MailSettings> {
+  return adminRequest<MailSettings>("mail", {
+    method: "PUT",
+    body: input,
+    fallback: () => {
+      const { password, ...rest } = input;
+      return {
+        ...mockMailSettings(),
+        ...rest,
+        hasPassword: Boolean(password) || mockMailSettings().hasPassword,
+      };
+    },
+  });
+}
+
+export async function sendTestMail(to: string): Promise<{ message: string }> {
+  return adminRequest<{ message: string }>("mail/test", {
+    method: "POST",
+    body: { to },
+    fallback: () => ({ message: `Test email sent to ${to}.` }),
   });
 }
 

@@ -174,6 +174,7 @@ export const adminNav: { heading?: string; items: AdminNavItem[] }[] = [
       { label: "SEO", href: "/admin/seo", icon: "search", match: "/admin/seo" },
       { label: "Legal Pages", href: "/admin/pages", icon: "article", match: "/admin/pages" },
       { label: "Website Settings", href: "/admin/settings", icon: "sliders", match: "/admin/settings" },
+      { label: "Email / SMTP", href: "/admin/email", icon: "bell", match: "/admin/email" },
       { label: "Subscribers", href: "/admin/subscribers", icon: "user", match: "/admin/subscribers" },
     ],
   },
