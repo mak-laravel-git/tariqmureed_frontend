@@ -45,9 +45,9 @@ function StatusBadge({ state }: { state: MatchState }) {
 
 function MidColumn({ state, format }: { state: MatchState; format?: string }) {
   return (
-    <div className="flex w-full flex-col items-center gap-1.5 px-1 sm:w-auto sm:min-w-[13rem] sm:gap-2.5 sm:px-2">
+    <div className="flex w-full flex-col items-center gap-1.5 py-1 sm:w-auto sm:min-w-[13rem] sm:gap-2.5 sm:px-2 sm:py-0">
       {format && (
-        <span className="rounded-sm bg-ink/55 px-2 py-0.5 text-[9px] leading-[12px] font-bold tracking-[0.6px] text-white uppercase shadow-sm">
+        <span className="rounded-sm bg-ink/60 px-2.5 py-0.5 text-[9px] leading-[12px] font-bold tracking-[0.8px] text-white uppercase shadow-sm">
           {format}
         </span>
       )}
@@ -76,7 +76,7 @@ function MidColumn({ state, format }: { state: MatchState; format?: string }) {
 
 function BatCue() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3 shrink-0 text-white/90 sm:size-3.5" fill="currentColor">
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3 shrink-0 text-white sm:size-3.5" fill="currentColor">
       <path d="M13.6 1.1a1.4 1.4 0 0 1 2 2l-7.4 7.4-2.3.3.3-2.3 7.4-7.4ZM1 14.5l2.2-3.8 1.9 1.9L1 14.5Z" />
     </svg>
   );
@@ -102,40 +102,42 @@ function SideBlock({ side, align }: { side: MatchSide; align: "home" | "away" })
   return (
     <div
       className={cn(
-        "flex min-w-0 items-center gap-2.5 sm:gap-5",
-        // Mobile: both sides read left-to-right (flag → copy) for a clean stack.
-        "justify-start",
-        isHome ? "sm:justify-start" : "sm:justify-end",
+        "flex min-w-0 items-center gap-3 sm:gap-5",
+        // Home left (flag → copy); away right (copy → flag) — mirrors look balanced.
+        isHome ? "justify-start" : "justify-end",
       )}
     >
-      <span className={cn("shrink-0", !isHome && "order-2 sm:order-2", isHome && "order-1")}>
+      <span className={cn("shrink-0", isHome ? "order-1" : "order-2")}>
         <TeamFlag team={side.team} />
       </span>
 
       <div
         className={cn(
           "min-w-0 flex-1 sm:flex-none",
-          isHome ? "order-2 text-left sm:text-left" : "order-1 text-left sm:order-1 sm:text-right",
+          isHome ? "order-2 text-left" : "order-1 text-right",
         )}
       >
         <p className="match-centre-copy truncate text-[11px] leading-4 font-extrabold tracking-[0.04em] text-white uppercase italic sm:max-w-[18rem] sm:text-[15px] sm:leading-5">
           {side.team.name}
         </p>
-        <p
+
+        <div
           className={cn(
-            "match-centre-copy mt-1 flex items-center gap-1 text-[22px] leading-7 font-black tracking-tight text-white sm:mt-1.5 sm:gap-1.5 sm:text-[40px] sm:leading-10",
-            !isHome && "sm:justify-end",
+            "match-centre-copy mt-1 flex min-w-0 flex-col gap-0.5 text-[22px] leading-7 font-black tracking-tight text-white sm:mt-1.5 sm:flex-row sm:items-center sm:gap-1.5 sm:text-[40px] sm:leading-10",
+            isHome ? "items-start" : "items-end sm:justify-end",
           )}
         >
-          {!isHome && side.isBatting && <span className="hidden sm:inline-flex"><BatCue /></span>}
+          {!isHome && side.isBatting && <BatCue />}
           {hasScore ? (
-            <ScoreText score={side.score ?? ""} inlineFrom="xl" />
+            <span className="min-w-0">
+              <ScoreText score={side.score ?? ""} inlineFrom="xl" />
+            </span>
           ) : (
             <span className="text-base font-bold text-white sm:text-2xl">{side.note ?? "Yet to bat"}</span>
           )}
-          {(isHome ? side.isBatting : false) && <BatCue />}
-          {!isHome && side.isBatting && <span className="sm:hidden"><BatCue /></span>}
-        </p>
+          {isHome && side.isBatting && <BatCue />}
+        </div>
+
         {side.overs && (
           <p className="match-centre-copy mt-0.5 text-[10px] leading-4 font-semibold text-white sm:text-[11px]">
             {side.overs} overs
@@ -148,14 +150,13 @@ function SideBlock({ side, align }: { side: MatchSide; align: "home" | "away" })
 
 /** Match Centre banner: title, meta, three-column scoreboard and summary. */
 export function MatchHeader({ match }: { match: MatchDetail }) {
-  // The sub-title often repeats the competition's name; say it once.
   const meta = [match.competition.name, match.subtitle || match.venue]
     .filter((part, index, parts): part is string => Boolean(part) && parts.indexOf(part) === index)
     .join(" · ");
   const footer = match.summary ?? match.tossNote;
 
   return (
-    <section className="match-centre-hero">
+    <section className="match-centre-hero overflow-x-hidden">
       <Container className="py-8 sm:py-16 lg:py-[4.5rem]">
         <div className="match-centre-rise flex flex-col items-center px-1 text-center">
           <p className="match-centre-copy font-display text-[22px] leading-none font-bold tracking-[0.04em] text-white uppercase italic sm:text-[32px]">
@@ -164,7 +165,6 @@ export function MatchHeader({ match }: { match: MatchDetail }) {
           <p className="match-centre-copy mt-2 max-w-3xl text-[11px] leading-4 font-semibold text-white sm:mt-3 sm:text-[13px] sm:leading-5">
             {meta}
           </p>
-          {/* Distinguishes this meeting for screen readers and search engines. */}
           <h1 className="sr-only">
             {match.title}
             <span>, {formatMatchDay(match.startsAt)}</span>
@@ -172,7 +172,7 @@ export function MatchHeader({ match }: { match: MatchDetail }) {
         </div>
 
         <div className="match-centre-rise match-centre-rise-delay mt-6 sm:mt-14">
-          {/* Mobile: stacked home → VS → away. Desktop: 3-column scoreboard. */}
+          {/* Phone: stacked home → VS → away. Desktop: 3-column scoreboard. */}
           <div className="flex flex-col items-stretch gap-4 sm:grid sm:min-h-[9rem] sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-8">
             <SideBlock side={match.home} align="home" />
             <MidColumn state={match.state} format={match.competition.format} />
