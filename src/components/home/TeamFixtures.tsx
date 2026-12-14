@@ -1,6 +1,6 @@
 import { AdSlot } from "@/components/ui/AdSlot";
 import Link from "@/components/ui/Link";
-import { MatchCardGrid } from "@/components/ui/MatchCardGrid";
+import { MatchCard } from "@/components/ui/MatchCard";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { TeamBadge } from "@/components/ui/TeamBadge";
@@ -81,15 +81,17 @@ async function getTodayTomorrowMatches(): Promise<Match[]> {
 }
 
 function MatchGrid({ matches, empty }: { matches: Match[]; empty: string }) {
-  if (matches.length === 0) {
-    return (
-      <p className="rounded-lg border border-line bg-white px-4 py-10 text-center text-sm text-muted">
-        {empty}
-      </p>
-    );
-  }
-
-  return <MatchCardGrid matches={matches} className="min-w-0 content-start" />;
+  return (
+    <div className="grid min-w-0 grid-cols-1 content-start items-start gap-[18px] md:grid-cols-2">
+      {matches.length > 0 ? (
+        matches.map((match) => <MatchCard key={match.id} match={match} />)
+      ) : (
+        <p className="rounded-lg border border-line bg-white px-4 py-10 text-center text-sm text-muted md:col-span-2">
+          {empty}
+        </p>
+      )}
+    </div>
+  );
 }
 
 interface TeamFixturesProps {
@@ -126,7 +128,8 @@ export async function TeamFixtures({ searchParams }: TeamFixturesProps) {
             return (
               <Link
                 key={team.slug}
-                href={pageHref(params, { team: team.slug }, "team-fixtures")}
+                // A second click on the chosen team goes back to today's and tomorrow's fixtures.
+                href={pageHref(params, { team: active ? null : team.slug }, "team-fixtures")}
                 replace
                 scroll={false}
                 aria-current={active ? "true" : undefined}
@@ -138,6 +141,11 @@ export async function TeamFixtures({ searchParams }: TeamFixturesProps) {
                 )}
               >
                 {team.name}
+                {active && (
+                  <span aria-hidden="true" className="ml-2">
+                    ×
+                  </span>
+                )}
               </Link>
             );
           })}

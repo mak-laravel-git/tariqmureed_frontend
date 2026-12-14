@@ -7,8 +7,8 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { AdSlot } from "@/components/ui/AdSlot";
 import { Container } from "@/components/ui/Container";
 import { DataTable } from "@/components/ui/DataTable";
+import { FixtureCard } from "@/components/ui/FixtureCard";
 import { LoadError } from "@/components/ui/LoadError";
-import { MatchCardGrid } from "@/components/ui/MatchCardGrid";
 import { EmptyNote } from "@/components/ui/Panel";
 import { UnderlineTabs } from "@/components/ui/UnderlineTabs";
 import { headingBar } from "@/components/ui/headingBar";
@@ -128,7 +128,11 @@ function TournamentContent({ tournament, tab }: { tournament: TournamentDetail; 
   switch (tab) {
     case "matches":
       return tournament.matches.length > 0 ? (
-        <MatchCardGrid matches={tournament.matches} />
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {tournament.matches.map((match) => (
+            <FixtureCard key={match.id} match={match} />
+          ))}
+        </div>
       ) : (
         <EmptyNote>No matches scheduled yet.</EmptyNote>
       );
@@ -231,7 +235,11 @@ function TournamentContent({ tournament, tab }: { tournament: TournamentDetail; 
 
             <div className="pt-8">
               <SectionTitle>Upcoming matches</SectionTitle>
-              <MatchCardGrid matches={tournament.upcoming} className="pt-6" />
+              <div className="grid grid-cols-1 gap-4 pt-6 md:grid-cols-2">
+                {tournament.upcoming.map((match) => (
+                  <FixtureCard key={match.id} match={match} />
+                ))}
+              </div>
             </div>
           </div>
           <AdSlot placement="series-sidebar" className="w-full max-w-[320px] lg:self-start" />

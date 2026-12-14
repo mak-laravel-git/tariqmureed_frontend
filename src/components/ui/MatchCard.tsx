@@ -2,6 +2,7 @@ import Link from "@/components/ui/Link";
 import type { Match, MatchSide, MatchState } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 
+import { PauseIcon } from "./icons";
 import { LiveDot } from "./LiveDot";
 import { MatchTime } from "./MatchTime";
 import { ScoreText } from "./ScoreText";
@@ -20,13 +21,13 @@ function StateTag({ state }: { state: MatchState }) {
     case "break":
       return (
         <Tag tone="break" className="px-1.5 py-0.5 text-[10px] tracking-[0.8px]">
-          <LiveDot tone="white" pulse={false} size={5} />
+          <PauseIcon />
           Break
         </Tag>
       );
     case "upcoming":
       return (
-        <Tag tone="upcoming" className="px-1.5 py-0.5 text-[10px] tracking-[0.8px]">
+        <Tag tone="muted" className="px-1.5 py-0.5 text-[10px] tracking-[0.8px]">
           Upcoming
         </Tag>
       );
@@ -125,7 +126,7 @@ export function MatchCard({ match, fill }: MatchCardProps) {
               <span className="truncate text-[10px] leading-[14px] font-semibold text-charade">
                 {match.competition.name}
               </span>
-              <span className="rounded-[3px] bg-chip px-1 py-0.5 text-[9px] leading-[12px] font-semibold tracking-[0.2px] text-muted uppercase">
+              <span className="shrink-0 rounded-[3px] bg-chip px-1 py-0.5 text-[9px] leading-[12px] font-semibold tracking-[0.2px] whitespace-nowrap text-muted uppercase">
                 {match.competition.format}
               </span>
             </div>
@@ -136,21 +137,18 @@ export function MatchCard({ match, fill }: MatchCardProps) {
             <SideRow side={match.home} showProgress={inPlay} startsAt={match.startsAt} className={rowClass} />
             <SideRow side={match.away} showProgress={inPlay} startsAt={match.startsAt} className={rowClass} />
 
-            <footer className={cn("flex flex-col gap-1 border-t border-line pt-2", fill && "mt-auto flex-1")}>
-              {/* Fixed two-line summary so filled cards in a row stay the same height. */}
-              <p
-                className={cn(
-                  "line-clamp-2 min-h-[32px] text-[11px] leading-4 font-medium",
-                  match.summary
-                    ? match.summaryTone === "live"
-                      ? "text-live"
-                      : "text-charade"
-                    : "text-transparent",
-                )}
-              >
-                {match.summary || "—"}
-              </p>
-              <p className="flex flex-wrap items-center gap-x-1.5 text-[10px] leading-[14px] text-muted">
+            <footer className={cn("flex flex-col gap-1 border-t border-line pt-2", fill && "flex-1")}>
+              {match.summary && (
+                <p
+                  className={cn(
+                    "text-[11px] leading-4 font-medium",
+                    match.summaryTone === "live" ? "text-live" : "text-charade",
+                  )}
+                >
+                  {match.summary}
+                </p>
+              )}
+              <p className={cn("flex flex-wrap items-center gap-x-1.5 text-[10px] leading-[14px] text-muted", fill && "mt-auto")}>
                 <MatchTime iso={match.startsAt} show="date" />
                 <span aria-hidden="true">·</span>
                 <MatchTime iso={match.startsAt} show="timeZone" />

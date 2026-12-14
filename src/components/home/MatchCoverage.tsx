@@ -1,11 +1,11 @@
 import Link from "@/components/ui/Link";
-import { MatchCardGrid } from "@/components/ui/MatchCardGrid";
+import { MatchCard } from "@/components/ui/MatchCard";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getMatches } from "@/lib/api/endpoints";
 
 export async function MatchCoverage() {
-  const matches = await getMatches("upcoming", 4);
+  const matches = await getMatches("upcoming", 5);
 
   return (
     <Section tone="surface" aria-labelledby="match-coverage-title">
@@ -17,7 +17,11 @@ export async function MatchCoverage() {
           action={{ href: "/schedule", label: "View all" }}
         />
 
-        <MatchCardGrid matches={matches} />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {matches.map((match) => (
+            <MatchCard key={match.id} match={match} />
+          ))}
+        </div>
 
         <div className="flex flex-wrap gap-2 pt-1">
           <Link
