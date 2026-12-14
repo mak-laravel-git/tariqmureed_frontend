@@ -1,4 +1,5 @@
 import { Container } from "@/components/ui/Container";
+import { PauseIcon } from "@/components/ui/icons";
 import Link from "@/components/ui/Link";
 import { LiveDot } from "@/components/ui/LiveDot";
 import { ScoreText } from "@/components/ui/ScoreText";
@@ -27,9 +28,9 @@ function StatusBadge({ state }: { state: MatchState }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 text-[10px] leading-[15px] font-black tracking-[1.4px] uppercase",
+        "inline-flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-[13px] leading-4 font-black tracking-[1.4px] uppercase",
         state === "break"
-          ? "bg-break text-white"
+          ? "bg-break-bg text-break"
           : state === "upcoming"
             ? "bg-upcoming text-white"
             : state === "result"
@@ -37,7 +38,7 @@ function StatusBadge({ state }: { state: MatchState }) {
               : "bg-ink text-white",
       )}
     >
-      {state === "break" && <LiveDot tone="white" pulse={false} size={5} />}
+      {state === "break" && <PauseIcon />}
       {statusLabel(state)}
     </span>
   );
@@ -47,24 +48,16 @@ function MidColumn({ state, format }: { state: MatchState; format?: string }) {
   return (
     <div className="flex w-full flex-col items-center gap-1 py-0.5 sm:w-auto sm:min-w-[10rem] sm:gap-1.5 sm:px-2 sm:py-0">
       {format && (
-        <span className="rounded-sm bg-ink/60 px-2.5 py-0.5 text-[9px] leading-[12px] font-bold tracking-[0.8px] text-white uppercase shadow-sm">
+        <span className="rounded-sm bg-white/20 px-3 py-1 text-xs leading-4 font-bold tracking-[0.8px] text-white uppercase">
           {format}
         </span>
       )}
 
-      {/* eslint-disable-next-line @next/next/no-img-element -- static brand mark from /public */}
-      <img
-        src="/images/brand/vs-gold.png"
-        alt=""
-        aria-hidden="true"
-        width={340}
-        height={204}
-        className="h-14 w-auto max-w-[38vw] object-contain mix-blend-screen sm:h-28 sm:max-w-none lg:h-32"
-      />
+      <span className="py-1 text-[34px] leading-none font-black text-white sm:text-[56px]">VS</span>
 
       {state === "live" ? (
-        <span className="match-centre-live-word rounded-sm bg-live px-2.5 py-1 text-[10px] sm:text-[12px]">
-          <LiveDot tone="white" pulse size={6} />
+        <span className="inline-flex items-center gap-1.5 rounded-sm bg-live px-3 py-1.5 text-[13px] leading-4 font-black tracking-[1.4px] text-white uppercase">
+          <LiveDot tone="white" pulse size={5} />
           Live
         </span>
       ) : (
@@ -117,14 +110,14 @@ function SideBlock({ side, align }: { side: MatchSide; align: "home" | "away" })
           isHome ? "order-2 text-left" : "order-1 text-right",
         )}
       >
-        <p className="match-centre-copy truncate text-[11px] leading-4 font-extrabold tracking-[0.04em] text-white uppercase italic sm:max-w-[18rem] sm:text-[15px] sm:leading-5">
+        <p className="truncate text-base leading-6 font-bold text-white sm:max-w-[20rem] sm:text-[22px] sm:leading-7">
           {side.team.name}
         </p>
 
         <div
           className={cn(
-            "match-centre-copy mt-0.5 flex min-w-0 flex-col gap-0.5 text-[20px] leading-6 font-black tracking-tight text-white sm:mt-1 sm:flex-row sm:items-center sm:gap-1.5 sm:text-[32px] sm:leading-9",
-            isHome ? "items-start" : "items-end sm:justify-end",
+            "mt-0.5 flex min-w-0 items-center gap-1.5 text-[26px] leading-8 font-black tracking-tight text-white sm:mt-1 sm:text-[42px] sm:leading-[48px]",
+            isHome ? "justify-start" : "justify-end",
           )}
         >
           {!isHome && side.isBatting && <BatCue />}
@@ -133,13 +126,13 @@ function SideBlock({ side, align }: { side: MatchSide; align: "home" | "away" })
               <ScoreText score={side.score ?? ""} inlineFrom="xl" />
             </span>
           ) : (
-            <span className="text-sm font-bold text-white sm:text-xl">{side.note ?? "Yet to bat"}</span>
+            <span className="text-base font-bold text-white sm:text-[28px]">{side.note ?? "Yet to bat"}</span>
           )}
           {isHome && side.isBatting && <BatCue />}
         </div>
 
         {side.overs && (
-          <p className="match-centre-copy mt-0.5 text-[10px] leading-4 font-semibold text-white sm:text-[11px]">
+          <p className="mt-0.5 text-[13px] leading-5 font-semibold text-white sm:text-base">
             {side.overs} overs
           </p>
         )}
@@ -156,13 +149,13 @@ export function MatchHeader({ match }: { match: MatchDetail }) {
   const footer = match.summary ?? match.tossNote;
 
   return (
-    <section className="match-centre-hero overflow-x-hidden">
+    <section className="overflow-x-hidden bg-black">
       <Container className="py-5 sm:py-8 lg:py-10">
-        <div className="match-centre-rise flex flex-col items-center px-1 text-center">
-          <p className="match-centre-copy font-display text-[20px] leading-none font-bold tracking-[0.04em] text-white uppercase italic sm:text-[26px]">
+        <div className="flex flex-col items-center px-1 text-center">
+          <p className="text-[26px] leading-8 font-bold tracking-[-1px] text-white sm:text-[34px] sm:leading-10">
             Match Centre
           </p>
-          <p className="match-centre-copy mt-1.5 max-w-3xl text-[11px] leading-4 font-semibold text-white sm:mt-2 sm:text-[13px] sm:leading-5">
+          <p className="mt-2 max-w-4xl text-[13px] leading-5 font-semibold text-white sm:text-base sm:leading-6">
             {meta}
           </p>
           {/* Distinguishes this meeting for screen readers and search engines. */}
@@ -172,7 +165,7 @@ export function MatchHeader({ match }: { match: MatchDetail }) {
           </h1>
         </div>
 
-        <div className="match-centre-rise match-centre-rise-delay mt-4 sm:mt-7">
+        <div className="mt-4 sm:mt-7">
           {/* Phone: stacked home → VS → away. Desktop: 3-column scoreboard. */}
           <div className="flex flex-col items-stretch gap-3 sm:grid sm:min-h-0 sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-6">
             <SideBlock side={match.home} align="home" />
@@ -181,7 +174,7 @@ export function MatchHeader({ match }: { match: MatchDetail }) {
           </div>
 
           {footer && (
-            <p className="match-centre-copy mx-auto mt-4 max-w-3xl px-1 text-center text-[12px] leading-5 font-semibold text-white sm:mt-6 sm:text-[14px]">
+            <p className="mx-auto mt-4 max-w-3xl px-1 text-center text-base leading-6 font-bold text-white sm:mt-6 sm:text-xl sm:leading-7">
               {footer}
             </p>
           )}

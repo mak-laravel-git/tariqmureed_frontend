@@ -14,6 +14,16 @@ const base: IconProps = {
   "aria-hidden": true,
 };
 
+/** Two solid bars: play has stopped for a while (drinks, lunch, rain, stumps). */
+export function PauseIcon(props: IconProps) {
+  return (
+    <svg {...base} width={9} height={9} fill="currentColor" stroke="none" {...props}>
+      <rect x="4" y="3" width="6" height="18" rx="1.5" />
+      <rect x="14" y="3" width="6" height="18" rx="1.5" />
+    </svg>
+  );
+}
+
 export function CalendarIcon(props: IconProps) {
   return (
     <svg {...base} {...props}>
