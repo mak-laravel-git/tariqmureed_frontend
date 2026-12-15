@@ -9,7 +9,7 @@ const subscribe = () => () => {};
 interface LocalTimeProps {
   iso: string;
   show: MomentStyle;
-  /** What the server wrote, in the site's own time zone: shown until the browser takes over. */
+  /** What the server wrote, in the site's own time zone: kept unseen (shown without JavaScript) until the browser takes over. */
   initial: string;
 }
 
@@ -18,12 +18,18 @@ export function LocalTime({ iso, show, initial }: LocalTimeProps) {
   const text = useSyncExternalStore(
     subscribe,
     () => formatMoment(iso, show),
-    () => initial,
+    () => "",
   );
 
   return (
     <time dateTime={iso} suppressHydrationWarning>
-      {text}
+      {/* Until the browser knows the visitor's zone, the site-zone text only holds the space, unseen. */}
+      {text || (
+        <>
+          <span className="invisible">{initial}</span>
+          <noscript>{initial}</noscript>
+        </>
+      )}
     </time>
   );
 }

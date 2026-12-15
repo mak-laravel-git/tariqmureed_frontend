@@ -7,6 +7,7 @@ import { PauseIcon } from "./icons";
 import { MatchTime } from "./MatchTime";
 import { ScoreText } from "./ScoreText";
 import { TeamBadge } from "./TeamBadge";
+import { TodayLabel } from "./TodayLabel";
 
 function StatusPill({ match }: { match: Match }) {
   if (match.state === "break") {
@@ -27,7 +28,7 @@ function StatusPill({ match }: { match: Match }) {
     );
   }
 
-  const label = match.state === "result" ? "Result" : match.isToday ? "Today" : "Upcoming";
+  const label = match.state === "result" ? "Result" : <TodayLabel iso={match.startsAt} serverToday={Boolean(match.isToday)} />;
 
   return (
     <span

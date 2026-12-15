@@ -17,7 +17,7 @@ import { ShareButton } from "@/components/ui/ShareButton";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { headingBar } from "@/components/ui/headingBar";
 import { getArticle, getSeo } from "@/lib/api/endpoints";
-import { formatPublishedDate } from "@/lib/format";
+import { MatchTime } from "@/components/ui/MatchTime";
 import { breadcrumbSchema, fitDescription, fitTitle, keywords, resolveSiteUrl, robotsFor, sharingMetadata } from "@/lib/seo";
 import { cn } from "@/lib/cn";
 
@@ -112,7 +112,7 @@ async function ArticleContent({ params }: { params: Promise<{ slug: string }> })
             <p className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-xs leading-4">
               <AuthorLink author={article.author} className="font-bold text-[#09090b]" />
               <span className="text-[#9f9fa9]">
-                Published {formatPublishedDate(article.publishedAt)} · {article.readMinutes} min read
+                Published <MatchTime iso={article.publishedAt} show="dateLong" /> · {article.readMinutes} min read
               </span>
             </p>
           </div>

@@ -13,13 +13,13 @@ interface TimeAgoProps {
 const MINUTE = 60_000;
 const HOUR = 60;
 
-/** Absolute calendar date in the site editorial timezone, e.g. "5 Dec 2026". */
-function absoluteLabel(iso: string): string {
+/** Absolute calendar date, e.g. "5 Dec 2026": in the visitor's time zone in the browser, the site's on the server. */
+function absoluteLabel(iso: string, timeZone?: string): string {
   return new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "short",
     year: "numeric",
-    timeZone: siteTimezone,
+    timeZone,
   }).format(new Date(iso));
 }
 
@@ -44,6 +44,10 @@ function hybridLabel(iso: string): string {
   return absoluteLabel(iso);
 }
 
+function serverLabel(iso: string): string {
+  return absoluteLabel(iso, siteTimezone);
+}
+
 function subscribe(onChange: () => void): () => void {
   const timer = setInterval(onChange, MINUTE);
   return () => clearInterval(timer);
@@ -58,7 +62,7 @@ export function TimeAgo({ iso, className }: TimeAgoProps) {
   const label = useSyncExternalStore(
     subscribe,
     () => hybridLabel(iso),
-    () => absoluteLabel(iso),
+    () => serverLabel(iso),
   );
 
   return (
