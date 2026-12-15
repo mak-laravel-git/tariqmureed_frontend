@@ -1,3 +1,4 @@
+import { TimezoneSync } from "@/components/matches/TimezoneSync";
 import { AdSlot } from "@/components/ui/AdSlot";
 import Link from "@/components/ui/Link";
 import { MatchCard } from "@/components/ui/MatchCard";
@@ -50,8 +51,8 @@ function TeamProfileCard({ team }: { team: TeamProfile }) {
   );
 }
 
-/** Today then tomorrow, with duplicate ids dropped. */
-async function getTodayTomorrowMatches(): Promise<Match[]> {
+/** Today then tomorrow in the visitor's time zone, with duplicate ids dropped. */
+async function getTodayTomorrowMatches(): Promise<{ matches: Match[]; timezone: string }> {
   const timezone = await visitorTimezone();
   const [today, tomorrow] = await Promise.all([
     getMatchday("today", undefined, timezone).catch(() => null),
@@ -77,7 +78,7 @@ async function getTodayTomorrowMatches(): Promise<Match[]> {
     }
   }
 
-  return matches;
+  return { matches, timezone };
 }
 
 function MatchGrid({ matches, empty }: { matches: Match[]; empty: string }) {
@@ -186,8 +187,10 @@ export async function TeamFixtures({ searchParams }: TeamFixturesProps) {
           )
         ) : (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+            {/* Which matches are today's and tomorrow's depends on the visitor's zone: asks again if it differs. */}
+            {dayMatches && <TimezoneSync used={dayMatches.timezone} />}
             <MatchGrid
-              matches={dayMatches ?? []}
+              matches={dayMatches?.matches ?? []}
               empty="No fixtures for today or tomorrow."
             />
             <div className="flex min-w-0 flex-col gap-3.5">

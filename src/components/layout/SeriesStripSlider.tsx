@@ -32,7 +32,9 @@ export function SeriesStripSlider({ series }: { series: CompetitionRef[] }) {
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     const element = track.current;
-    if (!element || !canScroll) return;
+    suppressClick.current = false;
+    // Only the left mouse button drags; touch screens swipe natively.
+    if (!element || !canScroll || event.pointerType !== "mouse" || event.button !== 0) return;
 
     drag.current = {
       pointerId: event.pointerId,
@@ -40,8 +42,6 @@ export function SeriesStripSlider({ series }: { series: CompetitionRef[] }) {
       startScroll: element.scrollLeft,
       moved: false,
     };
-    element.setPointerCapture(event.pointerId);
-    setDragging(true);
   };
 
   const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -49,9 +49,20 @@ export function SeriesStripSlider({ series }: { series: CompetitionRef[] }) {
     const state = drag.current;
     if (!element || !state || state.pointerId !== event.pointerId) return;
 
+    // The button was released outside the strip.
+    if (!(event.buttons & 1)) {
+      drag.current = null;
+      return;
+    }
+
     const delta = event.clientX - state.startX;
-    if (Math.abs(delta) > 4) {
+    if (!state.moved) {
+      if (Math.abs(delta) <= 4) return;
+
+      // Capture only once it really is a drag: capturing on press would take the click away from the link.
       state.moved = true;
+      element.setPointerCapture(event.pointerId);
+      setDragging(true);
     }
     element.scrollLeft = state.startScroll - delta;
   };

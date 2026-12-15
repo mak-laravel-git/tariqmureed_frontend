@@ -8,6 +8,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { SeriesStrip, SeriesStripFallback } from "@/components/layout/SeriesStrip";
 import { TopBar } from "@/components/layout/TopBar";
+import { TimezoneSync } from "@/components/matches/TimezoneSync";
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
@@ -22,6 +23,8 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
       </Suspense>
       <main className="flex-1">{children}</main>
       <Footer />
+      {/* Keeps the visitor's time zone in a cookie, so pages that arrange matches by day are built for it. */}
+      <TimezoneSync />
       <Suspense fallback={null}>
         <SiteTracking />
       </Suspense>
