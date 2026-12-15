@@ -14,6 +14,8 @@ export type MomentStyle =
   | "date"
   /** "Friday, 27 November 2026" */
   | "longDate"
+  /** "27 November 2026" */
+  | "dateLong"
   /** "Fri 04:00 GMT+6" */
   | "dayTimeZone";
 
@@ -51,6 +53,11 @@ export function formatMoment(iso: string, style: MomentStyle, timeZone?: string)
       const day = parts(date, { weekday: "long", day: "numeric", month: "long", year: "numeric" }, timeZone);
 
       return `${day.weekday}, ${day.day} ${day.month} ${day.year}`;
+    }
+    case "dateLong": {
+      const day = parts(date, { day: "numeric", month: "long", year: "numeric" }, timeZone);
+
+      return `${day.day} ${day.month} ${day.year}`;
     }
     case "dayTimeZone":
       return `${parts(date, { weekday: "short" }, timeZone).weekday} ${time()} ${zone()}`;
