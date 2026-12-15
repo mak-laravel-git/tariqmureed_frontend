@@ -8,6 +8,9 @@ declare global {
   }
 }
 
+/** The boxes already sent to Google. */
+const requested = new WeakSet<HTMLElement>();
+
 interface AdSenseUnitProps {
   /** Publisher ID ("ca-pub-…") from the website settings. */
   clientId: string;
@@ -25,10 +28,16 @@ export function AdSenseUnit({ clientId, slot, format }: AdSenseUnitProps) {
   const unit = useRef<HTMLModElement>(null);
 
   useEffect(() => {
-    // A page the visitor comes back to runs this again: a box Google has already handled is not asked for twice.
-    if (unit.current?.dataset.adsbygoogleStatus) {
+    const box = unit.current;
+
+    // A box is asked for once. Google marks one only after its script has run, so the box itself is remembered:
+    // an effect that runs twice for the same box (React checking in development, a page shown again) must not
+    // queue a second request, which AdSense answers with "all 'ins' elements already have ads".
+    if (!box || box.dataset.adsbygoogleStatus || requested.has(box)) {
       return;
     }
+
+    requested.add(box);
 
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
