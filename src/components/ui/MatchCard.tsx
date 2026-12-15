@@ -20,7 +20,8 @@ function StateTag({ state }: { state: MatchState }) {
       );
     case "break":
       return (
-        <Tag tone="break" className="px-1.5 py-0.5 text-[10px] tracking-[0.8px]">
+        // Black badge, as the client asked.
+        <Tag tone="dark" className="px-1.5 py-0.5 text-[10px] tracking-[0.8px]">
           <PauseIcon />
           Break
         </Tag>
