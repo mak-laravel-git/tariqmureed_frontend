@@ -5,6 +5,9 @@ import { useEffect } from "react";
 
 import { TIMEZONE_COOKIE } from "@/lib/moment";
 
+/** Pages already asked for again, so a zone the server cannot use is not asked for without end. */
+const asked = new Set<string>();
+
 /**
  * Tells the server the visitor's time zone through a cookie. Draws nothing.
  *
@@ -23,15 +26,13 @@ export function TimezoneSync({ used }: { used?: string }) {
       return;
     }
 
-    const cookie = `${TIMEZONE_COOKIE}=${encodeURIComponent(own)}`;
-    const told = document.cookie.split("; ").includes(cookie);
+    document.cookie = `${TIMEZONE_COOKIE}=${encodeURIComponent(own)}; path=/; max-age=31536000; SameSite=Lax`;
 
-    if (!told) {
-      document.cookie = `${cookie}; path=/; max-age=31536000; SameSite=Lax`;
-    }
+    // Not decided by whether the cookie was there already: the layout's copy writes it before this one runs.
+    const page = window.location.pathname;
 
-    // Already told: the server cannot use this zone, so asking again would never end.
-    if (used !== undefined && own !== used && !told) {
+    if (used !== undefined && own !== used && !asked.has(page)) {
+      asked.add(page);
       router.refresh();
     }
   }, [router, used]);
