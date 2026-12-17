@@ -9,6 +9,7 @@ import { FixtureCard } from "@/components/ui/FixtureCard";
 import Link from "@/components/ui/Link";
 import { LiveRefresh } from "@/components/ui/LiveRefresh";
 import { PageIntro } from "@/components/ui/PageIntro";
+import { ZoneNote } from "@/components/ui/ZoneNote";
 import { headingBar } from "@/components/ui/headingBar";
 import { getTeamSchedule } from "@/lib/api/endpoints";
 import type { Match } from "@/lib/api/types";
@@ -94,6 +95,7 @@ async function ScheduleView({ params }: { params: Promise<{ slug: string }> }) {
       <Container className="pb-16">
         <TimezoneSync used={timezone} />
         {anyLive && <LiveRefresh seconds={10} />}
+        <ZoneNote className="pt-6" />
 
         {matches.length > 0 ? (
           byDay(matches, today, timezone).map(([day, onDay]) => (
