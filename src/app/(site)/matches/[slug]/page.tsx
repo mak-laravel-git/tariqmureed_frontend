@@ -58,22 +58,26 @@ async function MatchCentre({
 
   return (
     <>
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "SportsEvent",
-          "@id": `${site}${path}#event`,
-          name: match.title,
-          url: `${site}${path}`,
-          sport: "Cricket",
-          startDate: match.startsAt,
-          eventStatus: "https://schema.org/EventScheduled",
-          ...(match.summary ? { description: match.summary } : {}),
-          ...(match.venue ? { location: { "@type": "Place", name: match.venue, ...(match.city ? { address: match.city } : {}) } } : {}),
-          homeTeam: { "@type": "SportsTeam", name: match.home.team.name },
-          awayTeam: { "@type": "SportsTeam", name: match.away.team.name },
-        }}
-      />
+      {/* Google requires a location for an event, and the data feed often names no venue before match day:
+          such a match is left unmarked rather than marked wrongly. */}
+      {match.venue && (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "SportsEvent",
+            "@id": `${site}${path}#event`,
+            name: match.title,
+            url: `${site}${path}`,
+            sport: "Cricket",
+            startDate: match.startsAt,
+            eventStatus: "https://schema.org/EventScheduled",
+            ...(match.summary ? { description: match.summary } : {}),
+            location: { "@type": "Place", name: match.venue, ...(match.city ? { address: match.city } : {}) },
+            homeTeam: { "@type": "SportsTeam", name: match.home.team.name },
+            awayTeam: { "@type": "SportsTeam", name: match.away.team.name },
+          }}
+        />
+      )}
       <JsonLd
         data={breadcrumbSchema(site, [
           { name: "Home", path: "/" },

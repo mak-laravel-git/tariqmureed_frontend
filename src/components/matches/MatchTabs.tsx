@@ -232,13 +232,32 @@ function TabHeading({ children, className }: { children: ReactNode; className?: 
 const tableClass = "w-full border-collapse overflow-hidden rounded-[4px] border border-[#e4e4e7] bg-white text-left text-sm leading-[21px]";
 const tableHeadClass = "bg-[#18181b] text-[10px] leading-[15px] font-bold tracking-[1px] text-white uppercase";
 
+/** Pictures by player name. */
+type PlayerPhotos = Map<string, string | null | undefined>;
+
 function inningsName(innings: Innings): string {
   const nth = innings.number && innings.number > 1 ? ` ${innings.number === 2 ? "2nd" : `${innings.number}th`}` : "";
 
   return `${innings.team}${nth} innings`;
 }
 
-function InningsScorecard({ innings }: { innings: Innings }) {
+/** A name in a scorecard row with the player's picture beside it. */
+function ScorecardPlayer({ name, photos, children }: { name: string; photos: PlayerPhotos; children?: ReactNode }) {
+  return (
+    <span className="flex items-center gap-1.5 sm:gap-3">
+      <PlayerAvatar player={{ name, image: photos.get(name) }} className="size-7 sm:size-10" />
+      <span className="min-w-0">
+        {name}
+        {children}
+      </span>
+    </span>
+  );
+}
+
+/** Tighter cells on a phone, so the pictures fit beside the figures. */
+const phoneCells = "max-sm:[&_td]:px-1 max-sm:[&_th]:px-1 max-sm:[&_tr>:first-child]:pl-2";
+
+function InningsScorecard({ innings, photos }: { innings: Innings; photos: PlayerPhotos }) {
   const { total, extras } = innings;
   const bowling = innings.bowling ?? [];
   const wickets = innings.fallOfWickets ?? [];
@@ -249,7 +268,7 @@ function InningsScorecard({ innings }: { innings: Innings }) {
       <TabHeading>{inningsName(innings)}</TabHeading>
 
       <div className="overflow-x-auto pt-6">
-        <table className={cn(tableClass, "sm:min-w-[700px]")}>
+        <table className={cn(tableClass, phoneCells, "sm:min-w-[700px]")}>
           <thead>
             <tr className={tableHeadClass}>
               {["Batter", "Dismissal", "R", "B", "4s", "6s", "SR"].map((heading) => (
@@ -268,8 +287,9 @@ function InningsScorecard({ innings }: { innings: Innings }) {
             {innings.rows.map((row) => (
               <tr key={row.batter} className="border-b border-[#e4e4e7] text-[#09090b] last:border-b-0">
                 <th scope="row" className="px-2 py-4 font-bold sm:px-4">
-                  {row.batter}
-                  <span className="block text-xs leading-4 font-normal text-[#71717b] sm:hidden">{row.dismissal}</span>
+                  <ScorecardPlayer name={row.batter} photos={photos}>
+                    <span className="block text-xs leading-4 font-normal text-[#71717b] sm:hidden">{row.dismissal}</span>
+                  </ScorecardPlayer>
                 </th>
                 <td className="hidden px-4 py-4 font-normal sm:table-cell">{row.dismissal}</td>
                 <td className="px-2 py-4 font-normal sm:px-4">{row.runs}</td>
@@ -330,7 +350,7 @@ function InningsScorecard({ innings }: { innings: Innings }) {
 
       {bowling.length > 0 && (
         <div className="overflow-x-auto pt-5">
-          <table className={cn(tableClass, "sm:min-w-[600px]")}>
+          <table className={cn(tableClass, phoneCells, "sm:min-w-[600px]")}>
             <thead>
               <tr className={tableHeadClass}>
                 {["Bowler", "O", "M", "R", "W", "Econ", "Wd", "Nb"].map((heading) => (
@@ -344,7 +364,7 @@ function InningsScorecard({ innings }: { innings: Innings }) {
               {bowling.map((row) => (
                 <tr key={row.bowler} className="border-b border-[#e4e4e7] text-[#09090b] last:border-b-0">
                   <th scope="row" className="px-2 py-4 font-bold sm:px-4">
-                    {row.bowler}
+                    <ScorecardPlayer name={row.bowler} photos={photos} />
                   </th>
                   <td className="px-2 py-4 sm:px-4">{row.overs}</td>
                   <td className="px-2 py-4 sm:px-4">{row.maidens}</td>
@@ -373,10 +393,13 @@ function Scorecard({ match }: { match: MatchDetail }) {
     );
   }
 
+  // Scorecard rows carry only names; the pictures are those of the two squads.
+  const photos: PlayerPhotos = new Map(match.squads.flatMap((squad) => squad.players.map((player) => [player.name, player.image] as const)));
+
   return (
     <div className="flex flex-col gap-12">
       {match.innings.map((innings) => (
-        <InningsScorecard key={inningsName(innings)} innings={innings} />
+        <InningsScorecard key={inningsName(innings)} innings={innings} photos={photos} />
       ))}
     </div>
   );
@@ -419,7 +442,7 @@ function Commentary({ match }: { match: MatchDetail }) {
   );
 }
 
-function PlayerAvatar({ player }: { player: SquadPlayer }) {
+function PlayerAvatar({ player, className = "size-10" }: { player: Pick<SquadPlayer, "name" | "image">; className?: string }) {
   const initials = player.name
     .split(/\s+/)
     .map((part) => part[0])
@@ -430,7 +453,7 @@ function PlayerAvatar({ player }: { player: SquadPlayer }) {
   return (
     <span
       aria-hidden="true"
-      className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f4f4f5] text-xs leading-4 font-black text-[#71717b]"
+      className={cn("relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f4f4f5] text-xs leading-4 font-black text-[#71717b]", className)}
     >
       {player.image ? <Photo src={player.image} alt={player.name} sizes="40px" /> : initials}
     </span>

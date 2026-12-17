@@ -10,6 +10,7 @@ import { FixtureCard } from "@/components/ui/FixtureCard";
 import { MatchCard } from "@/components/ui/MatchCard";
 import { LiveRefresh } from "@/components/ui/LiveRefresh";
 import { PageIntro } from "@/components/ui/PageIntro";
+import { ZoneNote } from "@/components/ui/ZoneNote";
 import { headingBar } from "@/components/ui/headingBar";
 import { getMatchday } from "@/lib/api/endpoints";
 import type { Match, MatchdayView } from "@/lib/api/types";
@@ -109,6 +110,8 @@ async function MatchdayBody({
           {teamFilter && <FilterSelect param="team" label="Filter by team" allLabel="All teams" options={day.teams ?? []} value={team} />}
         </div>
       </div>
+
+      <ZoneNote className="pt-3" />
 
       {matches.length === 0 ? (
         <p className="mt-8 rounded-[4px] border border-[#e4e4e7] bg-white px-5 py-14 text-center text-sm text-muted">

@@ -5,6 +5,7 @@ import { MatchCard } from "@/components/ui/MatchCard";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { TeamBadge } from "@/components/ui/TeamBadge";
+import { ZoneNote } from "@/components/ui/ZoneNote";
 import { getHomeTeams, getMatchday, getTeamFixtures } from "@/lib/api/endpoints";
 import type { Match, TeamProfile } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
@@ -118,6 +119,8 @@ export async function TeamFixtures({ searchParams }: TeamFixturesProps) {
           description="Today and tomorrow's fixtures. Select a team to see its matches, results and squad links."
           action={{ href: "/schedule", label: "View all" }}
         />
+
+        <ZoneNote />
 
         <nav
           aria-label="Teams"
