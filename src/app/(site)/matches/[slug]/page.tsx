@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { MatchHeader } from "@/components/matches/MatchHeader";
@@ -12,6 +13,9 @@ import { formatMatchDay } from "@/lib/format";
 import { breadcrumbSchema, getSiteUrl, profileMetadata } from "@/lib/seo";
 import { firstParam } from "@/lib/url";
 
+/** A match further ahead than this has only its two names to show: search engines are asked to wait. */
+const INDEX_FROM_HOURS_BEFORE = 36;
+
 export async function generateMetadata(props: PageProps<"/matches/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
   const match = await getMatchDetail(slug).catch(() => null);
@@ -20,6 +24,9 @@ export async function generateMetadata(props: PageProps<"/matches/[slug]">): Pro
     return {};
   }
 
+  // The time is read per request: how far off the match is changes by the hour.
+  await connection();
+  const tooEarly = match.state === "upcoming" && Date.parse(match.startsAt) - Date.now() > INDEX_FROM_HOURS_BEFORE * 3_600_000;
   const status = match.summary || match.subtitle;
   // The same two sides meet many times: the day keeps each match's title and description its own.
   const day = formatMatchDay(match.startsAt);
@@ -28,6 +35,7 @@ export async function generateMetadata(props: PageProps<"/matches/[slug]">): Pro
 
   return profileMetadata({
     path: `/matches/${match.slug}`,
+    noindex: tooEarly,
     keywords: [match.title, `${match.title} score`, `${match.title} scorecard`, "live cricket score"],
     title: `${named}: score and scorecard`,
     shorterTitles: [`${named}: scorecard`, named, `${short}: scorecard`],
