@@ -28,7 +28,8 @@ interface PlayerAvatarProps {
 
 /**
  * A player's head shot in a round frame no larger than the picture itself. The data feed's head shots are only
- * about 160 to 225 pixels wide and turn blurry when stretched, so they are also served untouched.
+ * about 160 to 225 pixels wide, which the image optimizer never enlarges, so they stay sharp; it only re-encodes them
+ * as WebP, which takes a team page from about 80 KB a picture down to a few KB.
  */
 export function PlayerAvatar({ src, alt, size = "card", priority }: PlayerAvatarProps) {
   const image = src || PLACEHOLDER_IMAGE;
@@ -42,7 +43,6 @@ export function PlayerAvatar({ src, alt, size = "card", priority }: PlayerAvatar
         fill
         sizes="176px"
         priority={priority}
-        unoptimized={image.startsWith(FEED_URL)}
         className={hasPlayerPhoto(image) ? "object-cover object-top" : "object-contain p-4"}
       />
     </span>
@@ -63,7 +63,8 @@ interface PlayerThumbProps {
 
 /**
  * A small round head shot on a gray background, for lists of players (a team's squad, the player rankings).
- * A player with no photo shows the feed's stand-in picture, never a stretched or empty frame.
+ * A player with no photo shows the feed's stand-in picture, never a stretched or empty frame. The frame is at most 64
+ * pixels wide, so the picture is resized (and sent as WebP) instead of fetched at full size: a squad page stays light.
  */
 export function PlayerThumb({ src, alt, size = "md" }: PlayerThumbProps) {
   const image = src || PLACEHOLDER_IMAGE;
@@ -76,7 +77,6 @@ export function PlayerThumb({ src, alt, size = "md" }: PlayerThumbProps) {
         title={alt}
         fill
         sizes="64px"
-        unoptimized={image.startsWith(FEED_URL)}
         className={hasPlayerPhoto(image) ? "object-cover object-top" : "object-contain p-2 opacity-60"}
       />
     </span>
