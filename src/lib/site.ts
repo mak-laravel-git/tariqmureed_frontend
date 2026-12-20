@@ -62,9 +62,9 @@ export const footerColumns: { title: string; links: NavItem[] }[] = [
       { label: "IPL", href: "/series/indian-premier-league" },
       { label: "PSL", href: "/series/pakistan-super-league" },
       { label: "BPL", href: "/series/bangladesh-premier-league" },
-      { label: "Ashes", href: "/series/the-ashes" },
-      { label: "World Cups", href: "/series/icc-world-cup" },
-      { label: "T20 WC", href: "/series/t20-world-cup" },
+      { label: "Ashes", href: "/series/ashes-series" },
+      { label: "World Cups", href: "/series/icc-mens-cricket-world-cup" },
+      { label: "T20 WC", href: "/series/icc-mens-t20-world-cup" },
     ],
   },
   {
