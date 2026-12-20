@@ -28,6 +28,7 @@ export async function generateMetadata(props: PageProps<"/series/[slug]">): Prom
 
   return profileMetadata({
     path: `/series/${tournament.slug}`,
+    noindex: !hasContent(tournament),
     keywords: [tournament.name, `${tournament.name} fixtures`, `${tournament.name} results`, `${tournament.name} points table`],
     title: `${tournament.name}: fixtures, results and points table`,
     shorterTitles: [`${tournament.name}: fixtures and results`, `${tournament.name} results`, tournament.name],
@@ -37,6 +38,11 @@ export async function generateMetadata(props: PageProps<"/series/[slug]">): Prom
     ],
     description: tournament.overview || `${tournament.name} (${tournament.dateline}): fixtures, results, points table and statistics on TMN Sport.`,
   });
+}
+
+/** A series with no match, table or story has nothing to offer a search engine yet. */
+function hasContent(tournament: TournamentDetail): boolean {
+  return tournament.matches.length > 0 || tournament.pointsTable.length > 0 || tournament.news.length > 0;
 }
 
 const tabs = [
@@ -138,6 +144,10 @@ function TournamentContent({ tournament, tab }: { tournament: TournamentDetail; 
       );
 
     case "points-table":
+      if (tournament.pointsTable.length === 0) {
+        return <EmptyNote>The points table will appear once the first matches are played.</EmptyNote>;
+      }
+
       return (
         <>
           <SectionTitle>Points table</SectionTitle>
@@ -182,6 +192,10 @@ function TournamentContent({ tournament, tab }: { tournament: TournamentDetail; 
       );
 
     case "teams":
+      if (tournament.teams.length === 0) {
+        return <EmptyNote>The teams have not been announced yet.</EmptyNote>;
+      }
+
       return (
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {tournament.teams.map((team) => (
@@ -196,6 +210,10 @@ function TournamentContent({ tournament, tab }: { tournament: TournamentDetail; 
       );
 
     case "statistics":
+      if (tournament.stats.length === 0) {
+        return <EmptyNote>Statistics will appear once matches have been played.</EmptyNote>;
+      }
+
       return (
         <div className="max-w-[768px]">
           <SectionTitle>Match statistics</SectionTitle>
@@ -215,6 +233,10 @@ function TournamentContent({ tournament, tab }: { tournament: TournamentDetail; 
       );
 
     case "news":
+      if (tournament.news.length === 0) {
+        return <EmptyNote>No stories about this series yet.</EmptyNote>;
+      }
+
       return (
         <>
           <SectionTitle>Related news</SectionTitle>
@@ -233,16 +255,19 @@ function TournamentContent({ tournament, tab }: { tournament: TournamentDetail; 
             <SectionTitle>Tournament overview</SectionTitle>
             <p className="pt-6 text-base leading-7 text-[#52525c]">{tournament.overview}</p>
 
-            <div className="pt-8">
-              <SectionTitle>Upcoming matches</SectionTitle>
-              <div className="grid grid-cols-1 gap-4 pt-6 md:grid-cols-2">
-                {tournament.upcoming.map((match) => (
-                  <FixtureCard key={match.id} match={match} />
-                ))}
+            {tournament.upcoming.length > 0 && (
+              <div className="pt-8">
+                <SectionTitle>Upcoming matches</SectionTitle>
+                <div className="grid grid-cols-1 gap-4 pt-6 md:grid-cols-2">
+                  {tournament.upcoming.map((match) => (
+                    <FixtureCard key={match.id} match={match} />
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
-          <AdSlot placement="series-sidebar" className="w-full max-w-[320px] lg:self-start" />
+          {/* No advertisement beside a page that has nothing else on it. */}
+          {hasContent(tournament) && <AdSlot placement="series-sidebar" className="w-full max-w-[320px] lg:self-start" />}
         </div>
       );
   }

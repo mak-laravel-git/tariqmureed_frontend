@@ -66,7 +66,16 @@ const oldSiteRedirects: { source: string; destination: string }[] = [
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
-  redirects: async () => oldSiteRedirects.map((redirect) => ({ ...redirect, permanent: true })),
+  redirects: async () => [
+    // One address per page: "www.example.com/x" answers with a permanent redirect to "example.com/x".
+    {
+      source: "/:path*",
+      has: [{ type: "host", value: "www\\.(?<domain>.+)" }],
+      destination: "https://:domain/:path*",
+      permanent: true,
+    },
+    ...oldSiteRedirects.map((redirect) => ({ ...redirect, permanent: true })),
+  ],
   experimental: {
     // Image uploads from the admin dashboard are sent through a Server Action (default limit: 1 MB).
     // The Laravel API accepts 10 MB per image; the extra room covers the multipart overhead.
