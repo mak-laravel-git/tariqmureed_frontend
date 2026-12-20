@@ -5,13 +5,16 @@ const SESSION_COOKIE = "tmn_admin_token";
 
 const API_URL = (process.env.API_URL ?? "").trim().replace(/\/+$/, "");
 
+/** The pages that have an address of their own and are checked before they start (see page()). */
+const CHECKED_PAGES = ["matches", "players", "teams", "series", "writers"];
+
 /**
- * Whether the API says there is no story at this address. Anything but a clear "no" counts as "there may be one", so
- * a slow or failing API never turns a real story into a missing page.
+ * Whether the API says there is nothing at this address. Anything but a clear "no" counts as "there may be one", so
+ * a slow or failing API never turns a real page into a missing page.
  */
-async function isMissingStory(slug: string): Promise<boolean> {
+async function isMissing(path: string): Promise<boolean> {
   try {
-    const response = await fetch(`${API_URL}/articles/${slug}/exists`, {
+    const response = await fetch(`${API_URL}/${path}`, {
       headers: { Accept: "application/json" },
       cache: "no-store",
       signal: AbortSignal.timeout(3000),
@@ -24,16 +27,27 @@ async function isMissingStory(slug: string): Promise<boolean> {
   }
 }
 
-/**
- * A story page starts streaming before it knows whether the story exists, so its "not found" would be sent as a
- * success. Asking here first lets a missing story be answered with 404. Only whole page loads are checked: moving
- * around inside the website shows the same "not found" page without another request.
- */
-async function story(request: NextRequest) {
-  const destination = request.headers.get("sec-fetch-dest");
-  const slug = request.nextUrl.pathname.split("/")[2] ?? "";
+/** The address part as typed, or as it stands when it is not valid percent-encoding. */
+function safelyDecoded(slug: string): string {
+  try {
+    return decodeURIComponent(slug);
+  } catch {
+    return slug;
+  }
+}
 
-  if (!API_URL || (destination && destination !== "document") || !(await isMissingStory(slug))) {
+/**
+ * A page starts streaming before it knows whether the story, match, player, team, series or writer exists, so its
+ * "not found" would be sent as a success. Asking here first lets a missing page be answered with 404. Only whole page
+ * loads are checked: moving around inside the website shows the same "not found" page without another request.
+ */
+async function page(request: NextRequest) {
+  const destination = request.headers.get("sec-fetch-dest");
+  const [, section = "", slug = ""] = request.nextUrl.pathname.split("/");
+  const encoded = encodeURIComponent(safelyDecoded(slug));
+  const path = section === "news" ? `articles/${encoded}/exists` : `exists/${section}/${encoded}`;
+
+  if (!API_URL || (destination && destination !== "document") || !(await isMissing(path))) {
     return NextResponse.next();
   }
 
@@ -60,9 +74,11 @@ function admin(request: NextRequest) {
 }
 
 export function proxy(request: NextRequest) {
-  return request.nextUrl.pathname.startsWith("/news/") ? story(request) : admin(request);
+  const section = request.nextUrl.pathname.split("/")[1] ?? "";
+
+  return section === "news" || CHECKED_PAGES.includes(section) ? page(request) : admin(request);
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/news/:slug"],
+  matcher: ["/admin/:path*", "/news/:slug", "/matches/:slug", "/players/:slug", "/teams/:slug", "/series/:slug", "/writers/:slug"],
 };
