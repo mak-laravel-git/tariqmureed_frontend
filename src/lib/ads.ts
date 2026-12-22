@@ -51,6 +51,8 @@ export const adPlacements = {
   "match-sidebar": { label: "Match page: below the match details", width: 320, height: 128, sample: strip("sponsor") },
   "series-sidebar": { label: "Series page: sidebar", width: 320, height: 128, sample: strip("rankings") },
   "team-sidebar": { label: "Team page: sidebar", width: 320, height: 128, sample: strip("live") },
+  "stats-sidebar": { label: "Statistics page: sidebar", width: 300, height: 250, sample: rectangle("rankings") },
+  "records-sidebar": { label: "Records page: sidebar", width: 300, height: 250, sample: rectangle("live") },
   "legal-sidebar": { label: "Privacy, Cookie and Terms pages: sidebar", width: 300, height: 250, sample: rectangle("sponsor", "min-h-[260px]") },
 } as const satisfies Record<string, Placement>;
 
