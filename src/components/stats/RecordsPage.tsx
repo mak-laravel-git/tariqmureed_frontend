@@ -7,7 +7,9 @@ import { firstParam, pageHref, type SearchParams } from "@/lib/url";
 import { cn } from "@/lib/cn";
 import { headingBar } from "@/components/ui/headingBar";
 
-import { CentreLayout, FilterRow, SidebarAd } from "./CentreParts";
+import { AdSlot } from "@/components/ui/AdSlot";
+
+import { CentreLayout, FilterRow } from "./CentreParts";
 
 const groups: { key: RecordGroup; label: string }[] = [
   { key: "batting", label: "Batting" },
@@ -166,7 +168,7 @@ async function RecordsBody({ searchParams }: { searchParams: Promise<SearchParam
               ))}
             </ul>
           </section>
-          <SidebarAd variant="records" />
+          <AdSlot placement="records-sidebar" />
         </>
       }
     />

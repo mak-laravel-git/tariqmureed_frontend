@@ -135,22 +135,3 @@ export function FilterRow({ variant, label, items }: FilterRowProps) {
     </div>
   );
 }
-
-/** 300 x 250 sidebar placeholder; the box keeps its size when no campaign is scheduled. */
-export function SidebarAd({ variant }: { variant: CentreVariant }) {
-  return (
-    <aside
-      aria-label="Advertisement"
-      className={cn(
-        "flex min-h-[250px] flex-col items-center justify-center rounded-xl border border-dashed px-6 text-center",
-        variant === "stats" ? "border-[#e2e8f0] bg-[#f8fafc]/80" : "border-[#cbd5e1] bg-[#f8fafc]/50",
-      )}
-    >
-      <p className="text-[10px] leading-[15px] font-bold tracking-[1px] text-[#94a3b8] uppercase">Advertisement · 300 × 250</p>
-      <p className="mt-1 text-xs leading-4 text-[#475569]">Sidebar rectangle</p>
-      <p className="mt-2 max-w-[220px] text-[11px] leading-[17.88px] text-[#94a3b8]">
-        No campaign scheduled for this slot. The layout holds its dimensions and never reflows.
-      </p>
-    </aside>
-  );
-}

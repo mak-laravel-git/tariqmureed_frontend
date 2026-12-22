@@ -7,7 +7,9 @@ import { firstParam, pageHref, type SearchParams } from "@/lib/url";
 import { cn } from "@/lib/cn";
 import { headingBar } from "@/components/ui/headingBar";
 
-import { CentreLayout, FilterRow, SidebarAd } from "./CentreParts";
+import { AdSlot } from "@/components/ui/AdSlot";
+
+import { CentreLayout, FilterRow } from "./CentreParts";
 
 const scopes: { key: StatsScope; label: string }[] = [
   { key: "player", label: "Player statistics" },
@@ -150,7 +152,7 @@ async function StatsBody({ searchParams }: { searchParams: Promise<SearchParams>
               ))}
             </ul>
           </section>
-          <SidebarAd variant="stats" />
+          <AdSlot placement="stats-sidebar" />
         </>
       }
     />
