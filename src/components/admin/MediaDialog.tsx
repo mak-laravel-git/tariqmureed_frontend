@@ -19,6 +19,8 @@ interface MediaDialogProps {
   media: StoryMedia;
   onSave: (media: StoryMedia) => void;
   onClose: () => void;
+  /** Opened from the "Embed" button: only a pasted link or embed code is asked for, not an upload or a library file. */
+  embedOnly?: boolean;
 }
 
 const positions: { value: MediaAlign; label: string }[] = [
@@ -66,9 +68,9 @@ function Choices<T extends string>({ label, options, value, onChange, disabled }
  * The editor's media window: first the picture or video is chosen (from the Media Library, by uploading, or by
  * address), then where it stands, how wide it is and how it is cropped.
  */
-export function MediaDialog({ media, onSave, onClose }: MediaDialogProps) {
+export function MediaDialog({ media, onSave, onClose, embedOnly = false }: MediaDialogProps) {
   const image = media.kind === "image";
-  const noun = image ? "image" : "video";
+  const noun = image ? "image" : embedOnly ? "embed" : "video";
   const editing = media.src !== "";
   const dialog = useRef<HTMLDialogElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -197,6 +199,8 @@ export function MediaDialog({ media, onSave, onClose }: MediaDialogProps) {
   const usable = (assets ?? []).filter((asset) => asset.url);
   const player = image || item.embed ? null : videoEmbed(item.src);
   const uploadedVideo = !image && !item.embed && !player && isVideoFile(item.src);
+  /** What the caption goes under: a tweet or Instagram post is not a "video". */
+  const subject = image ? "picture" : embedOnly || player?.post ? "post" : "video";
 
   return createPortal(
     <>
@@ -211,7 +215,7 @@ export function MediaDialog({ media, onSave, onClose }: MediaDialogProps) {
       >
         <div className="flex flex-col gap-4 p-5">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-[15px] leading-5 font-medium">{picking ? `Choose ${image ? "an image" : "a video"}` : editing ? `Edit ${noun}` : `Add ${noun}`}</h2>
+            <h2 className="text-[15px] leading-5 font-medium">{picking ? (embedOnly ? "Embed a tweet, YouTube video or Instagram post" : `Choose ${image ? "an image" : "a video"}`) : editing ? `Edit ${noun}` : `Add ${noun}`}</h2>
             <button type="button" onClick={onClose} className={secondaryButtonClass("h-8 px-3 text-xs")}>
               Close
             </button>
@@ -227,7 +231,7 @@ export function MediaDialog({ media, onSave, onClose }: MediaDialogProps) {
                     </button>
                     <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={uploadImage} className="sr-only" tabIndex={-1} aria-label="Upload an image file" />
                   </>
-                ) : (
+                ) : embedOnly ? null : (
                   <VideoUpload
                     onUploaded={(asset) => {
                       setAssets((current) => [asset, ...(current ?? [])]);
@@ -243,9 +247,10 @@ export function MediaDialog({ media, onSave, onClose }: MediaDialogProps) {
                     type={image ? "url" : "text"}
                     aria-label={image ? "Image address" : "Video link or embed code"}
                     value={link}
+                    autoFocus={embedOnly}
                     onChange={(event) => setLink(event.target.value)}
                     onKeyDown={(event) => event.key === "Enter" && (event.preventDefault(), applyLink())}
-                    placeholder={image ? "…or paste an image address (https://…)" : "…or paste a video link or embed code"}
+                    placeholder={image ? "…or paste an image address (https://…)" : embedOnly ? "Paste the post link or its embed code" : "…or paste a video link or embed code"}
                     className="h-9"
                   />
                   <button type="button" onClick={applyLink} disabled={!link.trim() || uploading} className={secondaryButtonClass("h-9 shrink-0 px-3 text-xs disabled:cursor-not-allowed disabled:opacity-40")}>
@@ -260,7 +265,19 @@ export function MediaDialog({ media, onSave, onClose }: MediaDialogProps) {
                 </p>
               )}
 
-              <div className="rounded-md border border-line bg-surface p-3">
+              {embedOnly && (
+                <div className="rounded-md border border-line bg-surface p-3 text-xs leading-5 text-charade">
+                  <p className="mb-1.5 font-semibold text-ink">How to embed</p>
+                  <ul className="list-disc space-y-1 pl-4">
+                    <li>Tweet (X): on the post choose the ••• menu, then Embed post, or just paste the post&apos;s link.</li>
+                    <li>YouTube: paste the video link, or the iframe code from Share, then Embed.</li>
+                    <li>Instagram: paste the post or reel link, or the embed code from the ••• menu.</li>
+                    <li>Facebook, TikTok, Vimeo and other video links work too. Only the address is used; scripts in embed codes are never added to the page.</li>
+                  </ul>
+                </div>
+              )}
+
+              <div className={embedOnly ? "hidden" : "rounded-md border border-line bg-surface p-3"}>
                 <p className="mb-2.5 text-xs leading-4 font-semibold text-ink">Media Library</p>
                 {assets === null ? (
                   <p role="status" className="py-8 text-center text-xs text-muted">
@@ -294,8 +311,8 @@ export function MediaDialog({ media, onSave, onClose }: MediaDialogProps) {
               <div className="grid gap-5 md:grid-cols-[280px_minmax(0,1fr)]">
                 <div className="flex flex-col gap-4">
                   <label className="block">
-                    <span className="mb-2 block text-xs leading-4 font-semibold text-ink">Caption (shown under the {image ? "picture" : "video"})</span>
-                    <TextInput value={item.alt} maxLength={250} onChange={(event) => setItem((current) => ({ ...current, alt: event.target.value }))} onKeyDown={(event) => event.key === "Enter" && event.preventDefault()} placeholder={image ? "What is in the picture?" : "What is in the video?"} />
+                    <span className="mb-2 block text-xs leading-4 font-semibold text-ink">Caption (shown under the {subject})</span>
+                    <TextInput value={item.alt} maxLength={250} onChange={(event) => setItem((current) => ({ ...current, alt: event.target.value }))} onKeyDown={(event) => event.key === "Enter" && event.preventDefault()} placeholder={`What is in the ${subject}?`} />
                   </label>
                   <label className="block">
                     <span className="mb-2 block text-xs leading-4 font-semibold text-ink">Credit (optional)</span>
