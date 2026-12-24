@@ -22,6 +22,8 @@ import { type MediaActions, MediaActionsContext, StoryMediaView } from "./StoryM
 interface OpenMedia {
   media: StoryMedia;
   position?: number;
+  /** Opened by the "Embed" button: a link or embed code of a tweet, YouTube video or Instagram post. */
+  embedOnly?: boolean;
 }
 
 function ToolButton({ label, glyph, active, disabled, onClick }: { label: string; glyph?: string; active?: boolean; disabled?: boolean; onClick: () => void }) {
@@ -213,9 +215,9 @@ export function ArticleEditor({ initialBody }: { initialBody: string }) {
     });
   };
 
-  const addMedia = (kind: MediaKind) => {
+  const addMedia = (kind: MediaKind, embedOnly = false) => {
     crop.clearNotice();
-    setOpen({ media: emptyMedia(kind) });
+    setOpen({ media: emptyMedia(kind), embedOnly });
   };
 
   const applyAddress = () => {
@@ -282,6 +284,7 @@ export function ArticleEditor({ initialBody }: { initialBody: string }) {
               <ToolButton label="Quote" glyph="“" active={state?.quote} disabled={off} onClick={() => format().toggleBlockquote().run()} />
               <ToolButton label="Image" glyph="▣" disabled={off} onClick={() => addMedia("image")} />
               <ToolButton label="Video" glyph="▶" disabled={off} onClick={() => addMedia("video")} />
+              <ToolButton label="Embed" glyph="</>" disabled={off} onClick={() => addMedia("video", true)} />
               <ToolButton label="Table" glyph="▦" disabled={off || state?.table} onClick={() => format().insertTable({ rows: 3, cols: 2, withHeaderRow: true }).run()} />
               <ToolButton label="Undo" glyph="↶" disabled={off || !state?.undo} onClick={() => format().undo().run()} />
               <ToolButton label="Redo" glyph="↷" disabled={off || !state?.redo} onClick={() => format().redo().run()} />
@@ -335,7 +338,7 @@ export function ArticleEditor({ initialBody }: { initialBody: string }) {
         <div className={cn("@container relative max-h-[70vh] min-h-[330px] cursor-text overflow-y-auto", view === "preview" && "hidden")} onClick={(event) => event.target === event.currentTarget && editor?.commands.focus("end")}>
           {editor && (state ? state.empty : !initial.trim()) && (
             <p aria-hidden="true" className="pointer-events-none absolute inset-x-4 top-4 text-[13px] leading-6 text-muted">
-              Write your story here. Use the toolbar to format headings, lists, links, quotes and tables, and to add images and videos.
+              Write your story here. Use the toolbar to format headings, lists, links, quotes and tables, and to add images, videos and embedded tweets, YouTube videos or Instagram posts.
             </p>
           )}
           {!editor && (
@@ -391,7 +394,7 @@ export function ArticleEditor({ initialBody }: { initialBody: string }) {
       )}
       <p className="mt-2 text-[11px] leading-4 text-muted">Click an image or video to move, resize, crop, edit or remove it.</p>
 
-      {open && <MediaDialog media={open.media} onSave={save} onClose={() => setOpen(null)} />}
+      {open && <MediaDialog media={open.media} embedOnly={open.embedOnly} onSave={save} onClose={() => setOpen(null)} />}
       {crop.dialog && createPortal(crop.dialog, document.body)}
     </div>
   );
