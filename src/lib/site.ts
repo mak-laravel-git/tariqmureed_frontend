@@ -17,8 +17,7 @@ export const mainNav: NavItem[] = [
   { label: "Rankings", href: "/rankings" },
   { label: "Stats", href: "/stats" },
   { label: "Records", href: "/records" },
-  // A static page for now; show it here and add it to sitemap.ts once the API serves real videos.
-  // { label: "Videos", href: "/videos" },
+  { label: "Videos", href: "/videos" },
 ];
 
 /** The social media icons, each with the Website Settings field that holds its link. */
@@ -59,12 +58,12 @@ export const footerColumns: { title: string; links: NavItem[] }[] = [
   {
     title: "Series",
     links: [
-      { label: "IPL", href: "/series/indian-premier-league" },
-      { label: "PSL", href: "/series/pakistan-super-league" },
-      { label: "BPL", href: "/series/bangladesh-premier-league" },
+      { label: "All competitions", href: "/series" },
+      { label: "Big Bash League", href: "/series/big-bash-league" },
+      { label: "SA20", href: "/series/sa20" },
       { label: "Ashes", href: "/series/ashes-series" },
-      { label: "World Cups", href: "/series/icc-mens-cricket-world-cup" },
-      { label: "T20 WC", href: "/series/icc-mens-t20-world-cup" },
+      { label: "World Cup", href: "/series/icc-mens-cricket-world-cup" },
+      { label: "World Test Championship", href: "/series/icc-world-test-championship" },
     ],
   },
   {

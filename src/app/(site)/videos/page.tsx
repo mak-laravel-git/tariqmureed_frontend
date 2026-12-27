@@ -13,12 +13,14 @@ import type { Video } from "@/lib/api/types";
 import { firstParam, pageHref, type SearchParams } from "@/lib/url";
 import { pageMetadata } from "@/lib/seo";
 
-/** The clips are static samples for now, so search engines are asked not to list the page. */
-export function generateMetadata(): Promise<Metadata> {
+/** A page without a single video is too thin to be listed by search engines. */
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getVideosPage(undefined, 1);
+
   return pageMetadata("/videos", {
     title: "Cricket Videos and Highlights",
     description: "Cricket videos on TMN Sport: match highlights, interviews, analysis and original features from international and domestic competitions.",
-    noindex: true,
+    noindex: page.total === 0 && !page.featured,
   });
 }
 
@@ -129,7 +131,7 @@ async function VideosBody({ searchParams }: { searchParams: Promise<SearchParams
 
       {page.videos.length === 0 && !page.featured && (
         <p className="rounded-[4px] border border-[#e4e4e7] bg-white px-5 py-14 text-center text-sm text-[#71717b]">
-          No videos in this category yet.
+          {category ? "No videos in this category yet." : "No videos have been published yet. Please check back soon."}
         </p>
       )}
 

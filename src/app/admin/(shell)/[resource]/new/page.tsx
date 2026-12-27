@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { PageHeader } from "@/components/admin/AdminUi";
 import { AdvertisementForm, ArticleForm, GenericRecordForm } from "@/components/admin/RecordForms";
 import { StaffForm } from "@/components/admin/StaffForm";
+import { VideoForm } from "@/components/admin/VideoForm";
 import { getAdOptions, getArticleOptions, getMedia, getStaffRoles } from "@/lib/admin/data";
 import { isResourceKey, resources } from "@/lib/admin/resources";
 
@@ -33,6 +34,19 @@ export default async function NewRecordPage(props: PageProps<"/admin/[resource]/
           description="Create an account, choose its role and password, and give the password to the person."
         />
         <StaffForm cancelHref={`/admin/${resource}`} roles={roles} media={media} />
+      </>
+    );
+  }
+
+  if (config.form === "video") {
+    return (
+      <>
+        <PageHeader
+          back={{ href: `/admin/${resource}`, label: "Back to videos" }}
+          title="Add video"
+          description="Upload a clip or paste the link of a video, then publish it on the Videos page."
+        />
+        <VideoForm cancelHref={`/admin/${resource}`} media={await getMedia()} />
       </>
     );
   }

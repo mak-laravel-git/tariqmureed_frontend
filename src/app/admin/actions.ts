@@ -83,6 +83,12 @@ function refreshPublicStories(resource: string): void {
     updateTag("ads");
   }
 
+  // The Videos page, the home page highlights, a video's own page and the sitemap.
+  if (resource === "videos") {
+    updateTag("videos");
+    updateTag("seo");
+  }
+
   // A deleted account's public profile has to go at once.
   if (resource === "staff") {
     updateTag("staff");
@@ -198,6 +204,10 @@ export async function saveRecordAction(
     isBreaking: formData.has("isBreaking") ? "1" : "0",
     noindex: formData.has("noindex") ? "1" : "0",
     showInFooter: formData.has("showInFooter") ? "1" : "0",
+    source: text(formData, "source"),
+    url: text(formData, "url"),
+    duration: text(formData, "duration"),
+    featured: formData.has("featured") ? "1" : "0",
   };
 
   if (!input.title) {

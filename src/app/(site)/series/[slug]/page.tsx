@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { NewsCard } from "@/components/news/NewsCard";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { AdSlot } from "@/components/ui/AdSlot";
+import Link from "@/components/ui/Link";
 import { Container } from "@/components/ui/Container";
 import { DataTable } from "@/components/ui/DataTable";
 import { FixtureCard } from "@/components/ui/FixtureCard";
@@ -28,7 +29,7 @@ export async function generateMetadata(props: PageProps<"/series/[slug]">): Prom
 
   return profileMetadata({
     path: `/series/${tournament.slug}`,
-    noindex: !hasContent(tournament),
+    noindex: !isIndexable(tournament),
     keywords: [tournament.name, `${tournament.name} fixtures`, `${tournament.name} results`, `${tournament.name} points table`],
     title: `${tournament.name}: fixtures, results and points table`,
     shorterTitles: [`${tournament.name}: fixtures and results`, `${tournament.name} results`, tournament.name],
@@ -36,13 +37,26 @@ export async function generateMetadata(props: PageProps<"/series/[slug]">): Prom
       /announced/i.test(tournament.dateline) ? "" : `${tournament.name} (${tournament.dateline}).`,
       "Fixtures, results, points table, teams and statistics on TMN Sport.",
     ],
-    description: tournament.overview || `${tournament.name} (${tournament.dateline}): fixtures, results, points table and statistics on TMN Sport.`,
+    description: overviewParagraphs(tournament)[0] || `${tournament.name} (${tournament.dateline}): fixtures, results, points table and statistics on TMN Sport.`,
   });
 }
 
 /** A series with no match, table or story has nothing to offer a search engine yet. */
 function hasContent(tournament: TournamentDetail): boolean {
   return tournament.matches.length > 0 || tournament.pointsTable.length > 0 || tournament.news.length > 0;
+}
+
+/** The server decides (a handful of matches, a table or a story of ours); older answers fall back to "has anything". */
+function isIndexable(tournament: TournamentDetail): boolean {
+  return tournament.indexable ?? hasContent(tournament);
+}
+
+/** The overview is written as paragraphs separated by a blank line. */
+function overviewParagraphs(tournament: TournamentDetail): string[] {
+  return tournament.overview
+    .split(/\n{2,}/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
 }
 
 const tabs = [
@@ -123,7 +137,17 @@ function TournamentHeader({ tournament }: { tournament: TournamentDetail }) {
             {tournament.status}
           </span>
           <h1 className={cn(headingBar, "mt-3 text-[36px] leading-10 font-bold text-[#151617]")}>{tournament.name}</h1>
-          <p className="pt-2 text-sm leading-5 text-[#111111]">{tournament.dateline}</p>
+          <p className="pt-2 text-sm leading-5 text-[#111111]">
+            {tournament.dateline}
+            {tournament.region && (
+              <>
+                {" · "}
+                <Link href="/series" className="underline">
+                  {tournament.region}
+                </Link>
+              </>
+            )}
+          </p>
         </div>
       </Container>
     </section>
@@ -210,8 +234,27 @@ function TournamentContent({ tournament, tab }: { tournament: TournamentDetail; 
       );
 
     case "statistics":
-      if (tournament.stats.length === 0) {
+      if (tournament.stats.length === 0 && (tournament.facts ?? []).length === 0) {
         return <EmptyNote>Statistics will appear once matches have been played.</EmptyNote>;
+      }
+
+      if (tournament.stats.length === 0) {
+        return (
+          <div className="max-w-[768px]">
+            <SectionTitle>Season at a glance</SectionTitle>
+            <dl className="grid grid-cols-1 gap-4 pt-6 sm:grid-cols-2">
+              {(tournament.facts ?? []).map((fact) => (
+                <div key={fact.label} className="border border-[#e4e4e7] bg-white p-4">
+                  <dt className="text-xs leading-4 text-[#71717b]">{fact.label}</dt>
+                  <dd className="pt-1 text-lg leading-6 font-bold text-[#09090b]">{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="pt-4 text-xs leading-4 text-[#71717b]">
+              Player statistics for this competition are not available yet.
+            </p>
+          </div>
+        );
       }
 
       return (
@@ -253,7 +296,11 @@ function TournamentContent({ tournament, tab }: { tournament: TournamentDetail; 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div>
             <SectionTitle>Tournament overview</SectionTitle>
-            <p className="pt-6 text-base leading-7 text-[#52525c]">{tournament.overview}</p>
+            <div className="space-y-4 pt-6 text-base leading-7 text-[#52525c]">
+              {overviewParagraphs(tournament).map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
+            </div>
 
             {tournament.upcoming.length > 0 && (
               <div className="pt-8">
@@ -265,9 +312,43 @@ function TournamentContent({ tournament, tab }: { tournament: TournamentDetail; 
                 </div>
               </div>
             )}
+
+            {tournament.news.length > 0 && (
+              <div className="pt-8">
+                <SectionTitle>Latest news</SectionTitle>
+                <div className="grid grid-cols-1 gap-8 pt-6 md:grid-cols-3">
+                  {tournament.news.slice(0, 3).map((article) => (
+                    <NewsCard key={article.id} article={article} />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {(tournament.related ?? []).length > 0 && (
+              <div className="pt-8">
+                <SectionTitle>{`More in ${tournament.region ?? "cricket"}`}</SectionTitle>
+                <ul className="flex flex-wrap gap-3 pt-6">
+                  {(tournament.related ?? []).map((entry) => (
+                    <li key={entry.slug}>
+                      <Link
+                        href={`/series/${entry.slug}`}
+                        className="inline-flex min-h-10 items-center rounded-[4px] border border-[#e4e4e7] bg-white px-4 text-sm font-semibold text-[#09090b] transition-colors hover:bg-surface"
+                      >
+                        {entry.name}
+                      </Link>
+                    </li>
+                  ))}
+                  <li>
+                    <Link href="/series" className="inline-flex min-h-10 items-center px-2 text-sm font-semibold text-[#09090b] underline">
+                      All competitions
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+            )}
           </div>
           {/* No advertisement beside a page that has nothing else on it. */}
-          {hasContent(tournament) && <AdSlot placement="series-sidebar" className="w-full max-w-[320px] lg:self-start" />}
+          {isIndexable(tournament) && <AdSlot placement="series-sidebar" className="w-full max-w-[320px] lg:self-start" />}
         </div>
       );
   }

@@ -195,6 +195,10 @@ export interface Video {
   duration: string;
   publishedAt: string;
   views: string;
+  /** "file" is a video uploaded to the website, "link" the address of a video site. */
+  source?: "file" | "link";
+  /** The video file, or the page of the video site. */
+  url?: string;
 }
 
 export interface BattingRow {
@@ -466,7 +470,16 @@ export interface TournamentDetail {
   status: string;
   /** "2 January — 7 February 2026 · Bangladesh" */
   dateline: string;
+  /** Menu group of the competition, e.g. "Franchise T20 Leagues". */
+  region?: string;
+  /** False for a page with too little to show: it is kept out of search results. */
+  indexable?: boolean;
+  /** Paragraphs separated by a blank line: the background, then what this season's matches say. */
   overview: string;
+  /** Season figures for the Statistics tab. */
+  facts?: { label: string; value: string }[];
+  /** Other competitions in the same menu group. */
+  related?: { slug: string; name: string }[];
   upcoming: Match[];
   matches: Match[];
   pointsTable: PointsRow[];
@@ -745,6 +758,7 @@ export interface SitemapData {
   players: string[];
   series: string[];
   matches: string[];
+  videos?: string[];
 }
 
 export type SearchType = "all" | "news" | "matches" | "teams" | "players" | "videos";

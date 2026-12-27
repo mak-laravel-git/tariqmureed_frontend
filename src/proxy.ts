@@ -6,7 +6,7 @@ const SESSION_COOKIE = "tmn_admin_token";
 const API_URL = (process.env.API_URL ?? "").trim().replace(/\/+$/, "");
 
 /** The pages that have an address of their own and are checked before they start (see page()). */
-const CHECKED_PAGES = ["matches", "players", "teams", "series", "writers"];
+const CHECKED_PAGES = ["matches", "players", "teams", "series", "writers", "videos"];
 
 /**
  * Whether the API says there is nothing at this address. Anything but a clear "no" counts as "there may be one", so
@@ -80,5 +80,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/news/:slug", "/matches/:slug", "/players/:slug", "/teams/:slug", "/series/:slug", "/writers/:slug"],
+  matcher: ["/admin/:path*", "/news/:slug", "/matches/:slug", "/players/:slug", "/teams/:slug", "/series/:slug", "/writers/:slug", "/videos/:slug"],
 };

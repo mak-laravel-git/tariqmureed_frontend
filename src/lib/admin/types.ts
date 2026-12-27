@@ -13,6 +13,7 @@ export type ResourceKey =
   | "advertisements"
   | "staff"
   | "authors"
+  | "videos"
   | "activity"
   | "subscribers";
 
@@ -53,6 +54,15 @@ export interface AdminRecord {
   isBreaking?: boolean;
   /** Category editor only: list the category in the website footer. */
   showInFooter?: boolean;
+  /** Video editor only: a "file" from the media library or the "link" of a video site, and its address. */
+  source?: string | null;
+  url?: string | null;
+  /** Video editor only: "4:32". */
+  duration?: string | null;
+  featured?: boolean;
+  /** Video editor only: the saved status (the list shows a future publication as "Scheduled"). */
+  rawStatus?: string | null;
+  views?: number;
   /** Article editor only: keep the story out of search results. */
   noindex?: boolean;
   /** Advertisement editor only. */
@@ -300,6 +310,11 @@ export interface RecordInput {
   isBreaking?: string;
   noindex?: string;
   showInFooter?: string;
+  /** Video editor only. */
+  source?: string;
+  url?: string;
+  duration?: string;
+  featured?: string;
 }
 
 export interface RecordList {
