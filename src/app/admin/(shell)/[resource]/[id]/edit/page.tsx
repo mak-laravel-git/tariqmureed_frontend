@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { PageHeader } from "@/components/admin/AdminUi";
 import { AdvertisementForm, ArticleForm, GenericRecordForm } from "@/components/admin/RecordForms";
 import { StaffForm } from "@/components/admin/StaffForm";
+import { VideoForm } from "@/components/admin/VideoForm";
 import { getAdOptions, getArticleOptions, getCurrentAdmin, getMedia, getRecord, getStaffRoles } from "@/lib/admin/data";
 import { isResourceKey, resources } from "@/lib/admin/resources";
 
@@ -44,6 +45,19 @@ export default async function EditRecordPage(props: PageProps<"/admin/[resource]
           isSelf={String(user?.id) === record.id}
           roles={roles}
         />
+      </>
+    );
+  }
+
+  if (config.form === "video") {
+    return (
+      <>
+        <PageHeader
+          back={{ href: `/admin/${resource}`, label: "Back to videos" }}
+          title={`Edit ${record.title}`}
+          description="Change the video, its details or when it is published, and save."
+        />
+        <VideoForm record={record} cancelHref={`/admin/${resource}/${id}`} media={await getMedia()} />
       </>
     );
   }

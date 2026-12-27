@@ -9,7 +9,7 @@ export interface ResourceConfig {
   singular: string;
   description: string;
   /** "article" renders the rich article editor, "staff" the account editor, "generic" the shared record form. */
-  form: "article" | "advertisement" | "staff" | "generic";
+  form: "article" | "advertisement" | "staff" | "video" | "generic";
   /** Path segment below /admin/api on the Laravel side. */
   apiPath: string;
   readOnly?: boolean;
@@ -81,6 +81,16 @@ export const resources: Record<ResourceKey, ResourceConfig> = {
     imageLabel: "Author photo",
     imageRatio: cropRatios.avatar,
   },
+  videos: {
+    key: "videos",
+    label: "Videos",
+    singular: "video",
+    description: "Upload clips or link videos from YouTube and other sites for the Videos page.",
+    form: "video",
+    apiPath: "videos",
+    newLabel: "Add video",
+    columns: ["Video", "Category", "Source", "Status", "Updated"],
+  },
   activity: {
     key: "activity",
     label: "Activity Logs",
@@ -150,6 +160,7 @@ export const adminNav: { heading?: string; items: AdminNavItem[] }[] = [
       { label: "Content Management", href: "/admin/content", icon: "article", match: "/admin/content" },
       { label: "Categories", href: "/admin/categories", icon: "folder", match: "/admin/categories" },
       { label: "Media Library", href: "/admin/media", icon: "image", match: "/admin/media" },
+      { label: "Videos", href: "/admin/videos", icon: "video", match: "/admin/videos" },
       { label: "Authors", href: "/admin/authors", icon: "users", match: "/admin/authors" },
       { label: "Series & Tournaments", href: "/admin/series", icon: "trophy", match: "/admin/series" },
       { label: "Team Fixtures", href: "/admin/home-teams", icon: "users", match: "/admin/home-teams" },

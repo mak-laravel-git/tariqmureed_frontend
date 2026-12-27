@@ -238,6 +238,7 @@ function seed(): Store {
         record("4", "Formula 1", "formula-1", "2 articles", "Active", "4"),
         record("5", "Basketball", "basketball", "1 article", "Active", "5"),
       ],
+      videos: [],
       series: [
         record("1", "ICC Champions Trophy", "Cricket", "19 Feb – 9 Mar 2025", "Live", "Featured"),
         record("2", "Premier League", "Football", "Aug 2024 – May 2025", "Live", "Featured"),

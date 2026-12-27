@@ -20,9 +20,9 @@ interface SitemapContext {
 }
 
 /** The sitemap files, as they are listed in /sitemap.xml and answered at their own addresses. */
-export type SitemapName = "articles" | "news" | "players" | "teams" | "matches" | "series" | "authors" | "pages";
+export type SitemapName = "articles" | "news" | "players" | "teams" | "matches" | "series" | "videos" | "authors" | "pages";
 
-const NAMES: SitemapName[] = ["articles", "news", "players", "teams", "matches", "series", "authors", "pages"];
+const NAMES: SitemapName[] = ["articles", "news", "players", "teams", "matches", "series", "videos", "authors", "pages"];
 
 /** Google News only reads stories of the last two days. */
 const NEWS_WINDOW_MS = 48 * 60 * 60 * 1000;
@@ -39,6 +39,7 @@ const PAGES: { path: string; changeFrequency: ChangeFrequency; priority: number 
   { path: "/rankings", changeFrequency: "daily", priority: 0.6 },
   { path: "/stats", changeFrequency: "daily", priority: 0.6 },
   { path: "/records", changeFrequency: "weekly", priority: 0.5 },
+  { path: "/videos", changeFrequency: "daily", priority: 0.6 },
   { path: "/about-us", changeFrequency: "monthly", priority: 0.4 },
   { path: "/contact-us", changeFrequency: "monthly", priority: 0.4 },
   { path: "/privacy-policy", changeFrequency: "monthly", priority: 0.3 },
@@ -101,6 +102,8 @@ function entriesOf(name: Exclude<SitemapName, "news">, context: SitemapContext):
       return profiles("/matches", data.matches, 0.5, "hourly");
     case "series":
       return profiles("/series", data.series, 0.6);
+    case "videos":
+      return profiles("/videos", data.videos ?? [], 0.5);
     case "authors":
       return profiles("/writers", data.writers, 0.4);
     case "pages":

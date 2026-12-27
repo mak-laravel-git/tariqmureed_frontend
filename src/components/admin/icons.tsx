@@ -43,6 +43,12 @@ const paths: Record<string, React.ReactNode> = {
       <path d="m4 18 5-5 4 4 3-3 4.5 4.5" />
     </>
   ),
+  video: (
+    <>
+      <rect x="3" y="5.5" width="18" height="13" rx="2" />
+      <path d="m10.5 9.5 4 2.5-4 2.5v-5Z" />
+    </>
+  ),
   users: (
     <>
       <circle cx="9" cy="8.5" r="3.2" />

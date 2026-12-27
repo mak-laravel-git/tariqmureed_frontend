@@ -418,7 +418,7 @@ export async function getVideoHighlights(): Promise<Video[]> {
   cacheLife("minutes");
   cacheTag("videos");
 
-  // The API has no videos yet. Sample ones appear only while the website runs without an API, never on the live site.
+  // Sample clips appear only while the website runs without an API, never on the live site.
   return apiGet<Video[]>("videos/highlights", { fallback: () => (apiConfig.useMocks ? buildMockVideos() : []) });
 }
 
@@ -430,17 +430,21 @@ export async function getWriters(): Promise<Writer[]> {
   return apiGet<Writer[]>("writers", { fallback: () => mockWriters });
 }
 
-/** Single video page. */
+/** GET /videos/{slug} - one video with its player address. */
 export async function getVideo(slug: string): Promise<Video | null> {
   "use cache";
   cacheLife("minutes");
   cacheTag("videos");
 
-  // Static, like the Videos page that links here.
-  const page = buildMockVideosPage(undefined, 100);
-  const all = [...(page.featured ? [page.featured] : []), ...page.videos, ...buildMockVideos()];
+  return apiGet<Video | null>(`videos/${encodeURIComponent(slug)}`, {
+    fallback: sampleOnly("video", () => {
+      const page = buildMockVideosPage(undefined, 100);
+      const all = [...(page.featured ? [page.featured] : []), ...page.videos, ...buildMockVideos()];
 
-  return all.find((video) => video.slug === slug) ?? null;
+      return all.find((video) => video.slug === slug) ?? null;
+    }),
+    notFound: () => null,
+  });
 }
 
 /** GET /writers/{slug} - writer profile. */
@@ -484,6 +488,15 @@ export async function getSeriesDirectory(): Promise<Directory> {
   cacheTag("competitions");
 
   return apiGet<Directory>("series", { fallback: () => mockSeriesDirectory });
+}
+
+/** GET /series?scope=all - every competition with matches, grouped for the menus (international, franchise, domestic...). */
+export async function getAllCompetitions(): Promise<Directory> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("competitions");
+
+  return apiGet<Directory>("series", { query: { scope: "all" }, fallback: () => mockSeriesDirectory });
 }
 
 /** GET /series/{slug} - tournament overview, matches, points table, teams, statistics and news. */
@@ -621,14 +634,16 @@ export async function getRecordsPage(group?: RecordGroup, format?: string): Prom
   });
 }
 
-/** Video hub with a featured clip. */
+/** GET /videos - the Videos page: categories, the featured clip and the newest videos. */
 export async function getVideosPage(category: string | undefined, limit: number): Promise<VideosPage> {
   "use cache";
   cacheLife("minutes");
   cacheTag("videos");
 
-  // A static page for now: the API has no videos, so it always shows the designed sample clips.
-  return buildMockVideosPage(category, limit);
+  return apiGet<VideosPage>("videos", {
+    query: { category, limit },
+    fallback: () => (apiConfig.useMocks ? buildMockVideosPage(category, limit) : { categories: [], featured: null, videos: [], total: 0 }),
+  });
 }
 
 /**
@@ -712,8 +727,8 @@ export async function getSitemap(): Promise<SitemapData> {
   cacheTag("articles", "seo");
 
   return apiGet<SitemapData>("sitemap", {
-    fallback: () => ({ articles: [], writers: [], teams: [], players: [], series: [], matches: [] }),
-  }).catch((): SitemapData => ({ articles: [], writers: [], teams: [], players: [], series: [], matches: [] }));
+    fallback: () => ({ articles: [], writers: [], teams: [], players: [], series: [], matches: [], videos: [] }),
+  }).catch((): SitemapData => ({ articles: [], writers: [], teams: [], players: [], series: [], matches: [], videos: [] }));
 }
 
 /**

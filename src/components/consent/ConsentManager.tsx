@@ -146,6 +146,84 @@ function SettingsDialog({ saved }: { saved: ConsentChoice | null }) {
 }
 
 /**
+ * What the "Privacy settings" link opens in Google mode when Google's own message is not on the page: Google shows
+ * that message only where it is required, so there is nothing to reopen. The dialog says so and points to the places
+ * where the visitor can still control ads and analytics.
+ */
+function GoogleModeDialog() {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
+  }, []);
+
+  const linkClass = "text-ink underline";
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="privacy-settings-title"
+      onClose={closeConsentSettings}
+      className="m-auto w-[calc(100%-32px)] max-w-[520px] rounded-lg bg-white p-0 text-ink shadow-2xl backdrop:bg-black/60"
+    >
+      <div className="max-h-[calc(100dvh-32px)] overflow-y-auto p-5 sm:p-6">
+        <h2 id="privacy-settings-title" className="text-lg font-bold">
+          Privacy settings
+        </h2>
+        <p className="mt-2 text-[13px] leading-5 text-muted">
+          In the European Economic Area, the United Kingdom and Switzerland, Google asks for your cookie choice in a
+          message on your first visit, and you can reopen it from this link. No message is shown for your location, so
+          there is no saved choice to change here.
+        </p>
+        <p className="mt-3 text-[13px] leading-5 text-muted">You can still control how your data is used:</p>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] leading-5 text-muted">
+          <li>
+            Manage ad personalisation in your{" "}
+            <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className={linkClass}>
+              Google Ad Settings
+            </a>
+            .
+          </li>
+          <li>
+            Opt out of Google Analytics with Google&apos;s{" "}
+            <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer" className={linkClass}>
+              browser add-on
+            </a>
+            .
+          </li>
+          <li>Block or delete cookies in your browser settings.</li>
+          <li>
+            Read our{" "}
+            <Link href="/privacy-policy" className={linkClass} onClick={closeConsentSettings}>
+              Privacy Policy
+            </Link>{" "}
+            and{" "}
+            <Link href="/cookie-preferences" className={linkClass} onClick={closeConsentSettings}>
+              Cookie Preferences
+            </Link>
+            .
+          </li>
+        </ul>
+
+        <div className="mt-4 border-t border-line pt-4">
+          <button
+            type="button"
+            onClick={closeConsentSettings}
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-[4px] bg-ink px-5 text-sm font-semibold text-white transition-[filter] hover:brightness-125"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+/**
  * Cookie banner and "Privacy settings" dialog. The banner shows until the visitor accepts, declines
  * or saves their own mix, and the footer link reopens the dialog later.
  */
@@ -157,9 +235,10 @@ export function ConsentManager({ mode }: { mode: ConsentMode }) {
     setConsentMode(mode);
   }, [mode]);
 
-  // With Google's own "Privacy & messaging" message in charge, this site's banner stays out of the way.
+  // With Google's own "Privacy & messaging" message in charge, this site's banner stays out of the way. The link only
+  // reaches this dialog when Google's message is not on the page (see PrivacySettingsButton).
   if (mode === "google") {
-    return null;
+    return settingsOpen ? <GoogleModeDialog /> : null;
   }
 
   const saved = parseConsent(raw);
