@@ -732,6 +732,8 @@ export interface SeoSettings {
   seoTwitterHandle: string;
   /** False tells search engines to stay away from the whole site. */
   seoIndexing: boolean;
+  /** False keeps players, teams, matches, series, rankings and the other data pages out of search (noindex, no sitemap entry). */
+  seoIndexDataPages: boolean;
   seoGoogleVerification: string;
   seoBingVerification: string;
 }

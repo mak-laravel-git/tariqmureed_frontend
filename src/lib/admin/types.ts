@@ -449,6 +449,7 @@ export interface SiteSettings extends SocialSettings {
   seoDefaultImage: string;
   seoTwitterHandle: string;
   seoIndexing: boolean;
+  seoIndexDataPages: boolean;
   seoGoogleVerification: string;
   seoBingVerification: string;
 }

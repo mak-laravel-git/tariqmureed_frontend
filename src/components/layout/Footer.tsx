@@ -17,6 +17,10 @@ const allLinks: Record<string, { href: string; label: string }> = {
 async function SocialList() {
   const socialLinks = visibleSocialLinks(await getPublicSettings());
 
+  if (socialLinks.length === 0) {
+    return null;
+  }
+
   return (
     <ul className="flex flex-wrap gap-2">
       {socialLinks.map((link) => (

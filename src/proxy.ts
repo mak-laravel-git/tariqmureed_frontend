@@ -73,12 +73,41 @@ function admin(request: NextRequest) {
   return NextResponse.next();
 }
 
-export function proxy(request: NextRequest) {
+/**
+ * Addresses with a "?tab=..." (the tabs of a match, series, team...) show the same page as the one without it, so
+ * search engines are asked not to list them. The header does the same as a robots meta tag and needs no page of its own.
+ */
+function keepTabsOutOfSearch(request: NextRequest, response: NextResponse): NextResponse {
+  if (request.nextUrl.searchParams.has("tab")) {
+    response.headers.set("X-Robots-Tag", "noindex, follow");
+  }
+
+  return response;
+}
+
+export async function proxy(request: NextRequest) {
   const section = request.nextUrl.pathname.split("/")[1] ?? "";
 
-  return section === "news" || CHECKED_PAGES.includes(section) ? page(request) : admin(request);
+  if (section === "admin") {
+    return admin(request);
+  }
+
+  const response = section === "news" || CHECKED_PAGES.includes(section) ? await page(request) : NextResponse.next();
+
+  return keepTabsOutOfSearch(request, response);
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/news/:slug", "/matches/:slug", "/players/:slug", "/teams/:slug", "/series/:slug", "/writers/:slug", "/videos/:slug"],
+  matcher: [
+    "/admin/:path*",
+    "/news/:slug",
+    "/matches/:slug",
+    "/players/:slug",
+    "/teams/:slug",
+    "/series/:slug",
+    "/writers/:slug",
+    "/videos/:slug",
+    // Any other page that is opened with a "?tab=..." in its address.
+    { source: "/:path*", has: [{ type: "query", key: "tab" }] },
+  ],
 };

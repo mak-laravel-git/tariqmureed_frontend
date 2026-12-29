@@ -36,13 +36,11 @@ export type SocialKey = (typeof socialLinks)[number]["key"];
 export type SocialSettings = Record<SocialKey, string>;
 
 /**
- * The icons to draw. Once any link is saved in the dashboard, only the icons with a link show and they open it;
- * until then all of them show with the sites' own home pages, as designed.
+ * The icons to draw: only the ones with a link saved in the dashboard, each opening that profile. An icon never
+ * points to the home page of a social network, so a profile that is not set up is simply not shown.
  */
 export function visibleSocialLinks(settings: SocialSettings) {
-  const saved = socialLinks.filter((link) => settings[link.key]).map((link) => ({ ...link, href: settings[link.key] }));
-
-  return saved.length > 0 ? saved : socialLinks.map((link) => ({ ...link, href: link.href as string }));
+  return socialLinks.filter((link) => settings[link.key]).map((link) => ({ ...link, href: settings[link.key] }));
 }
 
 export const footerColumns: { title: string; links: NavItem[] }[] = [

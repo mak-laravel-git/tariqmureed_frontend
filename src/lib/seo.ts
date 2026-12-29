@@ -130,6 +130,22 @@ export function robotsFor(seo: SeoData, noindex = false): NonNullable<Metadata["
   return { index: seo.settings.seoIndexing && !noindex, follow: seo.settings.seoIndexing };
 }
 
+/** The sections built from sports data (players, matches, tables...). Google AdSense may read such pages as low-value content. */
+const DATA_SECTIONS = ["players", "teams", "matches", "series", "schedule", "rankings", "live-scores", "stats", "records"];
+
+/** Whether an address belongs to one of the data sections ("/players", "/matches/ind-v-aus"...). */
+export function isDataPage(path: string): boolean {
+  return DATA_SECTIONS.includes(path.split("/")[1] ?? "");
+}
+
+/**
+ * True while a data page must stay out of search: the pages still work for visitors, but are marked "noindex" and
+ * left out of the sitemap until "Index data pages" is switched on in the admin SEO screen.
+ */
+export function isHeldBack(seo: SeoData, path: string): boolean {
+  return isDataPage(path) && !seo.settings.seoIndexDataPages;
+}
+
 /** schema.org BreadcrumbList; the last crumb is the page itself. */
 export function breadcrumbSchema(site: string, crumbs: { name: string; path: string }[]): Record<string, unknown> {
   return {
@@ -199,7 +215,7 @@ export async function profileMetadata(page: {
     keywords: keywords(...(page.keywords ?? [page.title]), "cricket"),
     alternates: { canonical: page.path },
     ...sharingMetadata(seo, { title: page.title, description, image: page.image || undefined, path: page.path }),
-    robots: robotsFor(seo, page.noindex),
+    robots: robotsFor(seo, page.noindex || isHeldBack(seo, page.path)),
   };
 }
 
@@ -223,6 +239,6 @@ export async function pageMetadata(
     keywords: keywords(...(PAGE_KEYWORDS[path] ?? [title, "cricket"])),
     alternates: { canonical: path },
     ...sharingMetadata(seo, { title, description, image: page?.image, path }),
-    robots: robotsFor(seo, page?.noindex || fallback.noindex),
+    robots: robotsFor(seo, page?.noindex || fallback.noindex || isHeldBack(seo, path)),
   };
 }

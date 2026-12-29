@@ -127,6 +127,7 @@ export function SeoForm({ settings, seo, media }: SeoFormProps) {
   const [siteUrl, setSiteUrl] = useState(settings.seoSiteUrl);
   const [template, setTemplate] = useState(settings.seoTitleTemplate);
   const [indexing, setIndexing] = useState(settings.seoIndexing);
+  const [indexData, setIndexData] = useState(settings.seoIndexDataPages);
   const origin = siteUrl.trim().replace(/\/+$/, "");
 
   return (
@@ -151,6 +152,24 @@ export function SeoForm({ settings, seo, media }: SeoFormProps) {
                 <strong className="font-semibold">Allow search engines to list this website</strong>
                 <span className="block text-xs text-charade">
                   {indexing ? "On: Google and Bing may show the site in search results." : "Off: robots.txt and every page ask search engines to stay away. Use it only while the site is not ready."}
+                </span>
+              </span>
+            </label>
+
+            <label className="flex items-start gap-2.5 text-[13px] leading-5 text-ink">
+              <input
+                type="checkbox"
+                name="seoIndexDataPages"
+                checked={indexData}
+                onChange={(event) => setIndexData(event.target.checked)}
+                className="mt-0.5 size-4 accent-[#f5c400]"
+              />
+              <span>
+                <strong className="font-semibold">Let search engines list the data pages</strong>
+                <span className="block text-xs text-charade">
+                  {indexData
+                    ? "On: players, teams, matches, series, schedule, rankings, live scores, stats and records may appear in search results and are in the sitemap."
+                    : "Off: these pages still work for visitors, but are marked “do not index” and left out of the sitemap. Switch it on once Google AdSense has approved the site."}
                 </span>
               </span>
             </label>
