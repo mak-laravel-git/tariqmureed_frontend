@@ -87,11 +87,38 @@ function arrivalDetails(): Record<string, string> {
   return details;
 }
 
+function subscribeToNothing(): () => void {
+  return () => {};
+}
+
+/**
+ * Whether this is a real visit to the website: the page is opened on the website's own address, and not by an
+ * automated browser. Anyone can read the Measurement ID in the page and send it fake visits, and bots that open the
+ * site in a headless browser run the Analytics tag; keeping the tag from starting in those cases keeps the figures
+ * closer to the truth. Without a known address (siteHost empty) only the automated browsers are turned away.
+ */
+function isRealVisit(siteHost: string): boolean {
+  if (navigator.webdriver) {
+    return false;
+  }
+
+  if (siteHost === "") {
+    return true;
+  }
+
+  const bare = siteHost.toLowerCase().replace(/^www\./, "");
+  const host = window.location.hostname.toLowerCase();
+
+  return host === bare || host === `www.${bare}`;
+}
+
 interface GoogleTagsProps {
   /** GA4 Measurement ID ("G-…") from Website Settings; empty loads no analytics. */
   gaMeasurementId: string;
   /** AdSense publisher ID ("ca-pub-…") from Website Settings; empty loads no ads. */
   adsenseClientId: string;
+  /** The website's own host name ("tmnsport.com"): Analytics only starts on it. Empty: any host. */
+  siteHost: string;
   /**
    * "builtin": this site's own banner decides, and no Google script is requested until the visitor
    * has said yes to that category. "google": the Google-certified "Privacy & messaging" message from
@@ -101,7 +128,7 @@ interface GoogleTagsProps {
 }
 
 /** Loads Google Analytics and AdSense only for the categories the visitor has allowed. */
-export function GoogleTags({ gaMeasurementId, adsenseClientId, mode }: GoogleTagsProps) {
+export function GoogleTags({ gaMeasurementId, adsenseClientId, siteHost, mode }: GoogleTagsProps) {
   const googleManaged = mode === "google";
   const pathname = usePathname();
   const raw = useSyncExternalStore(subscribeToConsent, readConsentCookie, () => CONSENT_UNKNOWN);
@@ -109,7 +136,9 @@ export function GoogleTags({ gaMeasurementId, adsenseClientId, mode }: GoogleTag
 
   const analyticsAllowed = googleManaged || consent?.analytics === true;
   const advertisingAllowed = googleManaged || consent?.advertising === true;
-  const loadAnalytics = gaMeasurementId !== "" && analyticsAllowed;
+  // False while the page is built on the server, and settled in the browser.
+  const realVisit = useSyncExternalStore(subscribeToNothing, () => isRealVisit(siteHost), () => false);
+  const loadAnalytics = gaMeasurementId !== "" && analyticsAllowed && realVisit;
   // Ad code reads the full page address, and on search pages that address holds what the visitor typed.
   const queryPage = pathname.startsWith("/search");
   const loadAdvertising = adsenseClientId !== "" && advertisingAllowed && !queryPage;
