@@ -121,6 +121,7 @@ export const mockSettings: SiteSettings = {
   seoDefaultImage: "",
   seoTwitterHandle: "",
   seoIndexing: true,
+  seoIndexDataPages: false,
   seoGoogleVerification: "",
   seoBingVerification: "",
 };

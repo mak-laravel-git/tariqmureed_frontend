@@ -699,6 +699,7 @@ const defaultSeo: SeoData = {
     seoDefaultImage: "",
     seoTwitterHandle: "",
     seoIndexing: true,
+    seoIndexDataPages: false,
     seoGoogleVerification: "",
     seoBingVerification: "",
   },

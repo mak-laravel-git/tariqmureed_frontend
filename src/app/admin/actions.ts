@@ -378,6 +378,7 @@ export async function saveSeoAction(_previous: FormState, formData: FormData): P
         seoDefaultImage: text(formData, "seoDefaultImage"),
         seoTwitterHandle: text(formData, "seoTwitterHandle"),
         seoIndexing: formData.has("seoIndexing"),
+        seoIndexDataPages: formData.has("seoIndexDataPages"),
         seoGoogleVerification: text(formData, "seoGoogleVerification"),
         seoBingVerification: text(formData, "seoBingVerification"),
       },

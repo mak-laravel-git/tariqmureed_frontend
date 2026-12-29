@@ -2,7 +2,7 @@ import "server-only";
 
 import { getLatestNews, getSeo, getSitemap } from "@/lib/api/endpoints";
 import type { SeoData, SitemapData } from "@/lib/api/types";
-import { resolveSiteUrl } from "@/lib/seo";
+import { isHeldBack, resolveSiteUrl } from "@/lib/seo";
 
 type ChangeFrequency = "always" | "hourly" | "daily" | "weekly" | "monthly";
 
@@ -23,6 +23,9 @@ interface SitemapContext {
 export type SitemapName = "articles" | "news" | "players" | "teams" | "matches" | "series" | "videos" | "authors" | "pages";
 
 const NAMES: SitemapName[] = ["articles", "news", "players", "teams", "matches", "series", "videos", "authors", "pages"];
+
+/** The sitemaps built from sports data: empty, and left out of /sitemap.xml, while "Index data pages" is off in the admin SEO screen. */
+const DATA_SITEMAPS: SitemapName[] = ["players", "teams", "matches", "series"];
 
 /** Google News only reads stories of the last two days. */
 const NEWS_WINDOW_MS = 48 * 60 * 60 * 1000;
@@ -77,14 +80,21 @@ function pageEntries({ seo, data }: SitemapContext): SitemapEntry[] {
   const newestStory = newest(data.articles.map((article) => article.updatedAt));
   const followsStories = new Set(["/", "/news"]);
 
-  return PAGES.filter((page) => !seo.pages[page.path]?.noindex).map((page) => ({
+  // The videos page asks not to be indexed while it has no video, so it stays out of the sitemap too.
+  const noVideos = (data.videos ?? []).length === 0;
+
+  return PAGES.filter((page) => !seo.pages[page.path]?.noindex && !isHeldBack(seo, page.path) && !(page.path === "/videos" && noVideos)).map((page) => ({
     ...page,
     ...(newestStory && followsStories.has(page.path) ? { lastModified: newestStory } : {}),
   }));
 }
 
 function entriesOf(name: Exclude<SitemapName, "news">, context: SitemapContext): SitemapEntry[] {
-  const { data } = context;
+  const { data, seo } = context;
+
+  if (DATA_SITEMAPS.includes(name) && !seo.settings.seoIndexDataPages) {
+    return [];
+  }
 
   switch (name) {
     case "articles":
@@ -165,7 +175,9 @@ export async function sitemapIndexXml(): Promise<string> {
     news: newest(ready.data.articles.map((article) => article.publishedAt)),
   };
 
-  const items = NAMES.map(
+  const listed = NAMES.filter((name) => ready.seo.settings.seoIndexDataPages || !DATA_SITEMAPS.includes(name));
+
+  const items = listed.map(
     (name) => `<sitemap>${tag("loc", `${ready.site}/${name}-sitemap.xml`)}${tag("lastmod", lastModified[name])}</sitemap>`,
   ).join("\n");
 
