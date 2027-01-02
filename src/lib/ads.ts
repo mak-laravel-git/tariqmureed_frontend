@@ -57,3 +57,9 @@ export const adPlacements = {
 } as const satisfies Record<string, Placement>;
 
 export type AdPlacement = keyof typeof adPlacements;
+
+/**
+ * Places without Google or sample ads while AdSense reviews the website (asked for by the client on 1 January 2027).
+ * Once the review is approved, empty this list to bring the ads back. An image banner booked in the dashboard still shows.
+ */
+export const pausedPlacements: readonly AdPlacement[] = ["stats-sidebar", "records-sidebar", "team-sidebar"];
