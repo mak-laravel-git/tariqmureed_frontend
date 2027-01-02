@@ -20,6 +20,7 @@ import { canEditSettings } from "@/lib/admin/access";
 import { type AdCheck, ownSite, runAdChecks, siteStates } from "@/lib/admin/adChecks";
 import { getCurrentAdmin, getGoogleAds } from "@/lib/admin/data";
 import type { AdSenseFigures, AdSenseReading, GoogleAdsOverview } from "@/lib/admin/types";
+import { pausedPlacements } from "@/lib/ads";
 import { getPublicSettings, getSeo } from "@/lib/api/endpoints";
 import { cn } from "@/lib/cn";
 import { resolveSiteUrl } from "@/lib/seo";
@@ -189,6 +190,10 @@ interface PlacesProps {
   autoAds: boolean | undefined;
 }
 
+/** Whether a place is kept free of Google and sample ads for now; an image banner still shows there. */
+const isPaused = (place: GoogleAdsOverview["website"]["placements"][number]) =>
+  place.ad?.type !== "image" && pausedPlacements.some((key) => key === place.key);
+
 function Places({ overview, publisher, defaultSlot, samples, autoAds }: PlacesProps) {
   const google = publisher && defaultSlot !== "";
   const empty = samples
@@ -224,12 +229,14 @@ function Places({ overview, publisher, defaultSlot, samples, autoAds }: PlacesPr
           <tr key={place.key} className="border-b border-line last:border-0">
             <td className={cn(cell, "text-ink")}>{place.label}</td>
             <td className={cn(cell, "whitespace-nowrap text-muted")}>{place.size}</td>
-            <td className={cn(cell, place.ad || google || samples ? "text-ink" : "text-muted")}>
-              {place.ad
-                ? place.ad.type === "adsense"
-                  ? `AdSense unit ${place.ad.slot}${publisher ? "" : " (needs the publisher ID)"}`
-                  : `Banner: ${place.ad.name}`
-                : empty}
+            <td className={cn(cell, !isPaused(place) && (place.ad || google || samples) ? "text-ink" : "text-muted")}>
+              {isPaused(place)
+                ? "Paused for the AdSense review"
+                : place.ad
+                  ? place.ad.type === "adsense"
+                    ? `AdSense unit ${place.ad.slot}${publisher ? "" : " (needs the publisher ID)"}`
+                    : `Banner: ${place.ad.name}`
+                  : empty}
             </td>
             <td className={cn(cell, "text-right tabular-nums")}>{number.format(place.views)}</td>
             {/* Clicks on AdSense units happen inside Google's frame: only AdSense counts them. */}

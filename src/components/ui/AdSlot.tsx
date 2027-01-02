@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { AdSenseUnit } from "@/components/ui/AdSenseUnit";
 import { AdTracker } from "@/components/ui/AdTracker";
 import { SampleAd } from "@/components/ui/SampleAd";
-import { adPlacements, type AdPlacement } from "@/lib/ads";
+import { adPlacements, pausedPlacements, type AdPlacement } from "@/lib/ads";
 import { getAds, getPublicSettings } from "@/lib/api/endpoints";
 import { cn } from "@/lib/cn";
 
@@ -21,6 +21,8 @@ interface AdSlotProps {
  * While "sample ads" are switched on (Google Ads page), a place without a real ad shows a sample one, which makes way
  * as soon as Google fills the place. Switched off, a Google box takes no room until it is filled and a place with
  * nothing to show stays empty: placeholder ads can count against the site when AdSense reviews it. See globals.css.
+ *
+ * The places in pausedPlacements show neither Google nor sample ads for now.
  */
 export function AdSlot(props: AdSlotProps) {
   return (
@@ -52,6 +54,10 @@ async function RunningAd({ placement, className }: AdSlotProps) {
         </AdTracker>
       </aside>
     );
+  }
+
+  if (pausedPlacements.includes(placement)) {
+    return null;
   }
 
   const ownUnit = ad?.type === "adsense" && ad.slot ? ad : null;
